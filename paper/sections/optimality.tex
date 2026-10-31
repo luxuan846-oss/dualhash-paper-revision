@@ -249,6 +249,9 @@ Notice that KKT points of $\calL$ correspond one-to-one to stationary points of 
 \qquad
 \tilde{\bLmbd}\in\partial h^{**}(\tilde{\bB}),
 \end{equation}which motivates the characterization of when a KKT point of $\calL$ is also stationary for Problem~\eqref{Prop: block-wise regularized problem}. In the following, we denote by $\operatorname{crit}\calL:=\{(\bx, \bB, \bLmbd) \in \RR^{q} \times \RR^{n\times d} \times \RR^{n\times d}: \bm{0} \in \mathcal K(\bx, \bB, \bLmbd)\}$ the set of KKT points of $\calL$.
+\begin{remark}\label{rem:crit-nonempty}
+\blue{Under Assumption~\ref{Ass: basic regularity} and $\mu>0$, $\operatorname{crit}\calL$ is nonempty: by Remark~\ref{rem:coercivity} with $h^{**}\ge0$ in place of $h$, $F+h^{**}$ is coercive and thus has a minimizer $(\bar\bx,\bar\bB)$, and $(\bar\bx,\bar\bB,-\nabla_{\bB}F(\bar\bx,\bar\bB))$ satisfies~\eqref{Eq: saddle-KKT-convexified}.}
+\end{remark}
 \endgroup
 
 \subsection{\blue{Exact Stationarity Relations for Problem~\eqref{Prop: block-wise regularized problem}}}

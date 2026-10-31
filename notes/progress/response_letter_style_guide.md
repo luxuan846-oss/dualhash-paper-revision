@@ -1,6 +1,24 @@
 # 回稿信写作规范（SIIMS 强修订）
 
-更新日期：2026-10-25（同日补充 R2 §2.3–2.4 的回答原则）；2026-10-27 补充按意见类型定回法与篇幅。本规范由 Reviewer 1 的逐条修订讨论整理而成，适用于 `revision/response_letter.tex` 的全部回复，后续 Reviewer 2 与首页、目录、总述按此执行。参照材料：MoSSP rebuttal（`2_MoSSP/review/rebuttal_prograss.md`，被接收）与 DualHash NeurIPS 2025 rebuttal（`revision/materal/DualHash_ ... _ OpenReview.pdf`，被拒）。
+更新日期：2026-10-25（同日补充 R2 §2.3–2.4 的回答原则）；2026-10-27 补充按意见类型定回法与篇幅；2026-10-31 加总纲。本规范由 Reviewer 1 的逐条修订讨论整理而成，适用于 `revision/response_letter.tex` 的全部回复，后续 Reviewer 2 与首页、目录、总述按此执行。参照材料：MoSSP rebuttal（`2_MoSSP/review/rebuttal_prograss.md`，被接收）与 DualHash NeurIPS 2025 rebuttal（`revision/materal/DualHash_ ... _ OpenReview.pdf`，被拒）。
+
+## 总纲：写给冷读者（2026-10-31，由导师 10-30 的 65 条批注提炼）
+
+回信的读者是审稿人：手里有自己的意见，不记得稿件细节，小改动不会去翻稿件。每句话都要帮他更快确认三件事：**问题答了，改了什么，改得对**；没有照做的，确认**不改的理由站得住**。下文各节都由此推出，规则冲突时按这位读者裁决。
+
+导师只标出读者卡住的位置，很少代写，所以批注是一份**读者阻力清单**：先找出每处阻力的原因，再动手改。
+
+| 块 | 要求 | 细则 |
+|---|---|---|
+| 答 | 首句就是答案：是或否、是否笔误、采纳与否；理由和细节放后面 | §三 1、6 |
+| 核 | 符号在回信中首次出现先定义（如 $h^{**}$、$Q_1$）；this、it 换成具体名词；改动写成“原来 → 现在 → 位置”，能写公式就写公式；不照做的给可检验的理由：公式、反例或文献 | §二；§三 5、11 |
+| 省 | 删掉后读者既不少知道什么、也不少一分被回应的感觉，才删（We agree that …、For your convenience、We now answer …）；只管新写的句子和批注处，已有回复以小改为主 | §三 补充 |
+| 人 | 对一个人说话，称 you；致谢放在第一条和关键处，表扬也回应；不写只罗列事实的回复，每段两三句：答案、改动与位置、蓝色引文；避开 standard 这类词 | §三 14；§四 |
+
+**自查分两遍。**
+
+1. **冷读**：只看审稿意见，从头读；在想停下、想问“所以呢”“这是什么”的地方做记号，按上表逐处改。
+2. **热读**：对照最新编译的 PDF，问“哪句话一核就不成立”：引文、编号、页行是否一致，说法有没有过头（如 “does not rely on boundedness”）。冷读查不出这一类，清单见 §六。
 
 ## 〇、导师格式要求（2026-10-26，崔老师批注，优先于下文）
 
@@ -9,7 +27,7 @@
 - 结构：标题块 “Response to the editors and referees' reports on 〈题目〉 by 〈作者〉” → 一段 “Dear editors and referees:” 和主要变化 → “Response to referee \#k” → 审稿人总评原文斜体（不单独回复）→ “Comments:” → Q1、Q2…（斜体原话，悬挂式 **Response:**）→ 结尾致谢与参考文献。源码用 `qalist` 环境：`\item[Q1.] {\itshape …}` 与 `\item[Response:] …`。
 - 不设目录，不自拟章节标题，不按主题重组。保持审稿人原顺序；审稿人自己的小节标题照搬（R2：General comments，1 Abstract/Introduction … 10 Appendix D）。
 - 回信内部引用写 “our response to Q2”，不用 “Section X” 或链接。
-- 首页与主要变化写清哪些是提交版已有的（提交版 (3.1)、(P)、(D)、(4.2)、Lemma 5.2、两个复杂度结论、实验），不要让人觉得都是新的；小改动不说重（例：“slightly adjusted the assumptions”）。
+- 首页与主要变化写清哪些是提交版已有的（提交版 (3.1)、(P)、(D)、(4.2)、Lemma 5.2、两个复杂度结论、实验），不要让人觉得都是新的；小改动不说重（例：“slightly adjusted the assumptions”）。编辑是大同行：首页不写技术细节，只交代改了什么、回应的是哪位审稿人。
 - 单条回复直接回答问题，不重复主要变化里已写的内容；不写夸赞复述（“both reviewers found the experiments comprehensive”）或 “While we agree that the convexity of the conjugate is standard … what is actually novel” 这类开头。
 - 引用我们自己的研究问题 (RQ1)(RQ2) 时，写明是我们提出的，避免误认为审稿人的问题。
 
@@ -73,6 +91,7 @@
 | 建议 | 采纳了没有 | 采纳的写改了什么、在哪；没采纳的给一句理由 |
 | 记号、笔误 | 改了没有 | 一句话加位置；不单写致谢句，用 “As suggested, we have …” 接住审稿人 |
 
+- 篇幅随分量走：AE 也提过的问题讲透，给论证，再给文献先例；审稿人举的例子推广到同类问题，可预见的追问顺手答掉（如 “numerical experiments are unaffected”）；审稿人嫌稿件太长，就删他不关心的部分。
 - 新写的回复，同一内容只完整写一次：前面回复已经引过的公式不再整段引用，写 “displayed in our response to Q21”；只有一两行的内容直接搬过来（如 R2 Q39 补上 Example 的数值）。已写进 Summary of the Main Changes 的贡献，单条回复不再复述。
 - **改已有回复以小改为主**（2026-10-27 用户要求）：补一句影响，删一两句与问题无关的话；已有的段落、引文和分点不整段删除，也不重写。
 
@@ -144,7 +163,7 @@
 ## 八、协作流程
 
 - 先写逐条回复，最后写首页总述与主要变化（不设目录）。
-- 回复正文的改动直接写黑色，不再标红；稿件位置用绿色。
+- 回复正文的改动直接写黑色，不再标红；稿件位置用蓝色括注（§二）。
 - Codex 与 Claude 不同时改 `response_letter.tex`，避免互相覆盖；IDE 开启保存即编译时，命令行编译可能抢占 aux 文件，失败后重编一次。
 - 每次修改后先编译 `paper/main.tex`，再编译回信，确认无未定义引用。
 - 回信参考文献直接用稿件的 `paper/refers.bib` 与 `siamplain` 样式（`\bibliography{../paper/refers}`），保证与正文格式一致；`revision_refs.bib` 不再使用。
@@ -260,12 +279,10 @@ AC 结论：“technically, it was seen as not very innovative, in an area (hash
 ### C. 本次期刊回信的单条骨架
 
 ```latex
-\item <审稿人原话，斜体>
-\par\smallskip
-\normalfont\upshape\responseLabel
-<首句作答：Yes/No, … / We have adopted your suggestion: … / We have kept …, because …>
+\item[Q<k>.] {\itshape <审稿人原话>}
+\item[Response:] <首句作答：Yes/No, … / We have adopted your suggestion: … / We have kept …, because …>
 <（仅第一条或关键意见）Thank you for this <key question>, which <led to …>.>
-<一句引出> (<Section/Theorem>, p.~\mpage{<label>}):
+<一句引出> \blue{(\mpl{<label>})}:
 \begin{bluequote}
 <修订稿原文，逐字>
 \end{bluequote}
@@ -275,5 +292,5 @@ AC 结论：“technically, it was seen as not very innovative, in an area (hash
 重复的意见：
 
 ```latex
-\responseLabel <一句结论>, as detailed in \hyperref[<label>]{our response in Section~\ref*{<label>}}.
+\item[Response:] <一句结论>, as detailed in our response to Q<k>.
 ```

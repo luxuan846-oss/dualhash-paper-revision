@@ -2,12 +2,12 @@
 
 \label{Section: Introduction}
 Hashing is a \blue{widely used method} in large-scale image retrieval, which encodes image content into compact binary codes (e.g., $\pm 1$) for efficient storage and accurate similarity search.
-Mathematically, this amounts to \blue{learning a mapping to} the binary hypercube $\{-1,+1\}^d$ that preserves semantic
+\label{loc:q8a}Mathematically, this amounts to \blue{carrying out} a projection onto the binary hypercube $\{-1,+1\}^d$ that preserves semantic
 neighborhood structures\blue{. Such a process can be interpreted as a nonconvex discrete optimization problem akin to lossy image compression, where the data fidelity criterion is based on}
-pairwise similarity rather than pixel-level reconstruction.
-Deep hashing leverages neural networks to learn such projections and
+pairwise similarity rather than pixel-level reconstruction.\label{loc:q8b}
+\label{loc:q9a}Deep hashing leverages neural networks to learn such projections and
 \blue{is able to reduce storage by a factor of $512$ (a $1024$-dimensional \texttt{float32} feature vector versus a $64$-bit binary code)} while maintaining
-competitive retrieval accuracy~\cite{luoSurveyDeepHashing2023}.
+competitive retrieval accuracy~\cite{luoSurveyDeepHashing2023}.\label{loc:q9b}
 \blue{Existing approaches} fall into two categories: sign-based
 methods and \blue{continuous-relaxation methods}.
 A fundamental challenge, however, is that the $\operatorname{sgn}$
@@ -22,32 +22,32 @@ continuous values and the final binary codes~\cite{weissSpectralHashing2008}.
 \begin{tikzpicture}[x=0.9cm,y=0.9cm,>=Stealth,line cap=round,line join=round]
     % (a)
     \begin{scope}[shift={(0,0)}]
-        \draw[-{Stealth},thin] (-2.8,0) -- (2.8,0) node[below right] {$x$};
+        \draw[-{Stealth},thin] (-2.8,0) -- (2.8,0) node[below right] {\blue{$z$}};
         \draw[-{Stealth},thin] (0,-0.7) -- (0,2.9);
         \draw[line width=0.9pt] (-2.6,2.6) -- (0,0) -- (2.6,2.6);
-        \node at (0,-1.15) {$\text{(a)}\ \phi(x)=|x|$};
+        \node at (0,-1.15) {$\text{(a)}\ h(\bz)=\|\bz\|_1$};
     \end{scope}
     % (b)
     \begin{scope}[shift={(7.8,0)}]
-        \draw[-{Stealth},thin] (-2.9,0) -- (2.9,0) node[below right] {$x$};
+        \draw[-{Stealth},thin] (-2.9,0) -- (2.9,0) node[below right] {\blue{$z$}};
         \draw[-{Stealth},thin] (0,-0.7) -- (0,2.9);
         \draw[line width=0.9pt] (-2.6,1.9) -- (-1,0) -- (0,2.1) -- (1,0) -- (2.6,1.9);
         \node at (-1,-0.42) {$-1$};
         \node at (1,-0.42) {$+1$};
-        \node at (0,-1.15) {$\text{(b)}\ \phi(x)=\bigl||x|-1\bigr|$};
+        \node at (0,-1.15) {$\text{(b)}\ h(\bz)=\||\bz|-\blue{\mathbf{1}}\|_1$};
     \end{scope}
 \end{tikzpicture}}
 \caption{The \blue{one-dimensional} V-type (left) versus W-type (right) \blue{regularizers}.}
 \label{Fig: the W and V regularizations}
 \vspace{-3ex}
 \end{figure}
-To mitigate this issue, researchers have developed specialized regularization techniques~\cite{caoDeepCauchyHashing2018,li2017deep,liuDeepSupervisedHashing}. Among them, W-type \blue{regularizers}, i.e., \blue{componentwise penalties that vanish exactly at $\pm1$, such as $\bz\mapsto\lVert|\bz|-\mathbf{1}\rVert_1$~\cite{liuDeepSupervisedHashing,wang2023deep} and $\bz\mapsto\lVert|\bz|-\mathbf{1}\rVert_2^2$~\cite{wang2016DTSH,he2025mambahash}}, \blue{are widely adopted and empirically effective}.
+To mitigate this issue, researchers have developed specialized regularization techniques~\cite{caoDeepCauchyHashing2018,li2017deep,liuDeepSupervisedHashing}. \label{loc:wtypea}Among them, W-type \blue{regularizers}, i.e., \blue{componentwise penalties that vanish exactly at $\pm1$, such as $\bz\mapsto\lVert|\bz|-\mathbf{1}\rVert_1$~\cite{liuDeepSupervisedHashing,wang2023deep} and $\bz\mapsto\lVert|\bz|-\mathbf{1}\rVert_2^2$~\cite{wang2016DTSH,he2025mambahash}}, \blue{are widely adopted and empirically effective}.\label{loc:wtypeb}
 These regularizers impose sharp penalties to encourage variables towards binary values (e.g., $-1$ or $1$). Mathematically, this approach naturally formulates deep hashing as a nonconvex composite optimization problem:
 \begin{align}
 \label{Eq: the general nonlinear composite problem in intro}
-\min_{\bx \in \RR^{q}} \quad \blue{J_0(\bx):=}\frac{1}{n} \sumn f_i (\bx) + \sumn h(\bD_i(\bx)),
+\min_{\bx \in \RR^{q}} \quad \blue{J_0(\bx):=}\frac{1}{n} \sumn f_i (\bx) + \sumn h(\blue{\calD_i}(\bx)),
 \tag{\blue{P0}}
-\end{align}\blue{where \(\bx\in\RR^q\) collects the network parameters, \(n\) is the number of training samples, \(\bD_i(\bx)\in\RR^d\) is the continuous output for sample \(i\) with code length \(d\), \blue{$\mathcal{D}(\bx):=[\bD_1(\bx)^\top;\ldots;\bD_n(\bx)^\top]$ stacks these outputs,} \(f_i\) is the smooth loss term associated with sample \(i\), and \(h\) is the W-type regularizer.} In practice, researchers typically apply stochastic (sub)gradient methods (SGD) directly to optimize Problem \eqref{Eq: the general nonlinear composite problem in intro}, and deep hashing follows this paradigm as well. \blue{The regularizer is often nonsmooth; for such objectives, classical subgradient methods may exhibit slow convergence~\cite{nesterov2005smooth} and oscillatory behavior~\cite{bolte2024longterm}.}
+\end{align}\blue{\label{loc:q13a}where \(\bx\in\RR^q\) collects the network parameters, \(n\) is the number of training samples, \(\blue{\calD_i}(\bx)\in\RR^d\) is the continuous output for sample \(i\) with code length \(d\), \blue{$\mathcal{D}(\bx):=[\blue{\calD_1}(\bx)^\top;\ldots;\blue{\calD_n}(\bx)^\top]$ stacks these outputs,} \(f_i\) is the smooth loss term associated with sample \(i\), and \(h\) is the W-type regularizer.\label{loc:q13b}} In practice, researchers typically apply stochastic (sub)gradient methods (SGD) directly to optimize Problem \eqref{Eq: the general nonlinear composite problem in intro}, and deep hashing follows this paradigm as well. \blue{\label{loc:q11a}The regularizer is often nonsmooth; for such objectives, classical subgradient methods may exhibit slow convergence~\cite{nesterov2005smooth} or oscillatory behavior~\cite{bolte2024longterm}.\label{loc:q11b}}
 
 \begin{figure}[!t]
     \centering
@@ -58,21 +58,21 @@ These regularizers impose sharp penalties to encourage variables towards binary 
 \end{figure}
 The proximal operator is a powerful tool for handling nonsmooth 
 regularizers, with widespread applications in signal/image processing 
-and computer vision, including 
-\blue{inverse imaging problems~\cite{ding2020ldct_pfbs,
+and computer vision, including
+\label{par:intro-imaging}\blue{inverse imaging problems~\cite{ding2020ldct_pfbs,
 chambolleFirstOrderPrimalDualAlgorithm2011,
-repetti2021variable,shumaylovweakly,li2023spherical}, }
+repetti2021variable,shumaylovweakly,li2023spherical}, }\label{loc:q12b}
 low-rank and robust matrix factorization~\cite{chen2025convergence}, 
-and structured neural network training~\cite{bian2026stochastic}. For the special case $\bD_i(\bx) = \bx$, stochastic proximal gradient methods (SPGD) and their variance-reduced or momentum-based variants have been extensively studied~\cite{xu2023momentum}. However, these methods require regularizers with tractable proximal operators (e.g., $\ell_1$ soft-thresholding). Although the \blue{scalar function underlying a W-type regularizer} can admit closed-form proximal operators~\cite{bai2019proxquant} (\Cref{Fig: the W and V regularizations}), its composition with neural network outputs $h(\bD_i(\bx))$ renders the proximal subproblem intractable, making SPGD inapplicable to Problem~\eqref{Eq: the general nonlinear composite problem in intro}. Moreover, unlike standard deep learning tasks, where regularization is typically imposed on model parameters, deep hashing requires regularization directly on the network output to enforce binary codes, as illustrated in \Cref{Fig:comparison_classification_vs_hash}.
+and structured neural network training~\cite{bian2026stochastic}. For the special case $\blue{\calD_i}(\bx) = \bx$, stochastic proximal gradient methods (SPGD) and their variance-reduced or momentum-based variants have been extensively studied~\cite{xu2023momentum}. However, these methods require regularizers with tractable proximal operators (e.g., $\ell_1$ soft-thresholding). Although the W-type regularizer \blue{$h$ can admit closed-form proximal operators}~\cite{bai2019proxquant} (\Cref{Fig: the W and V regularizations}), \label{loc:q13c}\blue{its composition $h\circ\calD_i$ with the network output $\calD_i$} renders the proximal subproblem intractable, making SPGD inapplicable to Problem~\eqref{Eq: the general nonlinear composite problem in intro}. Moreover, unlike standard deep learning tasks, where regularization is typically imposed on model parameters, deep hashing requires regularization directly on the network output to enforce binary codes, as illustrated in \Cref{Fig:comparison_classification_vs_hash}.
 
-For \blue{the complexity analysis of} nonsmooth compositional optimization, including Problem~\eqref{Eq: the general nonlinear composite problem in intro}, significant research has been conducted when \(h\circ \mathcal{D}\) is either convex~\cite{wang2024alexr} or weakly convex~\cite{davis2019,Drusvyatskiy2019,wang2024,hu23}. However, when $h$ itself is nonconvex, as in our setting, $h \circ \mathcal{D}$ is not necessarily weakly convex, rendering these methods inapplicable. When \(h\) is Lipschitz continuous but possibly nonconvex, Yao et al.~\cite{yao2024note} establish an \(\mathcal{O}(1/(\delta\epsilon^2))\) iteration complexity for finding a \((\delta,\epsilon)\)-stationary point. More recently, Zhang et al.~\cite{zhang2025complexity} provide a systematic analysis for the cases where \(h\) is nonconvex with or without Lipschitz continuity. However, all consider only the \emph{deterministic} setting, whereas ours addresses the \emph{stochastic} finite-sum formulation that naturally arises in large-scale deep hashing.
+\label{loc:q14a}For \blue{the complexity analysis of} nonsmooth compositional optimization, including Problem~\eqref{Eq: the general nonlinear composite problem in intro}, significant research has been conducted when \(h\circ \mathcal{D}\) is either convex~\cite{wang2024alexr} or weakly convex~\cite{davis2019,Drusvyatskiy2019,wang2024,hu23}. For instance, \(h\circ \mathcal{D}\) is weakly convex when \(h\) is convex and \(\mathcal{D}\) is smooth~\cite{davis2019,Drusvyatskiy2019,wang2024}, or when \(h\) is \red{weakly convex and} component-wise nondecreasing\red{,} and \(\mathcal{D}\) is weakly convex~\cite{hu23}. However, when $h$ itself is nonconvex, as in our setting, $h \circ \mathcal{D}$ is not necessarily weakly convex, rendering these methods inapplicable.\label{loc:q14b} When \(h\) is Lipschitz continuous but possibly nonconvex, Yao et al.~\cite{yao2024note} establish an \(\mathcal{O}(1/(\delta\epsilon^2))\) iteration complexity for finding a \((\delta,\epsilon)\)-stationary point. More recently, Zhang et al.~\cite{zhang2025complexity} provide a systematic analysis for the cases where \(h\) is nonconvex with or without Lipschitz continuity. \label{par:intro-deterministic}However, all consider only the \emph{deterministic} setting, whereas ours addresses the \emph{stochastic} finite-sum formulation that naturally arises in large-scale deep hashing.\label{loc:q16b}
 
 \blue{A useful alternative is to work with the conjugate $h^*$, which is always convex. This approach is widely used in imaging sciences~\cite{chambolleFirstOrderPrimalDualAlgorithm2011,esserZhangChan2010,clasonAccelerationGlobalConvergence2019}: Fenchel duality reformulates the composite problem as a min--max problem, which is equivalent to the original one when $h$ is convex. For nonconvex $h$, such as W-type regularizers, however, this equivalence no longer holds. This raises our first question:}
 \begin{quote}
   \blue{\textbf{(RQ1)} \emph{To what extent does the min--max problem capture the stationarity of Problem~\eqref{Eq: the general nonlinear composite problem in intro} with W-type regularizers?}}
 \end{quote}
 
-\blue{In this paper, we answer \textbf{(RQ1)} by showing that the min--max problem captures the stationarity of Problem~\eqref{Eq: the general nonlinear composite problem in intro} up to the quantization error.} We reformulate deep hashing models with W-type regularization as a \blue{multi-block} optimization problem~\eqref{Prop: block-wise regularized problem}, decoupling the challenging composite term $h(\mathcal{D}(\bx))$\blue{, so that the analysis can focus on the effect of replacing $h$ by its biconjugate $h^{**}$. By modeling W-type regularizers through the unified conditions \ref{W1}--\ref{W3}, we derive their conjugates and biconjugates in closed form, so that a single analysis covers the whole class. On this basis, we identify the exact condition under which this replacement preserves stationarity (\Cref{prop:transfer}). We further show that, for any approximate KKT point of the min--max problem with residual $r_{\mathcal K}$ and network parameters $\bx$, there exists a nearby $\widehat{\bx}$ such that \blue{(\Cref{prop:original-certificate}) }
+\blue{In this paper, we answer \textbf{(RQ1)} by showing that the min--max problem captures the stationarity of Problem~\eqref{Eq: the general nonlinear composite problem in intro} up to the quantization error.} \label{loc:q17a}We reformulate deep hashing models with W-type regularization as a \blue{multi-block} optimization problem~\eqref{Prop: block-wise regularized problem}, decoupling the challenging composite term \blue{$h\circ\mathcal{D}$}\label{loc:q17b}\blue{, so that the analysis can focus on the effect of replacing $h$ by its biconjugate $h^{**}$. By modeling W-type regularizers through the unified conditions \ref{W1}--\ref{W3}, we derive their conjugates and biconjugates in closed form, so that a single analysis covers the whole class. On this basis, we identify the exact condition under which this replacement preserves stationarity (\Cref{prop:transfer}). We further show that, for any approximate KKT point of the min--max problem with residual $r_{\mathcal K}$ and network parameters $\bx$, there exists a nearby $\widehat{\bx}$ such that \blue{(\Cref{prop:original-certificate}) }
 \begin{equation}
 \label{eq:intro-certificate}
 \blue{\operatorname{dist}\bigl(\bm 0,\partial J_0(\widehat{\bx})\bigr)
@@ -120,7 +120,7 @@ For \blue{the complexity analysis of} nonsmooth compositional optimization, incl
     \parbox{\linewidth}{\scriptsize
     \textbf{Notes}: 
     \blue{The \textbf{Type} column indicates whether binary codes are explicitly updated.}
-    \blue{For continuous methods, regularizer names follow \Cref{tab:wtype}, and `\textemdash' indicates no explicit regularizer.} DCC stands for Discrete Cyclic Coordinate \blue{Descent}, while BQP denotes Binary Quadratic Programming. The \textbf{Complexity} column reports the \blue{oracle complexity}, with `\textemdash' indicating that \blue{no corresponding complexity guarantee is reported in the cited work}.}
+    \blue{For continuous methods, regularizer names follow \Cref{tab:wtype}, and `\textemdash' indicates no explicit regularizer.} DCC stands for Discrete Cyclic Coordinate \blue{Descent}, while BQP denotes Binary Quadratic Programming. The \textbf{Complexity} column reports the \blue{oracle complexity}, with `\textemdash' indicating that \blue{no corresponding complexity guarantee}.}
      \vspace{-2ex}
 \end{table}
 

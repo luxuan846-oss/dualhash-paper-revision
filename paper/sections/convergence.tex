@@ -35,7 +35,7 @@ Section~\ref{Section: Problem Reformulation}. \blue{Throughout this section, ass
 \end{assumption}
 
 Our analysis aims to bound $\mathbb{E}\big[\blue{\operatorname{dist}^{2}\big(\bm{0},\mathcal{K}(\bx,\bB,\bLmbd)\big)}\big]$. 
-\blue{The presence of the dual variable $\bLmbd$ makes it difficult to establish a descent property for $\calL$.}
+\blue{The presence of dual variables $\bLmbd$ makes it difficult to establish a descent property for the Lagrangian $\calL$.}\label{loc:q40}
 % \red{This quantity is controlled by the increments of successive iterates and the gradient error (\Cref{Lemma: Stationarity error bound in SGDM,Lemma: Stationarity error bound}), which a descent argument for a merit function would bound.} However,
 % \blue{the dual update can increase $\calL$, so $\calL$ need not decrease along the iterates and standard descent arguments do not apply directly}~\cite{xu2023momentum,zhang2022stochastic}.
 To this end, we construct suitable Lyapunov functions (see \eqref{Eq: the Lyapunov function in SGDM} and \eqref{Eq: the Lyapunov function in STORM}) to obtain the approximate descent property. We first analyze the dual dynamics by establishing bounds on $\|\bLmbd^{k+1}-\bLmbd^k\|^2$ in terms of the primal residuals, enabling the Lyapunov construction \blue{(\Cref{Lemma: dual boundedness})}.
@@ -56,12 +56,12 @@ We now analyze the stochastic $\bx$-updates, which \blue{introduce} algorithm-sp
 as \eqref{Eq: dual boundedness} and \blue{\eqref{item: B and Lambda}} show, randomness in the $\bx$-updates propagates to the $\bB$- and $\bLmbd$-updates, necessitating careful parameter tuning and the construction of Lyapunov functions. We present the key lemmas and complexity results of both algorithms below.
 \subsection{Oracle Complexity of DualHash-StoM}
 \label{Section: complexity of StoM}
-\blue{We now present the oracle complexity of DualHash-StoM for finding an $\varepsilon$-KKT point, with the detailed analysis deferred to \Cref{app:stom-complexity}.} To handle the oscillation of \blue{$\calL$}, we \blue{first set the parameters of \Cref{alg:our_algorithm_sgdm} as}
+\blue{We now present the oracle complexity of DualHash-StoM for finding an $\varepsilon$-KKT point, with the detailed analysis deferred to \Cref{app:stom-complexity}.} To handle the \blue{oscillations of the Lagrangian function $\calL$}, we \blue{first set the parameters of \Cref{alg:our_algorithm_sgdm} as}\label{loc:stom-param-a}
 \begin{equation}
     \label{Eq: the parameters conditions of dualhash-sgdm in suppl}
     \eta_{k}= \frac{\eta}{L_{F}},\quad \alpha_{k}= \alpha,\quad \beta_{k}= \beta,\quad \blue{0<\tau<\frac{\sqrt{30}-2}{13L_F}},\quad \blue{\eta=\frac{(1 - 2\alpha - \nu)/2}{\frac{\bar{L}_{F}}{L_{F}} + \frac{(1 + \nu)\beta^{2}}{(1 - \alpha)\alpha}}},
 \end{equation}
-where \blue{$\bar{L}_F:=2L_F+K_3+K_4$ with $K_1,\ldots,K_4$ given in \Cref{Lemma: One-iteration progress of B and Lambda}, and} \blue{$\nu\in(0,1)$, $\alpha\in(0,\frac{1-\nu}{2})$, $\beta\in(0,1)$ are constants independent of $T$.} We \blue{then} introduce the following Lyapunov function and sequence to establish an in-expectation approximate sufficient descent property for \Cref{alg:our_algorithm_sgdm}:
+where \blue{$\bar{L}_F:=2L_F+K_3+K_4$ with $K_1,\ldots,K_4$ given in \Cref{Lemma: One-iteration progress of B and Lambda}, and} \blue{$\nu\in(0,1)$, $\alpha\in(0,\frac{1-\nu}{2})$, $\beta\in(0,1)$ are constants independent of $T$.}\label{loc:stom-param-b} We \blue{then} introduce the following Lyapunov function and sequence to establish an in-expectation approximate sufficient descent property for \Cref{alg:our_algorithm_sgdm}:
 \begin{align}
     \Psi_m(\mathcal{Q}^{k}) &= \mathcal{L}(\bx^{k}, \bm{B}^{k}, \bLmbd^{k})
         - C_{1}\Delta_{\bB}^{k+1} + C_{2}\Delta_{\bB}^{k}
@@ -106,12 +106,12 @@ We now present the convergence rate of \Cref{alg:our_algorithm_sgdm} under the p
         \label{Eq: the convergence rate of sgdm}\mathbb{E}[\mathrm{dist}^{2}(\blue{\bm{0}, \mathcal K}(\bx^{R}, \bB^{R}, \bLmbd^{R}))] \leq \frac{L_{\Delta}\Delta_{1}}{T}+ \blue{\frac{C_{\sigma}\sigma^{2}}{T}\sum_{k=1}^{T}\frac{1}{b_{k}}},
     \end{align}\blue{where $L_{\Delta}:=\frac{\max\{S_1,S_2,S_3,S_4\}}{\min\{C_{\bB},C_{\bx}\}}$ and $C_{\sigma}:=\frac{L_{\Delta}}{L_F}+3$ are constants independent of $T$, with $S_1,\ldots,S_4$ defined in \eqref{Eq: the coefficients of stationarity error bound in SGDM}.}
 \end{lemma}
-\blue{To achieve the desired oracle complexity, we choose the batch size according to \eqref{Eq: the convergence rate of sgdm} as}
+\blue{To achieve the desired oracle complexity, we choose the batch size according to \eqref{Eq: the convergence rate of sgdm} as}\label{loc:stom-batch-a}
 \begin{align}
 \label{Eq: the parameters conditions of dualhash-sgdm}
     \blue{b_k=b=\lceil c_bT\rceil\in\{1,\ldots,n\},}
 \end{align}
-\blue{where $c_b>0$ is a constant independent of $T$, and $1\le\lceil c_bT\rceil\le n$.} The complexity result is established in \Cref{Theorem: the oracle complexity in SGDM}, with the proof in \Cref{app:stom-oracle-proof}.
+\blue{where $c_b>0$ is a constant independent of $T$, and $1\le\lceil c_bT\rceil\le n$.}\label{loc:stom-batch-b} The complexity result is established in \Cref{Theorem: the oracle complexity in SGDM}, with the proof in \Cref{app:stom-oracle-proof}.
 \begin{theorem}
 % [Oracle complexity of \Cref{alg:our_algorithm_sgdm}]
     \label{Theorem: the oracle complexity in SGDM}
@@ -137,7 +137,7 @@ There exists $L_{F} > 0$ such that \blue{for all $\bx, \bx' \in \RR^{q}$ and $\b
 \end{assumption}\blue{By Jensen's inequality, \eqref{eq:mss} implies that $\nabla_{\bx}F$ is $L_F$-Lipschitz in $(\bx,\bB)$. The converse need not hold.} \blue{With a slight abuse of notation, we also use $L_F$ for this constant.}
 
 \blue{With a slight abuse of notation, $\be^k$ denotes the algorithm-specific gradient error, and $\mathcal{Q}^k$ the corresponding iterate tuple.} Let us denote the gradient error \[\be^{k} = \blue{\bg_s^{k}} - \nabla_{\bx}F(\bx^{k}, \bB^{k})
-,\]where $\blue{\bg_s^k}$ is defined in \eqref{Eq: the stochastic approximate in STORM}. \blue{We first set the parameters of \Cref{alg:our_algorithm_storm} as}
+,\]where $\blue{\bg_s^k}$ is defined in \eqref{Eq: the stochastic approximate in STORM}. \blue{We first set the parameters of \Cref{alg:our_algorithm_storm} as}\label{loc:storm-param-a}
 \begin{align}
     &\eta_k \blue{\equiv\eta_T}:= \frac{\eta}{\tilde{L}_{F} T^{1/3}},\quad
     \rho_k \blue{\equiv\rho_T}:= \frac{8\rho\eta^2}{T^{2/3}},\quad
@@ -148,7 +148,7 @@ There exists $L_{F} > 0$ such that \blue{for all $\bx, \bx' \in \RR^{q}$ and $\b
     \blue{0<\eta\le\min\Bigl\{\frac12,\frac{1}{4\sqrt{\rho}}\Bigr\}},
     \label{Eq: the constants for storm}
 \end{align} 
-where \blue{$\tilde{L}_F:=L_F+K_3+K_4$,} $\eta$ and $\rho$ are positive constants independent of $T$, \blue{$b\in\{1,\ldots,n\}$ is an integer, and $G:=c_GG_{\mathcal{D}}^{2}$ for a universal constant $c_G>0$ specified in \blue{\Cref{lem:auxiliary-tracking}}.} We \blue{then} introduce the following Lyapunov function of \Cref{alg:our_algorithm_storm}:
+where \blue{$\tilde{L}_F:=L_F+K_3+K_4$,} $\eta$ and $\rho$ are positive constants independent of $T$, \blue{$b\in\{1,\ldots,n\}$ is an integer, and $G:=c_GG_{\mathcal{D}}^{2}$ for a universal constant $c_G>0$ specified in \blue{\Cref{lem:auxiliary-tracking}}.}\label{loc:storm-param-b} We \blue{then} introduce the following Lyapunov function of \Cref{alg:our_algorithm_storm}:
 % and sequence specific to \Cref{alg:our_algorithm_storm}:
 \begin{align}
     \Psi_r(\mathcal{Q}^{k}) &= \calL(\bx^{k}, \bm{B}^{k}, \bLmbd^{k})
@@ -193,7 +193,7 @@ We now analyze the convergence rate of \Cref{alg:our_algorithm_storm}\blue{, whi
     are constants independent of $T$, with $S_1,S_2$ defined in \eqref{Eq: the coefficients of stationarity error bound in SGDM}.
 \end{lemma}
 
-\blue{As noted in~\cite{xu2023momentum}, a moderately large initial batch size improves the complexity order at a negligible cost.} \blue{To achieve the desired oracle complexity, we choose $b_1=\lceil c_bT^{1/3}\rceil$ with $c_b>0$ independent of $T$ and $1\le b_1\le n$.} \blue{The resulting complexity is given in \Cref{Theorem: the oracle complexity in STORM}, whose proof appears in \Cref{app:storm-oracle-proof}.}
+\blue{As noted in~\cite{xu2023momentum}, a moderately large initial batch size improves the complexity order at a negligible cost.} \label{loc:storm-b1a}\blue{To achieve the desired oracle complexity, we choose $b_1=\lceil c_bT^{1/3}\rceil$ with $c_b>0$ independent of $T$ and $1\le b_1\le n$.}\label{loc:storm-b1b} \blue{The resulting complexity is given in \Cref{Theorem: the oracle complexity in STORM}, whose proof appears in \Cref{app:storm-oracle-proof}.}
 \begin{theorem}
 \label{Theorem: the oracle complexity in STORM}
 Under \blue{Assumptions~\ref{Ass: basic regularity}, \ref{Ass: main assumptions}, and~\ref{Ass: the mean squared smoothness of F}}, let \(\{\bx^k, \bB^k, \bLmbd^k\}_{k \in \NN}\) be the iterate sequence from \Cref{alg:our_algorithm_storm} with the parameters satisfying \eqref{Eq: the parameters conditions in dualhash-storm}--\eqref{Eq: the constants for storm} \blue{and the above choice of $b_1$.} Then, \blue{for $R$ drawn uniformly from $\{1,\dots,T\}$ independently of the mini-batches,} \( (\bx^R, \bB^R, \bLmbd^R )\) satisfies \eqref{equ:esp} whenever

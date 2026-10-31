@@ -2,6 +2,16 @@
 
 更新日期：2026-10-27。本文档是当前进度入口；数学内容以 `paper/` 最新源码为准。
 
+## 2026-10-31 记号与回信小改
+- 稿件：样本输出 $\bD_i(\bx)$ 改为 $\calD_i(\bx)$（$\calD(\bx)$ 的第 $i$ 行；introduction、problem_reformulation、Appendix A 共 31 处，`\blue` 标出；Appendix A 的查询输出 $\bD(\bx;\ba^{\mathrm{qry}})$ 改为 $\calD_{\mathrm{qry}}(\bx)$；全稿已无 $\bD$、$\bG$），回应 R2 Q5 的大写约定；回信同步改名，审稿人原话 Q28、Q29 保留原记号。稿件与回信均编译无错。
+- 回信：12 处 “Following this suggestion/comment” 改为 `\newred{your}`；R2 Q1 加总致谢（先谢查证明，再回应表扬）；$Q_1$ 处补 (2.4) 与页码（公式内标签无行号）。待定：R2 Q5、Q2 的新写法，R2 致谢取舍（Q34、Q50、Q52、Q54 建议删）。
+- 回信规范：笔记 `advisor-review-essence.md` 已并入 style guide 开头的「总纲」，原文件删除。
+- R2 第 1 节（Q7–Q21）精简：Q8、Q10、Q15、Q16 改为一句话加位置；Q12 先列审稿人推荐的 Repetti–Wiaux（即其报告中的 [3]）；Q13 引 (P0) 与定义整句；Q9 开头标红待审。稿件：引言第 5 行按 Q8 原话改为 "carrying out a projection onto"；"and oscillatory" 改为 "or"；实验部分 $\lVert|\bz|-\mathbf{1}\rVert_1$ 统一；Figure 1.1 的 $\phi(x)$ 改为 $\phi(t)$。新增句内标签 `par:intro-imaging`、`par:intro-deterministic`。
+- R2 第 1 节（Q7–Q21）已全部过完：小改动一句话加位置，开头避免重复 "As suggested"（仅 Q7、Q12 保留）；Q11、Q12 附新增文献完整条目；Q13 调整 p.2 语序并以 `\mk` 下划线标出改动；Q14 补弱凸条件与 "corroborate" 的衔接（已核 Hu–Zhu–Yang 原文）；Q18 压成一段（Thank you + 有范围的 first + 两条依据）；Q21 稿件 (1.2) 后补 $f,\bc$ 对应句（`loc:q21`）。Figure 1.1 标签改回 $h(\bz)$，横轴改 $z$，(b) 中 $\mathbf{1}$ 标蓝。记号约定：标量 $\phi(t)$ 用绝对值，向量 $h(\bz)$ 用加粗与范数。Section 1 所有位置已带行号（`loc:*` 标签对，`\mplr` 同行时显示 “line X”）。
+- R2 Q34–Q37 合并回答（均针对提交稿 Assumption 5.1 与 Remark 5.1）：首句给答案（重排提交稿已有条件，分析所用性质均由正文条件推出），引修订后 Assumption 2.1(i)(ii)，再用 `[i]` 列表逐条标 Q 号；crit 非空写成 Remark 3.1 推论（不列入假设）；Q35 写"$f$ 全局 $L_f$-光滑 ⟹ $F$ 在 $\RR^q\times\{\lVert\bB\rVert\le R_B\}$ 上 $L_F$-光滑"，不解释全空间；Q37 只说删去并指向显式 $L_F$，不提"与 $n$ 无关"（修订后 $L_F$ 含 $\lambda\sqrt{nd}L_{\nabla\calD}$）。Q38 拆成 [i] 有界性直接证明、删 Lemma 5.1；[ii] 强制性由 Assumption 2.1 推出并引 Remark 2.4，不回引 Q34–Q37。回信 `qalist` 改为悬挂标签（Q 文字与 Response 正文左对齐）。待定：分条规则统一为"≥2 处独立改动用 `[i]` 列表"，第 5 节总评、Q29、Q84 的 First/Second 尚未改。
+- R2 Q38–Q49（2026-11-01）：Q38 两个界写出推导并说明 $\lVert\bB^k\rVert\le R_B$ 即 $F$ 光滑的集合；Q39 压成一段，首句答 $G$ 笔误与次微分性质（原证明默认 $\partial(-h^*)=-\partial h^*$），补"Prop 3.2 不用于复杂度分析"；Q40、Q45 按审稿人原话改句并同步稿件 convergence.tex（稿件需重编译）；Q41 用箭头标出去掉 $\lVert\cdot\rVert_F$ 下标；Q42 先列 (5.9) 再给推导，删 We agree/致谢；Q43 改为"we now derive rigorously"（推导只在回信，稿件仍只引 Cochran，待定是否补进附录）；Q44、Q49 一句话指明按附录 C 意见（Q74–75 / Q76–77）所做改动；Q46 删尾句；Q47、Q48 一句话 corrected。
+- **位置约定（2026-10-31）**：修订期间位置括注只保证页码，不为行号新加句内标签；**提交前最后编译一次，统一核对全部 `\mpl` 的页码，正文改动处再决定是否补行号**。
+
 ## 2026-10-30 回稿信标记方案调整
 - 去掉全部 `\green` 与正文 `\newred`；含页码的位置括注整体用 `\blue{(...)}`（86 处）。Cover letter 后恢复一句颜色说明。题号 `Q[n]` 改为 `Qn`；回信内局部公式用 (R1.1)、(R1.2) 编号。
 - **行号（已接入，可再调）**：稿件的 `review` 选项已带 lineno 行号；`main.tex` 重定义 `\label`，正文中的 `\label{X}` 同时记行号 `ln:X`（公式、图表内的标签无行号）。回信用 `\mpl{X}`（“p. 11, line 309”）与 `\mplr{a}{b}`（页行范围）；无行号时只显示页码。改稿后编译 `paper/main.tex`，再 `cp paper/main.aux revision/manuscript_labels.aux`。

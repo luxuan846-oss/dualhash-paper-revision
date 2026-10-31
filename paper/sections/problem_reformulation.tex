@@ -46,8 +46,8 @@ properties.
     \end{enumerate}
 \end{proposition}
 
-\blue{A differentiable} function \blue{$g$}: $\RR^q \rightarrow \RR$ is said to be \blue{$L_g$}-smooth if $\| \blue{\nabla g}(\bx) - \blue{\nabla g}(\bx') \| \leq \blue{L_g} \| \bx - \bx'\|$ for all $\bx,\, \bx' \in \RR^q$.
-A mapping $\mathcal{M} : \blue{\Omega} \to \RR^l$ is said to be $C$-Lipschitz continuous if $\|\mathcal{M}(\bx) - \mathcal{M}(\bx')\| \leq C\|\bx - \bx'\|$ for all $\bx, \bx' \in \blue{\Omega}$. For an \blue{$L_g$}-smooth function, the descent lemma \blue{\cite{Bertsekas1997}} states that
+\label{loc:q25}\blue{A differentiable} function \blue{$g$}: $\RR^q \rightarrow \RR$ is said to be \blue{$L_g$}-smooth if $\| \blue{\nabla g}(\bx) - \blue{\nabla g}(\bx') \| \leq \blue{L_g} \| \bx - \bx'\|$ for all $\bx,\, \bx' \in \RR^q$.
+A mapping $\mathcal{M} : \blue{\Omega} \to \RR^l$ is said to be $C$-Lipschitz continuous if $\|\mathcal{M}(\bx) - \mathcal{M}(\bx')\| \leq C\|\bx - \bx'\|$ for all $\bx, \bx' \in \blue{\Omega}$. \label{loc:q26}For an \blue{$L_g$}-smooth function, the descent lemma \blue{\cite{Bertsekas1997}} states that
 \begin{align}
 \label{Eq: the descent lemma}
     \blue{g}(\bx) \leq \blue{g}(\bx') + \langle \blue{\nabla g}(\bx'), \bx - \bx' \rangle + \frac{\blue{L_g}}{2} \| \bx - \bx'\|^2.
@@ -60,7 +60,7 @@ A mapping $\mathcal{M} : \blue{\Omega} \to \RR^l$ is said to be $C$-Lipschitz co
 % \label{Eq:direct_deep_hashing_problem}
 % \blue{\min_{\bx \in \RR^{q}}\ \frac{1}{n}\sum_{i=1}^{n}\ell_{s,i}\!\big(\operatorname{sgn}(\mathcal{D}(\bx))\big),}
 % \end{align}
-% where \(n\) is the number of training samples, \blue{\(\bD_i:\RR^q\to\RR^d\) is the continuous network output mapping for sample \(i\), \(\mathcal{D}(\bx):=[\bD_1(\bx)^\top;\ldots;\bD_n(\bx)^\top]\), and \(\ell_{s,i}:\RR^{n\times d}\to\RR\) is a similarity-preserving loss} (e.g., pairwise cross-entropy~\cite{zhuDeepHashingNetwork2016}). This objective is hard to optimize by backpropagation because \(\operatorname{sgn}(\cdot)\) is nondifferentiable and has zero gradient almost everywhere.
+% where \(n\) is the number of training samples, \blue{\(\blue{\calD_i}:\RR^q\to\RR^d\) is the continuous network output mapping for sample \(i\), \(\mathcal{D}(\bx):=[\blue{\calD_1}(\bx)^\top;\ldots;\blue{\calD_n}(\bx)^\top]\), and \(\ell_{s,i}:\RR^{n\times d}\to\RR\) is a similarity-preserving loss} (e.g., pairwise cross-entropy~\cite{zhuDeepHashingNetwork2016}). This objective is hard to optimize by backpropagation because \(\operatorname{sgn}(\cdot)\) is nondifferentiable and has zero gradient almost everywhere.
 
 \begingroup\color{blue}
 To reduce the quantization error introduced by continuous relaxation, penalties with W-shaped graphs, vanishing exactly at
@@ -166,10 +166,10 @@ Consequently, \(h^*(\bLmbd)=\sum_{i,j}\phi^*(\Lambda_{ij})\), \(h^{**}(\bB)=\sum
 
 \subsection{W-type Regularized Deep Hashing Model}
 \label{Sec:W-type Regularized Deep Hashing Model}
-With the W-type regularizer \(h\) \blue{defined in \Cref{def:wtype}}, the model is now trained to produce the \(i\)-th continuous network output \(\bD_i(\bx)\), and binary codes are obtained post-training via \(\operatorname{sgn}(\bD_i(\bx))\in\{-1,1\}^d.\) Consequently, we formulate the following core optimization problem for W-type regularized deep hashing methods: % [2026-10-25] removed ``which serves as a continuous surrogate of Problem (direct form)''
+With the W-type regularizer \(h\) \blue{defined in \Cref{def:wtype}}, the model is now trained to produce the \(i\)-th continuous network output \(\blue{\calD_i}(\bx)\), and binary codes are obtained post-training via \(\operatorname{sgn}(\blue{\calD_i}(\bx))\in\{-1,1\}^d.\) Consequently, we formulate the following core optimization problem for W-type regularized deep hashing methods: % [2026-10-25] removed ``which serves as a continuous surrogate of Problem (direct form)''
 \begin{align}
 \label{Eq: the primal deep hashing problem}
-\min_{\bx \in \RR^{\blue{q}}} \quad \blue{J_0(\bx):=}\frac{1}{n}\sum_{i=1}^n f_i(\bx) + \sum_{i=1}^n h(\bD_i(\bx)),
+\min_{\bx \in \RR^{\blue{q}}} \quad \blue{J_0(\bx):=}\frac{1}{n}\sum_{i=1}^n f_i(\bx) + \sum_{i=1}^n h(\blue{\calD_i}(\bx)),
 \tag{\blue{P0}}
 \end{align}where
 \blue{\(f_i(\bx):=\ell_{s,i}\!\left(\mathcal{D}(\bx)\right)+\frac{\mu}{2}\|\bx\|^2\) with \(\mu>0\), and \(\ell_{s,i}:\RR^{n\times d}\to\RR\) is a similarity-preserving loss (e.g., pairwise cross-entropy~\cite{zhuDeepHashingNetwork2016}).}
@@ -181,17 +181,17 @@ Q_1(\bx):=\bigl\|\mathcal{D}(\bx)-\operatorname{sgn}(\mathcal{D}(\bx))\bigr\|_1
 =\sum_{i=1}^{n}\sum_{j=1}^{d}\bigl||\mathcal{D}_{ij}(\bx)|-1\bigr|,
 \end{equation}{where the equality follows componentwise from $\min_{b\in\{-1,1\}}|z-b|=\bigl||z|-1\bigr|$. The last column of \Cref{tab:wtype} relates each regularizer to $Q_1$: the $\ell_1$ W-regularizer gives $h(\mathcal{D}(\bx))=\lambda Q_1(\bx)$, whereas the others give only upper bounds of the form $h(\mathcal{D}(\bx))\le c\,Q_1(\bx)$.}}
 
-Using variable splitting, we introduce continuous auxiliary variables \(\bb_i\in\RR^d\) and \(\bB=[\bb_1^\top;\ldots;\bb_n^\top]\in\RR^{n\times d}\), subject to \(\bb_i=\bD_i(\bx)\) for all \(i=1,\dots,n\), to obtain the following equivalent nonlinearly constrained problem: 
+Using variable splitting, we introduce continuous auxiliary variables \(\bb_i\in\RR^d\) and \(\bB=[\bb_1^\top;\ldots;\bb_n^\top]\in\RR^{n\times d}\), subject to \(\bb_i=\blue{\calD_i}(\bx)\) for all \(i=1,\dots,n\), to obtain the following equivalent nonlinearly constrained problem: 
 \begin{align}
-    \min_{\bx \in \RR^{q},\ \bB \in \RR^{n\times d}}\quad \frac{1}{n}\sum_{i=1}^{n} f_i(\bx)+\sum_{i=1}^{n}h(\bb_i)\quad \text{s.t.}\quad \bb_i=\bD_i(\bx),\ \forall i=1,\dots,n. \notag
+    \min_{\bx \in \RR^{q},\ \bB \in \RR^{n\times d}}\quad \frac{1}{n}\sum_{i=1}^{n} f_i(\bx)+\sum_{i=1}^{n}h(\bb_i)\quad \text{s.t.}\quad \bb_i=\blue{\calD_i}(\bx),\ \forall i=1,\dots,n. \notag
 \end{align}
 Let \(\gamma>0\) be a penalty parameter and define
 \begin{align}
-    F(\bx,\bB):= \frac{1}{n}\sum_{i=1}^{n}F_i(\bx,\bb_i),\qquad F_i(\bx,\bb_i):= f_i(\bx)+\frac{\gamma}{2}\|\bD_i(\bx)-\bb_i\|^2. \notag
+    F(\bx,\bB):= \frac{1}{n}\sum_{i=1}^{n}F_i(\bx,\bb_i),\qquad F_i(\bx,\bb_i):= f_i(\bx)+\frac{\gamma}{2}\|\blue{\calD_i}(\bx)-\bb_i\|^2. \notag
 \end{align}
 Averaging over \(i\) gives the decomposition \(F=f+P\), where
 \begin{align}
-    f(\bx):= \frac{1}{n}\sum_{i=1}^{n}f_i(\bx),\qquad P(\bx,\bB):= \frac{\gamma}{2n}\sum_{i=1}^{n}\|\bD_i(\bx)-\bb_i\|^2. \notag
+    f(\bx):= \frac{1}{n}\sum_{i=1}^{n}f_i(\bx),\qquad P(\bx,\bB):= \frac{\gamma}{2n}\sum_{i=1}^{n}\|\blue{\calD_i}(\bx)-\bb_i\|^2. \notag
 \end{align}
 \blue{With the scaled penalty parameter $m:=\gamma/n$, we have $P(\bx,\bB)=\frac{m}{2}\|\mathcal{D}(\bx)-\bB\|^2$.}
 We then relax these constraints by the quadratic penalty method~\cite[Sec.~17.1]{nocedalWright2006} to obtain the following two-block finite-sum optimization problem:

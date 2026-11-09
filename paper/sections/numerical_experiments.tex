@@ -1,4 +1,3 @@
-% Local layout settings for the experimental section.
 \begingroup
 \setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
 \setlength{\floatsep}{8pt plus 2pt minus 2pt}
@@ -11,8 +10,7 @@
 \label{Section: Numerical experiments}
 We conduct extensive experiments to evaluate the effectiveness of DualHash against several state-of-the-art hashing methods on three
 standard image retrieval datasets. All experiments use PyTorch 1.12.1 with CUDA 11.3 on an NVIDIA V100 GPU platform.
-% Visualizations are implemented using Python on macOS 15.3.2. 
-% % The codes are available at {\url{https://anonymous.4open.science/r/DualHash_NeurIPS}.}
+
 \subsection{Experimental Setup}
 \label{Subsection: Experimental Setup}
 We use three standard datasets: single-label \textbf{CIFAR-10} (10 classes; 1,000/500/500 images per class for training/validation/testing), multi-label \textbf{NUS-WIDE} (21 most frequent concepts; 700/300/300 images per class), and single-label \textbf{ImageNet-100}~\cite{Cao2017HashNetDL} (100 categories; 100/30/50 images per category). Our method is compatible with different similarity measurement paradigms, including \blue{pointwise~\cite{shenSupervisedDiscreteHashing2015}, pairwise~\cite{liuDeepSupervisedHashing}, and tripletwise~\cite{wang2016DTSH}} methods. In our experiments, we focus on deep supervised pairwise hashing using a pairwise cross-entropy loss \( f \) and the nonsmooth \blue{W-type regularizer} \( h(\blue{\bz}) = \lambda \lVert |\bz| - \blue{\mathbf{1}} \rVert_1 \) (\Cref{app:experiments}). We compare against eight baselines: SDH~\cite{shenSupervisedDiscreteHashing2015}, four deep hashing methods with \blue{W-type regularizers} (DHN~\cite{zhuDeepHashingNetwork2016}, DSH~\cite{liuDeepSupervisedHashing}, DTSH~\cite{wang2016DTSH}, MDSHC~\cite{wang2023deep}), and three methods addressing quantization error (HashNet~\cite{Cao2017HashNetDL}, DSDH~\cite{li2017deep}, OrthoHash~\cite{hoeOneLossAll2021}), reporting mAP, precision curves (P@topK), and precision within Hamming radius 2 (P@r=2)~\cite{liuDeepSupervisedHashing}. All deep methods employ AlexNet (default) or ResNet-50 as the backbone with ELU activation to satisfy the smoothness assumption (\Cref{Ass: basic regularity}(ii)). During training, we monitor validation performance in real time to observe convergence behavior\blue{s} and adjust hyperparameters accordingly.\label{loc:q61}

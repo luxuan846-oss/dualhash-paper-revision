@@ -35,8 +35,7 @@ Section~\ref{Section: Problem Reformulation}. \blue{Throughout this section, ass
 
 Our analysis aims to bound $\mathbb{E}\big[\blue{\operatorname{dist}^{2}\big(\bm{0},\mathcal{K}(\bx,\bB,\bLmbd)\big)}\big]$. 
 \blue{The presence of dual variables $\bLmbd$ makes it difficult to establish a descent property for the Lagrangian $\calL$.}\label{loc:q40}
-% \red{This quantity is controlled by the increments of successive iterates and the gradient error (\Cref{Lemma: Stationarity error bound in SGDM,Lemma: Stationarity error bound}), which a descent argument for a merit function would bound.} However,
-% \blue{the dual update can increase $\calL$, so $\calL$ need not decrease along the iterates and standard descent arguments do not apply directly}~\cite{xu2023momentum,zhang2022stochastic}.
+
 To this end, we construct suitable Lyapunov functions (see \eqref{Eq: the Lyapunov function in SGDM} and \eqref{Eq: the Lyapunov function in STORM}) to obtain the approximate descent property. We first analyze the dual dynamics by establishing bounds on $\|\bLmbd^{k+1}-\bLmbd^k\|^2$ in terms of the primal residuals, enabling the Lyapunov construction \blue{(\Cref{Lemma: dual boundedness})}.
 
 Next, we analyze how the Lagrangian function $\calL$ changes

@@ -3,7 +3,7 @@
 % \usepackage{cleveref}
 \input{ex_shared}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta}
+\usetikzlibrary{arrows.meta,positioning}
 \usepackage{caption}
 \usepackage{float}
 \captionsetup{font=small} 
@@ -18,9 +18,6 @@
 \setcounter{dbltopnumber}{4}
 \raggedbottom
 
-% Line labels for the response letter: every \label{X} in numbered running
-% text also records the current line number as ln:X (read by \mline in the
-% letter). Labels in math, floats, or unnumbered parts get no line label.
 \makeatletter
 \AtBeginDocument{%
   \let\ms@label\label
@@ -32,7 +29,7 @@
 
 \maketitle
 \begin{abstract}
-{Deep hashing encodes high-dimensional image features into compact
+{Deep hashing encodes high-dimensional image features into compact 
 binary codes, enabling efficient similarity search in large-scale
 content-based image retrieval, a problem akin to semantic-preserving
 lossy compression under extreme bit-rate constraints.} A fundamental challenge in deep hashing stems
@@ -49,9 +46,8 @@ Our implementation of DualHash is available at \url{https://github.com/RailLee/D
 \end{abstract}
 \begin{keywords}
 nonconvex nonsmooth optimization, primal-dual method, deep hashing,
-image retrieval, stochastic optimization, oracle complexity,
-\blue{W-type regularization}
-\end{keywords}
+image retrieval, stochastic optimization, oracle complexity.
+\end{keywords} 
 
 \begin{MSCcodes}
 90C26, 90C46, 65K05, 68T07, 68P20
@@ -66,42 +62,14 @@ image retrieval, stochastic optimization, oracle complexity,
 \input{sections/numerical_experiments}
 \input{sections/conclusion}
 
+\section*{Declarations}
+AI-based tools were used to assist with language editing and checking of mathematical derivations; all content was verified by the authors. The authors assume responsibility for all content.
+
 \bibliographystyle{siamplain}
 \bibliography{refers}
 \newpage
 \appendix
 \section*{\textbf{Appendix}}
-% \begingroup
-% \section*{Contents of Appendices}
-% \leavevmode\par
-% \hypersetup{hidelinks}
-% \setlength{\parskip}{0.4em}
-% \noindent \hyperref[app:optimality-properties]{\textbf{Appendix \ref*{app:optimality-properties}}\quad Proofs of the Regularizer and Optimality Properties} \dotfill \pageref{app:optimality-properties}\par
-% \noindent \hspace*{2em} \hyperref[app:wtype-conjugate-proof]{\textbf{\ref*{app:wtype-conjugate-proof}}\quad Proof of \Cref{lem:wtype-conj}} \dotfill \pageref{app:wtype-conjugate-proof}\par
-% \noindent \hspace*{2em} \hyperref[app:zero-gap-proof]{\textbf{\ref*{app:zero-gap-proof}}\quad Proof of \Cref{prop:zerogap}} \dotfill \pageref{app:zero-gap-proof}\par
-% \noindent \hspace*{2em} \hyperref[app:transfer-proof]{\textbf{\ref*{app:transfer-proof}}\quad Proof of \Cref{prop:transfer}} \dotfill \pageref{app:transfer-proof}\par
-% \noindent \hyperref[app:complexity-auxiliary-results]{\textbf{Appendix \ref*{app:complexity-auxiliary-results}}\quad Auxiliary Results for the Complexity Analysis} \dotfill \pageref{app:complexity-auxiliary-results}\par
-% \noindent \hspace*{2em} \hyperref[app:complexity-bounds]{\textbf{\ref*{app:complexity-bounds}}\quad Bounds Used in the Complexity Analysis} \dotfill \pageref{app:complexity-bounds}\par
-% \noindent \hspace*{2em} \hyperref[app:common-update-estimates]{\textbf{\ref*{app:common-update-estimates}}\quad Estimates for the Common Updates} \dotfill \pageref{app:common-update-estimates}\par
-% \noindent \hyperref[app:stom-complexity]{\textbf{Appendix \ref*{app:stom-complexity}}\quad Complexity Analysis of DualHash-StoM (\Cref{alg:our_algorithm_sgdm})} \dotfill \pageref{app:stom-complexity}\par
-% \noindent \hspace*{2em} \hyperref[app:stom-primal-progress-proof]{\textbf{\ref*{app:stom-primal-progress-proof}}\quad Proof of \Cref{Lemma: One-iteration progress of x in SGDM}} \dotfill \pageref{app:stom-primal-progress-proof}\par
-% \noindent \hspace*{2em} \hyperref[app:stom-descent-proof]{\textbf{\ref*{app:stom-descent-proof}}\quad Proof of \Cref{Lemma: approximate sufficient descent property in SGDM}} \dotfill \pageref{app:stom-descent-proof}\par
-% \noindent \hspace*{2em} \hyperref[app:stom-lower-bound]{\textbf{\ref*{app:stom-lower-bound}}\quad Lower Bound of the StoM Potential} \dotfill \pageref{app:stom-lower-bound}\par
-% \noindent \hspace*{2em} \hyperref[app:stom-rate-proof]{\textbf{\ref*{app:stom-rate-proof}}\quad Proof of \Cref{lemma: convergence rate sgdm}} \dotfill \pageref{app:stom-rate-proof}\par
-% \noindent \hspace*{2em} \hyperref[app:stom-oracle-proof]{\textbf{\ref*{app:stom-oracle-proof}}\quad Proof of \Cref{Theorem: the oracle complexity in SGDM}} \dotfill \pageref{app:stom-oracle-proof}\par
-% \noindent \hyperref[app:storm-complexity]{\textbf{Appendix \ref*{app:storm-complexity}}\quad Complexity Analysis of DualHash-StoRM (\Cref{alg:our_algorithm_storm})} \dotfill \pageref{app:storm-complexity}\par
-% \noindent \hspace*{2em} \hyperref[app:storm-primal-progress-proof]{\textbf{\ref*{app:storm-primal-progress-proof}}\quad Proof of \Cref{Lemma: One-iteration progress of x in STORM}} \dotfill \pageref{app:storm-primal-progress-proof}\par
-% \noindent \hspace*{2em} \hyperref[app:storm-descent-proof]{\textbf{\ref*{app:storm-descent-proof}}\quad Proof of \Cref{Lemma: approximate sufficient descent property storm}} \dotfill \pageref{app:storm-descent-proof}\par
-% \noindent \hspace*{2em} \hyperref[app:storm-lower-bound]{\textbf{\ref*{app:storm-lower-bound}}\quad Lower Bound of the StoRM Potential} \dotfill \pageref{app:storm-lower-bound}\par
-% \noindent \hspace*{2em} \hyperref[app:storm-stationarity-proof]{\textbf{\ref*{app:storm-stationarity-proof}}\quad Auxiliary Results for DualHash-StoRM} \dotfill \pageref{app:storm-stationarity-proof}\par
-% \noindent \hspace*{2em} \hyperref[app:storm-rate-proof]{\textbf{\ref*{app:storm-rate-proof}}\quad Proof of \Cref{Lemma: convergence rate of storm}} \dotfill \pageref{app:storm-rate-proof}\par
-% \noindent \hspace*{2em} \hyperref[app:storm-oracle-proof]{\textbf{\ref*{app:storm-oracle-proof}}\quad Proof of \Cref{Theorem: the oracle complexity in STORM}} \dotfill \pageref{app:storm-oracle-proof}\par
-% \noindent \hyperref[app:experiments]{\textbf{Appendix \ref*{app:experiments}}\quad Experimental Details} \dotfill \pageref{app:experiments}\par
-% \noindent \hspace*{2em} \hyperref[app:implementation-details]{\textbf{\ref*{app:implementation-details}}\quad Implementation Details} \dotfill \pageref{app:implementation-details}\par
-% \noindent \hspace*{2em} \hyperref[app:additional-experiments]{\textbf{\ref*{app:additional-experiments}}\quad Additional Experimental Results} \dotfill \pageref{app:additional-experiments}\par
-% \noindent\hrulefill
-% \endgroup
-% \newpage
-\input{sections/supplementaryB}   % → A, B, C, D
-\input{sections/supplementaryA}   % → E
+\input{sections/appendix_proofs}
+\input{sections/appendix_experiments}
 \end{document}

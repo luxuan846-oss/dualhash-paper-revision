@@ -1,0 +1,111 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{xcolor}
+\usepackage[colorlinks,linkcolor=red!50!black,citecolor=green!40!black,urlcolor=magenta!60!black]{hyperref}
+\usepackage[capitalize,nameinlink]{cleveref}
+
+\newif\ifshowrevisionmarks
+\showrevisionmarkstrue
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}[section]
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{assumption}{Assumption}[section]
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\email}[1]{\href{mailto:#1}{\nolinkurl{#1}}}
+\newcommand{\headers}[2]{}
+\newenvironment{keywords}{\par\medskip\noindent\textbf{Keywords:}\ }{\par}
+\newenvironment{MSCcodes}{\par\noindent\textbf{MSC codes:}\ }{\par}
+
+\makeatletter
+\let\arx@newtheorem\newtheorem
+\newcommand{\arx@gobblethm}[2]{\@ifnextchar[{\arx@gobbleopt}{}}
+\def\arx@gobbleopt[#1]{}
+\let\newtheorem\arx@gobblethm
+\let\renewtheorem\arx@gobblethm
+\let\arx@theoremstyle\theoremstyle
+\let\theoremstyle\@gobble
+\providecommand{\theoremheaderfont}[1]{}
+\providecommand{\theorembodyfont}[1]{}
+\providecommand{\theoremseparator}[1]{}
+\providecommand{\theoremsymbol}[1]{}
+\input{ex_shared}
+\makeatletter
+\let\newtheorem\arx@newtheorem
+\let\theoremstyle\arx@theoremstyle
+\makeatother
+\ifshowrevisionmarks\else
+  \definecolor{blue}{rgb}{0,0,0}
+\fi
+
+\usepackage{caption}
+\usepackage{float}
+\captionsetup{font=small}
+\allowdisplaybreaks[2]
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\setcounter{dbltopnumber}{4}
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+\numberwithin{algorithm}{section}
+
+\begin{document}
+
+\maketitle
+\begin{abstract}
+{Deep hashing encodes high-dimensional image features into compact 
+binary codes, enabling efficient similarity search in large-scale
+content-based image retrieval, a problem akin to semantic-preserving
+lossy compression under extreme bit-rate constraints.} A fundamental challenge in deep hashing stems
+from the discrete nature of quantization in generating the codes.
+\blue{W-type regularizations, such as $\bz\mapsto\lVert|\bz|-\mathbf{1}\rVert_1$, are widely adopted and empirically effective at pushing network outputs toward binary values.}
+However, existing methods often directly optimize these regularizations without convergence guarantees.
+While proximal gradient methods offer a promising solution, the coupling between W-type regularizers and neural network outputs results in composite forms that generally lack closed-form proximal solutions.
+In this paper, using Fenchel duality, we \blue{reformulate} the nonconvex W-type regularization \blue{term through its convex conjugate, yielding} \blue{a min--max problem with} \blue{tractable proximal updates.}
+\blue{We show that this min--max problem captures the stationarity of the original deep hashing objective up to the quantization error.}
+\blue{Building on this problem, we} present a stochastic primal-dual hashing algorithm, referred to as DualHash, \blue{with oracle complexity guarantees.}
+We derive two algorithm instances: a momentum-\blue{based} version with $\mathcal{O}(\varepsilon^{-4})$ \blue{oracle} complexity and an improved $\mathcal{O}(\varepsilon^{-3})$ version using variance reduction\blue{, both for $\varepsilon$-KKT points of the \blue{min--max} problem, which yield near-stationarity guarantees for the original objective}.
+Experiments on three standard datasets demonstrate competitive retrieval accuracy and reduced quantization error, validating the practical value of DualHash for image retrieval problems.
+Our implementation of DualHash is available at \url{https://github.com/RailLee/DualHash}.
+\end{abstract}
+\begin{keywords}
+nonconvex nonsmooth optimization, primal-dual method, deep hashing,
+image retrieval, stochastic optimization, oracle complexity.
+\end{keywords} 
+
+\begin{MSCcodes}
+90C26, 90C46, 65K05, 68T07, 68P20
+\end{MSCcodes}
+
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/problem_reformulation}
+\input{sections/optimality}
+\input{sections/methodology}
+\input{sections/convergence}
+\input{sections/numerical_experiments}
+\input{sections/conclusion}
+
+\section*{Declarations}
+AI-based tools were used to assist with language editing and checking of mathematical derivations; all content was verified by the authors. The authors assume responsibility for all content.
+
+\bibliographystyle{siamplain}
+\bibliography{refers}
+\newpage
+\appendix
+\section*{\textbf{Appendix}}
+\input{sections/appendix_proofs}
+\input{sections/appendix_experiments}
+\end{document}

@@ -1,20 +1,21 @@
 \section{Introduction}
-
 \label{Section: Introduction}
-Hashing is a \blue{widely used method} in large-scale image retrieval, which encodes image content into compact binary codes (e.g., $\pm 1$) for efficient storage and accurate similarity search.
+Hashing is a pivotal technique in large-scale image retrieval,
+which encodes image content into compact binary codes (e.g., $\pm 1$)
+for efficient storage and accurate similarity search.
 \label{loc:q8a}Mathematically, this amounts to \blue{carrying out} a projection onto the binary hypercube $\{-1,+1\}^d$ that preserves semantic
 neighborhood structures\blue{. Such a process can be interpreted as a nonconvex discrete optimization problem akin to lossy image compression, where the data fidelity criterion is based on}
 pairwise similarity rather than pixel-level reconstruction.\label{loc:q8b}
 \label{loc:q9a}Deep hashing leverages neural networks to learn such projections and
 \blue{is able to reduce storage by a factor of $512$ (a $1024$-dimensional \texttt{float32} feature vector versus a $64$-bit binary code)} while maintaining
 competitive retrieval accuracy~\cite{luoSurveyDeepHashing2023}.\label{loc:q9b}
-\blue{Existing approaches} fall into two categories: sign-based
-methods and \blue{continuous-relaxation methods}.
-A fundamental challenge, however, is that the $\operatorname{sgn}$
-function has zero gradient almost everywhere, rendering standard 
+The mainstream approaches fall into two categories: sign-based
+methods and continuous relaxation.
+\label{loc:q27}A fundamental challenge, however, is that the $\operatorname{sgn}$
+function has zero gradient almost everywhere, rendering standard
 first-order methods ineffective~\cite{Cao2017HashNetDL}.
-Continuous relaxation mitigates this but inevitably introduces 
-\emph{quantization error}\blue{\footnote{\blue{A precise definition is given in~\eqref{eq:quantization-error}.}}}---the discrepancy between optimized 
+Continuous relaxation mitigates this but inevitably introduces
+\emph{quantization error}\blue{\footnote{\blue{A precise definition is given in~\eqref{eq:quantization-error}.}}}---the discrepancy between optimized
 continuous values and the final binary codes~\cite{weissSpectralHashing2008}.
 \begin{figure}[!t]
 \centering
@@ -41,50 +42,36 @@ continuous values and the final binary codes~\cite{weissSpectralHashing2008}.
 \label{Fig: the W and V regularizations}
 \vspace{-3ex}
 \end{figure}
-To mitigate this issue, researchers have developed specialized regularization techniques~\cite{caoDeepCauchyHashing2018,li2017deep,liuDeepSupervisedHashing}. \label{loc:wtypea}Among them, W-type \blue{regularizers}, i.e., \blue{componentwise penalties that vanish exactly at $\pm1$, such as $\bz\mapsto\lVert|\bz|-\mathbf{1}\rVert_1$~\cite{liuDeepSupervisedHashing,wang2023deep} and $\bz\mapsto\lVert|\bz|-\mathbf{1}\rVert_2^2$~\cite{wang2016DTSH,he2025mambahash}}, \blue{are widely adopted and empirically effective}.\label{loc:wtypeb}
-These regularizers impose sharp penalties to encourage variables towards binary values (e.g., $-1$ or $1$). Mathematically, this approach naturally formulates deep hashing as a nonconvex composite optimization problem:
+To mitigate this issue, researchers have developed specialized regularization techniques~\cite{caoDeepCauchyHashing2018,li2017deep,liuDeepSupervisedHashing}. \label{loc:wtypea}Among them, W-type \blue{regularizers}, i.e., \blue{componentwise penalties that vanish exactly at $\pm1$, such as $\bz\mapsto\lVert|\bz|-\mathbf{1}\rVert_1$~\cite{liuDeepSupervisedHashing,wang2023deep} and $\bz\mapsto\lVert|\bz|-\mathbf{1}\rVert_2^2$~\cite{wang2016DTSH,he2025mambahash}}, have proven effective.\label{loc:wtypeb}
+These regularizers impose sharp penalties to encourage variables towards binary values (e.g., $-1$ or $1$). Mathematically, this approach naturally formulates deep hashing as a nonconvex composite optimization problem\footnote{A formal definition of this problem is provided in \Cref{Section: Problem Reformulation}.}:
 \begin{align}
 \label{Eq: the general nonlinear composite problem in intro}
-\min_{\bx \in \RR^{q}} \quad \blue{J_0(\bx):=}\frac{1}{n} \sumn f_i (\bx) + \sumn h(\blue{\calD_i}(\bx)),
+\min_{\bx \in \RR^{\blue{q}}} \quad \blue{J_0(\bx):=}\frac{1}{n} \sumn f_i (\bx) + \sumn h(\blue{\calD_i}(\bx)),
 \tag{\blue{P0}}
-\end{align}\blue{\label{loc:q13a}where \(\bx\in\RR^q\) collects the network parameters, \(n\) is the number of training samples, \(\blue{\calD_i}(\bx)\in\RR^d\) is the continuous output for sample \(i\) with code length \(d\), \blue{$\mathcal{D}(\bx):=[\blue{\calD_1}(\bx)^\top;\ldots;\blue{\calD_n}(\bx)^\top]$ stacks these outputs,} \(f_i\) is the smooth loss term associated with sample \(i\), and \(h\) is the W-type regularizer.\label{loc:q13b}} In practice, researchers typically apply stochastic (sub)gradient methods (SGD) directly to optimize Problem \eqref{Eq: the general nonlinear composite problem in intro}, and deep hashing follows this paradigm as well. \blue{\label{loc:q11a}The regularizer is often nonsmooth; for such objectives, classical subgradient methods may exhibit slow convergence~\cite{nesterov2005smooth} or oscillatory behavior~\cite{bolte2024longterm}.\label{loc:q11b}}
+\end{align}where \(f_i\) and \(\blue{\calD_i}\) are continuously differentiable and \(h\) is a proper and \blue{lower semicontinuous} (l.s.c.) regularizer. Classic examples include the
+\(\ell_1\) norm to introduce sparsity and the \(\ell_2\) norm weight decay to prevent overfitting. In practice, researchers typically apply stochastic (sub)gradient methods (SGD) directly to optimize the objective \eqref{Eq: the general nonlinear composite problem in intro}, and deep hashing follows this paradigm as well. This seemingly effective choice, however, frequently leads to suboptimal performance. \label{loc:q11a}The regularizer is often nonsmooth\blue{; for such objectives, classical subgradient methods may exhibit} slow convergence~\blue{\cite{nesterov2005smooth}} \blue{or oscillatory behavior~\cite{bolte2024longterm}}.\label{loc:q11b}
 
-\begin{figure}[!t]
-    \centering
-    \includegraphics[width=0.95\linewidth]{papers_img/comparision_D2H_final.pdf}
-    \caption{Comparison between deep learning for hashing and classification.}
-    \label{Fig:comparison_classification_vs_hash}
-        \vspace{-3ex}
-\end{figure}
-The proximal operator is a powerful tool for handling nonsmooth 
-regularizers, with widespread applications in signal/image processing 
+The proximal operator is a powerful tool for handling nonsmooth
+regularizers, with widespread applications in signal/image processing
 and computer vision, including
-\label{par:intro-imaging}\blue{inverse imaging problems~\cite{ding2020ldct_pfbs,
-chambolleFirstOrderPrimalDualAlgorithm2011,
-repetti2021variable,shumaylovweakly,li2023spherical}, }\label{loc:q12b}
-low-rank and robust matrix factorization~\cite{chen2025convergence}, 
-and structured neural network training~\cite{bian2026stochastic}. For the special case $\blue{\calD_i}(\bx) = \bx$, stochastic proximal gradient methods (SPGD) and their variance-reduced or momentum-based variants have been extensively studied~\cite{xu2023momentum}. However, these methods require regularizers with tractable proximal operators (e.g., $\ell_1$ soft-thresholding). Although the W-type regularizer \blue{$h$ can admit closed-form proximal operators}~\cite{bai2019proxquant} (\Cref{Fig: the W and V regularizations}), \label{loc:q13c}\blue{its composition $h\circ\calD_i$ with the network output $\calD_i$} renders the proximal subproblem intractable, making SPGD inapplicable to Problem~\eqref{Eq: the general nonlinear composite problem in intro}. Moreover, unlike standard deep learning tasks, where regularization is typically imposed on model parameters, deep hashing requires regularization directly on the network output to enforce binary codes, as illustrated in \Cref{Fig:comparison_classification_vs_hash}.
+\label{par:intro-imaging}inverse imaging problems~\blue{\cite{ding2020ldct_pfbs,chambolleFirstOrderPrimalDualAlgorithm2011,repetti2021variable,shumaylovweakly,li2023spherical}},\label{loc:q12b}
+low-rank and robust matrix factorization~\cite{chen2025convergence},
+and structured neural network training~\cite{bian2026stochastic}. For the special case $\blue{\calD_i}(\bx) = \bx$, stochastic proximal gradient methods (SPGD) and their variance-reduced or momentum-based variants have been extensively studied~\cite{xu2023momentum}. However, these methods require regularizers with tractable proximal operators (e.g., $\ell_1$ soft-thresholding). Although the W-type regularizer \blue{$h$ can admit closed-form proximal operators}~\cite{bai2019proxquant} (\Cref{Fig: the W and V regularizations}), \label{loc:q13c}\blue{its composition $h\circ\calD_i$ with the network output $\calD_i$} renders the proximal subproblem intractable, making SPGD inapplicable to Problem~\eqref{Eq: the general nonlinear composite problem in intro}. Moreover, unlike standard deep learning tasks, where regularization is typically imposed on model parameters, deep hashing requires regularization directly on the network output to enforce binary codes. This makes the nonsmooth composite form \(\blue{h\circ\calD_i}\) intrinsic to deep hashing and therefore necessary to handle explicitly.
 
-\label{loc:q14a}For \blue{the complexity analysis of} nonsmooth compositional optimization, including Problem~\eqref{Eq: the general nonlinear composite problem in intro}, significant research has been conducted when \(h\circ \mathcal{D}\) is either convex~\cite{wang2024alexr} or weakly convex~\cite{davis2019,Drusvyatskiy2019,wang2024,hu23}. For instance, \(h\circ \mathcal{D}\) is weakly convex when \(h\) is convex and \(\mathcal{D}\) is smooth~\cite{davis2019,Drusvyatskiy2019,wang2024}, or when \(h\) is \red{weakly convex and} component-wise nondecreasing\red{,} and \(\mathcal{D}\) is weakly convex~\cite{hu23}. However, when $h$ itself is nonconvex, as in our setting, $h \circ \mathcal{D}$ is not necessarily weakly convex, rendering these methods inapplicable.\label{loc:q14b} When \(h\) is Lipschitz continuous but possibly nonconvex, Yao et al.~\cite{yao2024note} establish an \(\mathcal{O}(1/(\delta\epsilon^2))\) iteration complexity for finding a \((\delta,\epsilon)\)-stationary point. More recently, Zhang et al.~\cite{zhang2025complexity} provide a systematic analysis for the cases where \(h\) is nonconvex with or without Lipschitz continuity. \label{par:intro-deterministic}However, all consider only the \emph{deterministic} setting, whereas ours addresses the \emph{stochastic} finite-sum formulation that naturally arises in large-scale deep hashing.\label{loc:q16b}
+\label{loc:q14a}For nonsmooth compositional optimization, including Problem~\eqref{Eq: the general nonlinear composite problem in intro}, significant research has been conducted when \(h\circ \blue{\calD}\) is either convex~\cite{wang2024alexr} or weakly convex~\cite{davis2019,Drusvyatskiy2019,wang2024,hu23}. For instance, \(h\circ \calD\) is weakly convex when \(h\) is convex and \(\calD\) is smooth~\cite{davis2019,Drusvyatskiy2019,wang2024}, or when \(h\) is \blue{weakly convex and} component-wise nondecreasing\blue{,} and \(\calD\) is weakly convex~\cite{hu23}. However, when $h$ itself is nonconvex, as in our setting, $h \circ \calD$ is not necessarily weakly convex, rendering these methods inapplicable.\label{loc:q14b} For the case where $h$ is nonconvex, \cite{Bolte2018} \label{loc:q15a}reformulates the problem as \blue{one of} constrained optimization\label{loc:q15b} by imposing redundant variables and establishes asymptotic convergence via a Lagrangian-based approach, while Yao et al.~\cite{yao2024note} and Zhang et al.~\cite{zhang2025complexity} establish non-asymptotic iteration complexities for finding approximate stationary points. \label{par:intro-deterministic}However, all consider only the \emph{deterministic} setting, whereas ours addresses the \emph{stochastic} finite-sum formulation that naturally arises in large-scale deep hashing.\label{loc:q16b}
 
-\blue{A useful alternative is to work with the conjugate $h^*$, which is always convex. This approach is widely used in imaging sciences~\cite{chambolleFirstOrderPrimalDualAlgorithm2011,esserZhangChan2010,clasonAccelerationGlobalConvergence2019}: Fenchel duality reformulates the composite problem as a min--max problem, which is equivalent to the original one when $h$ is convex. For nonconvex $h$, such as W-type regularizers, however, this equivalence no longer holds. This raises our first question:}
-\begin{quote}
-  \blue{\textbf{(RQ1)} \emph{To what extent does the min--max problem capture the stationarity of Problem~\eqref{Eq: the general nonlinear composite problem in intro} with W-type regularizers?}}
-\end{quote}
+\subsection{Contributions}
+\blue{To handle the nonsmooth composition $h\circ\calD_i$ in Problem~\eqref{Eq: the general nonlinear composite problem in intro} in the stochastic setting,} we reformulate the W-type regularized problem using a decoupling scheme and develop a stochastic primal-dual framework based on Fenchel duality. Our main contributions are as follows:
 
-\blue{In this paper, we answer \textbf{(RQ1)} by showing that the min--max problem captures the stationarity of Problem~\eqref{Eq: the general nonlinear composite problem in intro} up to the quantization error.} \label{loc:q17a}We reformulate deep hashing models with W-type regularization as a \blue{multi-block} optimization problem~\eqref{Prop: block-wise regularized problem}, decoupling the challenging composite term \blue{$h\circ\mathcal{D}$}\label{loc:q17b}\blue{, so that the analysis can focus on the effect of replacing $h$ by its biconjugate $h^{**}$. By modeling W-type regularizers through the unified conditions \ref{W1}--\ref{W3}, we derive their conjugates and biconjugates in closed form, so that a single analysis covers the whole class. On this basis, we identify the exact condition under which this replacement preserves stationarity (\Cref{prop:transfer}). We further show that, for any approximate KKT point of the min--max problem with residual $r_{\mathcal K}$ and network parameters $\bx$, there exists a nearby $\widehat{\bx}$ such that \blue{(\Cref{prop:original-certificate}) }
-\begin{equation}
-\label{eq:intro-certificate}
-\blue{\operatorname{dist}\bigl(\bm 0,\partial J_0(\widehat{\bx})\bigr)
-\le\underbrace{\mathcal O\bigl(r_{\mathcal K}\bigr)}_{\text{optimization error}}
-+\underbrace{\mathcal O\Bigl(\sqrt{h(\mathcal{D}(\bx))}\Bigr)}_{\text{structural error}}}.
-\end{equation} Here the optimization error vanishes as $r_{\mathcal K}\to0$, whereas the structural error, which accounts for the replacement of $h$ by $h^{**}$, is controlled by the quantization error. These results motivate our second question:}
-\begin{quote}
-  \blue{\textbf{(RQ2)}
-  \emph{Based on the min--max problem, can a stochastic first-order method achieve non-asymptotic oracle complexity and thereby guarantee near-stationarity for the deep hashing problem~\eqref{Eq: the general nonlinear composite problem in intro} in finite time?}}
-\end{quote}
+\begin{itemize}[leftmargin=2em]
+\item {\textbf{Novel primal-dual hashing algorithms.}} \label{loc:q17a}We reformulate deep hashing models with W-type regularization as a finite-sum two-block optimization problem \eqref{Prop: block-wise regularized problem}, decoupling the challenging composite term \blue{$h\circ\calD$}\label{loc:q17b} and facilitating complexity analysis. Grounded in this formulation, we propose \textit{DualHash}, a stochastic primal-dual algorithm for deep hashing. Using Fenchel duality, we transform the nonconvex W-type regularization into its convex conjugate $h^*$, so that the dual update admits closed-form solutions for common W-type regularizers. We then develop two important instances: a momentum-based implementation (\textbf{DualHash-StoM}) and a variance-reduced implementation   (\textbf{DualHash-StoRM}).
 
-\blue{We answer \textbf{(RQ2)} affirmatively.} \blue{Building on this problem, we} propose \textit{DualHash}, a stochastic primal-dual algorithm for deep hashing\blue{, whose dual update uses the single-valued, nonexpansive proximal mapping of $h^*$ instead of the potentially set-valued proximal mapping of $h$}. We then develop two important instances: a momentum-based implementation (\textbf{DualHash-StoM}) and a variance-reduced implementation using StoRM (\textbf{DualHash-StoRM}). \blue{For the W-type regularizer $\bz\mapsto\lambda\lVert|\bz|-\mathbf{1}\rVert_1$,} we establish an $\mathcal{O}(\varepsilon^{-4})$ oracle complexity result for DualHash-StoM and, under the mean-square smoothness condition, an improved $\mathcal{O}(\varepsilon^{-3})$ complexity result for DualHash-StoRM\blue{, both for finding an $\varepsilon$-KKT point of the min--max problem}. Table~\ref{Table: summary of deep hashing algorithms} summarizes the comparison with existing deep hashing methods in terms of model, regularizer, optimization method, and oracle complexity. \blue{Combined with~\eqref{eq:intro-certificate}, these complexity results show that the algorithm output is near-stationary for the deep hashing problem~\eqref{Eq: the general nonlinear composite problem in intro} up to its quantization error (\Cref{cor:original-stationarity}).}
+\item \blue{\textbf{Stationarity guarantees for the original hashing problem.} To address the non-equivalence between the min--max problem and Problem~\eqref{Prop: block-wise regularized problem} caused by the nonconvexity of $h$, we show that the min--max problem still captures the stationarity of Problem~\eqref{Eq: the general nonlinear composite problem in intro} up to the quantization error. Specifically, by modeling W-type regularizers through the unified conditions, we derive their conjugates and biconjugates in closed form, identify the exact condition under which replacing $h$ with $h^{**}$ preserves stationarity, and prove that any approximate KKT point is near-stationary for Problem~\eqref{Eq: the general nonlinear composite problem in intro} up to the KKT residual and the quantization error.}
+
+\item {\textbf{Comparable complexity guarantee.} We provide rigorous non-asymptotic complexity analysis for deep hashing optimization under the challenging stochastic, nonconvex, multi-block primal-dual framework.} {Specifically, to attain \blue{$\varepsilon$-KKT points of the Lagrangian associated with Problem~\eqref{Prop: block-wise regularized problem}}, we establish an $\mathcal{O}(\varepsilon^{-4})$ oracle complexity result for DualHash-StoM and, under the mean-square smoothness condition, an improved $\mathcal{O}(\varepsilon^{-3})$ complexity result for DualHash-StoRM, matching the best-known lower bound for stochastic smooth optimization~\cite{arjevani2023lower}}. Table~\ref{Table: summary of deep hashing algorithms} summarizes the comparison with existing deep hashing methods.
+
+\item {\textbf{Superior empirical performance.} Extensive experiments on three widely-used datasets} demonstrate the practical effectiveness of DualHash. In particular, the proposed method achieves consistently lower quantization errors across different bit lengths compared to baselines, validating the advantages of our primal-dual framework for image retrieval in both single-label and multi-label settings.
+\end{itemize}
 \begin{table}[!t]
     \centering
     \caption{\blue{Comparison of representative deep hashing methods in terms of regularizer, optimization strategy, and oracle complexity.}}
@@ -114,59 +101,183 @@ and structured neural network training~\cite{bian2026stochastic}. For the specia
     & \textbf{DualHash-StoM} & \multirow{2}{*}{\blue{$\ell_1$}} & \multirow{2}{*}{Sto Primal-Dual} & $\mathcal{O}(\varepsilon^{-4})$ \\
     & \textbf{DualHash-StoRM} & & & $\mathcal{O}(\varepsilon^{-3})$ \\
     \bottomrule
-    \end{tabular} 
+    \end{tabular}
     }
-    % \vspace{-5pt}
     \parbox{\linewidth}{\scriptsize
-    \textbf{Notes}: 
-    \blue{The \textbf{Type} column indicates whether binary codes are explicitly updated.}
-    \blue{For continuous methods, regularizer names follow \Cref{tab:wtype}, and `\textemdash' indicates no explicit regularizer.} DCC stands for Discrete Cyclic Coordinate \blue{Descent}, while BQP denotes Binary Quadratic Programming. The \textbf{Complexity} column reports the \blue{oracle complexity}, with `\textemdash' indicating that \blue{no corresponding complexity guarantee}.}
+    \textbf{Notes}:
+    DCC stands for Discrete Cyclic Coordinate \blue{Descent}, while BQP denotes Binary Quadratic Programming. The \textbf{Complexity} column reports the \blue{oracle complexity}, with `\textemdash' indicating \blue{no corresponding complexity guarantee}.}
      \vspace{-2ex}
 \end{table}
 
-Extensive experiments on three widely-used datasets demonstrate the practical effectiveness of DualHash. In particular, the proposed method achieves consistently lower quantization errors across different bit lengths compared to baselines, validating the advantages of our primal-dual framework for image retrieval in both single-label and multi-label settings.
-
-% Our main contributions are as follows:
-% \begin{itemize}[leftmargin=2em]
-
-% \item
-% {\textbf{Theoretical characterization of the reformulated and
-% original models.}}
-% We characterize the conjugate and convex envelope of W-type
-% regularizers and show that the KKT system of \(\calL\) characterizes
-% stationarity of the problem obtained by replacing \(h\) with
-% \(h^{**}\). We then identify the exact contact condition under
-% which this stationarity transfers to
-% Problem~\eqref{Prop: block-wise regularized problem}, and derive a
-% near-stationarity certificate for the original objective \(J_0\)
-% in terms of the KKT residual and \(h(\mathcal{D}(\bx))\).
-% For the \(\ell_1\) W-type regularizer, the latter is exactly
-% \(\lambda Q_1(\bx)\).
-
-% \item
-% {\textbf{Novel primal--dual hashing algorithms.}}
-% Using variable splitting and Fenchel duality, we develop
-% \emph{DualHash}, a stochastic primal--dual framework that avoids
-% proximal subproblems involving the full nonlinear composition
-% \(h\circ\mathcal{D}\). We instantiate the stochastic network update
-% with momentum and recursive momentum, resulting in
-% \textbf{DualHash-StoM} and \textbf{DualHash-StoRM}, respectively.
-
-% \item
-% {\textbf{Non-asymptotic oracle complexity guarantees.}}
-% Under the stated assumptions, DualHash-StoM finds an
-% \(\varepsilon\)-KKT point in
-% \(\mathcal{O}(\varepsilon^{-4})\) stochastic first-order oracle
-% calls, while DualHash-StoRM improves this complexity to
-% \(\mathcal{O}(\varepsilon^{-3})\) under mean-square smoothness.
-% The latter matches the \(\varepsilon\)-order of the best-known
-% lower bound for stochastic smooth nonconvex optimization.
-% Together with the near-stationarity certificate, these complexity
-% bounds yield guarantees for the original objective up to the
-% quantization error.
-
-% \item
-% {\textbf{Strong empirical performance.}}
-
-
-% \end{itemize}
+% \section{Introduction}
+% 
+% \label{Section: Introduction}
+% Hashing is a \blue{widely used method} in large-scale image retrieval, which encodes image content into compact binary codes (e.g., $\pm 1$) for efficient storage and accurate similarity search.
+% \label{loc:q8a}Mathematically, this amounts to \blue{carrying out} a projection onto the binary hypercube $\{-1,+1\}^d$ that preserves semantic
+% neighborhood structures\blue{. Such a process can be interpreted as a nonconvex discrete optimization problem akin to lossy image compression, where the data fidelity criterion is based on}
+% pairwise similarity rather than pixel-level reconstruction.\label{loc:q8b}
+% \label{loc:q9a}Deep hashing leverages neural networks to learn such projections and
+% \blue{is able to reduce storage by a factor of $512$ (a $1024$-dimensional \texttt{float32} feature vector versus a $64$-bit binary code)} while maintaining
+% competitive retrieval accuracy~\cite{luoSurveyDeepHashing2023}.\label{loc:q9b}
+% \blue{Existing approaches} fall into two categories: sign-based
+% methods and \blue{continuous-relaxation methods}.
+% \label{loc:q27}A fundamental challenge, however, is that the $\operatorname{sgn}$
+% function has zero gradient almost everywhere, rendering standard 
+% first-order methods ineffective~\cite{Cao2017HashNetDL}.
+% Continuous relaxation mitigates this but inevitably introduces 
+% \emph{quantization error}\blue{\footnote{\blue{A precise definition is given in~\eqref{eq:quantization-error}.}}}---the discrepancy between optimized 
+% continuous values and the final binary codes~\cite{weissSpectralHashing2008}.
+% \begin{figure}[!t]
+% \centering
+% \resizebox{0.72\columnwidth}{!}{
+% \begin{tikzpicture}[x=0.9cm,y=0.9cm,>=Stealth,line cap=round,line join=round]
+%     % (a)
+%     \begin{scope}[shift={(0,0)}]
+%         \draw[-{Stealth},thin] (-2.8,0) -- (2.8,0) node[below right] {\blue{$z$}};
+%         \draw[-{Stealth},thin] (0,-0.7) -- (0,2.9);
+%         \draw[line width=0.9pt] (-2.6,2.6) -- (0,0) -- (2.6,2.6);
+%         \node at (0,-1.15) {$\text{(a)}\ h(\bz)=\|\bz\|_1$};
+%     \end{scope}
+%     % (b)
+%     \begin{scope}[shift={(7.8,0)}]
+%         \draw[-{Stealth},thin] (-2.9,0) -- (2.9,0) node[below right] {\blue{$z$}};
+%         \draw[-{Stealth},thin] (0,-0.7) -- (0,2.9);
+%         \draw[line width=0.9pt] (-2.6,1.9) -- (-1,0) -- (0,2.1) -- (1,0) -- (2.6,1.9);
+%         \node at (-1,-0.42) {$-1$};
+%         \node at (1,-0.42) {$+1$};
+%         \node at (0,-1.15) {$\text{(b)}\ h(\bz)=\||\bz|-\blue{\mathbf{1}}\|_1$};
+%     \end{scope}
+% \end{tikzpicture}}
+% \caption{The \blue{one-dimensional} V-type (left) versus W-type (right) \blue{regularizers}.}
+% \label{Fig: the W and V regularizations}
+% \vspace{-3ex}
+% \end{figure}
+% To mitigate this issue, researchers have developed specialized regularization techniques~\cite{caoDeepCauchyHashing2018,li2017deep,liuDeepSupervisedHashing}. \label{loc:wtypea}Among them, W-type \blue{regularizers}, i.e., \blue{componentwise penalties that vanish exactly at $\pm1$, such as $\bz\mapsto\lVert|\bz|-\mathbf{1}\rVert_1$~\cite{liuDeepSupervisedHashing,wang2023deep} and $\bz\mapsto\lVert|\bz|-\mathbf{1}\rVert_2^2$~\cite{wang2016DTSH,he2025mambahash}}, \blue{are widely adopted and empirically effective}.\label{loc:wtypeb}
+% These regularizers impose sharp penalties to encourage variables towards binary values (e.g., $-1$ or $1$). Mathematically, this approach naturally formulates deep hashing as a nonconvex composite optimization problem:
+% \begin{align}
+% \label{Eq: the general nonlinear composite problem in intro}
+% \min_{\bx \in \RR^{q}} \quad \blue{J_0(\bx):=}\frac{1}{n} \sumn f_i (\bx) + \sumn h(\blue{\calD_i}(\bx)),
+% \tag{\blue{P0}}
+% \end{align}\blue{\label{loc:q13a}where \(\bx\in\RR^q\) collects the network parameters, \(n\) is the number of training samples, \(\blue{\calD_i}(\bx)\in\RR^d\) is the continuous output for sample \(i\) with code length \(d\), \blue{$\mathcal{D}(\bx):=[\blue{\calD_1}(\bx)^\top;\ldots;\blue{\calD_n}(\bx)^\top]$ stacks these outputs,} \(f_i\) is the smooth loss term associated with sample \(i\), and \(h\) is the W-type regularizer.\label{loc:q13b}} In practice, researchers typically apply stochastic (sub)gradient methods (SGD) directly to optimize Problem \eqref{Eq: the general nonlinear composite problem in intro}, and deep hashing follows this paradigm as well. \blue{\label{loc:q11a}The regularizer is often nonsmooth; for such objectives, classical subgradient methods may exhibit slow convergence~\cite{nesterov2005smooth} or oscillatory behavior~\cite{bolte2024longterm}.\label{loc:q11b}}
+% 
+% % \begin{figure}[!t]
+% %     \centering
+% %     \includegraphics[width=0.95\linewidth]{papers_img/comparision_D2H_final.pdf}
+% %     \caption{Comparison between deep learning for hashing and classification.}
+% %     \label{Fig:comparison_classification_vs_hash}
+% %         \vspace{-3ex}
+% % \end{figure}
+% The proximal operator is a powerful tool for handling nonsmooth 
+% regularizers, with widespread applications in signal/image processing 
+% and computer vision, including
+% \label{par:intro-imaging}\blue{inverse imaging problems~\cite{ding2020ldct_pfbs,
+% chambolleFirstOrderPrimalDualAlgorithm2011,
+% repetti2021variable,shumaylovweakly,li2023spherical}, }\label{loc:q12b}
+% low-rank and robust matrix factorization~\cite{chen2025convergence}, 
+% and structured neural network training~\cite{bian2026stochastic}. For the special case $\blue{\calD_i}(\bx) = \bx$, stochastic proximal gradient methods (SPGD) and their variance-reduced or momentum-based variants have been extensively studied~\cite{xu2023momentum}. However, these methods require regularizers with tractable proximal operators (e.g., $\ell_1$ soft-thresholding). Although the W-type regularizer \blue{$h$ can admit closed-form proximal operators}~\cite{bai2019proxquant} (\Cref{Fig: the W and V regularizations}), \label{loc:q13c}\blue{its composition $h\circ\calD_i$ with the network output $\calD_i$} renders the proximal subproblem intractable, making SPGD inapplicable to Problem~\eqref{Eq: the general nonlinear composite problem in intro}. Moreover, unlike standard deep learning tasks, where regularization is typically imposed on model parameters, deep hashing requires regularization directly on the network output to enforce binary codes.
+% 
+% \label{loc:q14a}For \blue{the complexity analysis of} nonsmooth compositional optimization, including Problem~\eqref{Eq: the general nonlinear composite problem in intro}, significant research has been conducted when \(h\circ \mathcal{D}\) is either convex~\cite{wang2024alexr} or weakly convex~\cite{davis2019,Drusvyatskiy2019,wang2024,hu23}. For instance, \(h\circ \mathcal{D}\) is weakly convex when \(h\) is convex and \(\mathcal{D}\) is smooth~\cite{davis2019,Drusvyatskiy2019,wang2024}, or when \(h\) is \blue{weakly convex and} component-wise nondecreasing\blue{,} and \(\mathcal{D}\) is weakly convex~\cite{hu23}. However, when $h$ itself is nonconvex, as in our setting, $h \circ \mathcal{D}$ is not necessarily weakly convex, rendering these methods inapplicable.\label{loc:q14b} When \(h\) is Lipschitz continuous but possibly nonconvex, Yao et al.~\cite{yao2024note} establish an \(\mathcal{O}(1/(\delta\epsilon^2))\) iteration complexity for finding a \((\delta,\epsilon)\)-stationary point. More recently, Zhang et al.~\cite{zhang2025complexity} provide a systematic analysis for the cases where \(h\) is nonconvex with or without Lipschitz continuity. \label{par:intro-deterministic}However, all consider only the \emph{deterministic} setting, whereas ours addresses the \emph{stochastic} finite-sum formulation that naturally arises in large-scale deep hashing.\label{loc:q16b}
+% 
+% \blue{A useful alternative is to work with the conjugate $h^*$, which is always convex. This approach is widely used in imaging sciences~\cite{chambolleFirstOrderPrimalDualAlgorithm2011,esserZhangChan2010,clasonAccelerationGlobalConvergence2019}: Fenchel duality reformulates the composite problem as a min--max problem, which is equivalent to the original one when $h$ is convex. For nonconvex $h$, such as W-type regularizers, however, this equivalence no longer holds. This raises our first question:}
+% \begin{quote}
+%   \blue{\textbf{(RQ1)} \emph{To what extent does the min--max problem capture the stationarity of Problem~\eqref{Eq: the general nonlinear composite problem in intro} with W-type regularizers?}}
+% \end{quote}
+% 
+% \blue{In this paper, we answer \textbf{(RQ1)} by showing that the min--max problem captures the stationarity of Problem~\eqref{Eq: the general nonlinear composite problem in intro} up to the quantization error.} \label{loc:q17a}We reformulate deep hashing models with W-type regularization as a \blue{multi-block} optimization problem~\eqref{Prop: block-wise regularized problem}, decoupling the challenging composite term \blue{$h\circ\mathcal{D}$}\label{loc:q17b}\blue{, so that the analysis can focus on the effect of replacing $h$ by its biconjugate $h^{**}$. By modeling W-type regularizers through the unified conditions \ref{W1}--\ref{W3}, we derive their conjugates and biconjugates in closed form, so that a single analysis covers the whole class. On this basis, we identify the exact condition under which this replacement preserves stationarity (\Cref{prop:transfer}). We further show that, for any approximate KKT point of the min--max problem with residual $r_{\mathcal K}$ and network parameters $\bx$, there exists a nearby $\widehat{\bx}$ such that \blue{(\Cref{prop:original-certificate}) }
+% \begin{equation}
+% \label{eq:intro-certificate}
+% \blue{\operatorname{dist}\bigl(\bm 0,\partial J_0(\widehat{\bx})\bigr)
+% \le\underbrace{\mathcal O\bigl(r_{\mathcal K}\bigr)}_{\text{optimization error}}
+% +\underbrace{\mathcal O\Bigl(\sqrt{h(\mathcal{D}(\bx))}\Bigr)}_{\text{structural error}}}.
+% \end{equation} Here the optimization error vanishes as $r_{\mathcal K}\to0$, whereas the structural error, which accounts for the replacement of $h$ by $h^{**}$, is controlled by the quantization error. These results motivate our second question:}
+% \begin{quote}
+%   \blue{\textbf{(RQ2)}
+%   \emph{Based on the min--max problem, can a stochastic first-order method achieve non-asymptotic oracle complexity and thereby guarantee near-stationarity for the deep hashing problem~\eqref{Eq: the general nonlinear composite problem in intro} in finite time?}}
+% \end{quote}
+% 
+% \blue{We answer \textbf{(RQ2)} affirmatively.} \blue{Building on this problem, we} propose \textit{DualHash}, a stochastic primal-dual algorithm for deep hashing\blue{, whose dual update uses the single-valued, nonexpansive proximal mapping of $h^*$ instead of the potentially set-valued proximal mapping of $h$}. We then develop two important instances: a momentum-based implementation (\textbf{DualHash-StoM}) and a variance-reduced implementation using StoRM (\textbf{DualHash-StoRM}). \blue{For the W-type regularizer $\bz\mapsto\lambda\lVert|\bz|-\mathbf{1}\rVert_1$,} we establish an $\mathcal{O}(\varepsilon^{-4})$ oracle complexity result for DualHash-StoM and, under the mean-square smoothness condition, an improved $\mathcal{O}(\varepsilon^{-3})$ complexity result for DualHash-StoRM\blue{, both for finding an $\varepsilon$-KKT point of the min--max problem}. Table~\ref{Table: summary of deep hashing algorithms} summarizes the comparison with existing deep hashing methods in terms of model, regularizer, optimization method, and oracle complexity. \blue{Combined with~\eqref{eq:intro-certificate}, these complexity results show that the algorithm output is near-stationary for the deep hashing problem~\eqref{Eq: the general nonlinear composite problem in intro} up to its quantization error (\Cref{cor:original-stationarity}).}
+% \begin{table}[!t]
+%     \centering
+%     \caption{\blue{Comparison of representative deep hashing methods in terms of regularizer, optimization strategy, and oracle complexity.}}
+%     \label{Table: summary of deep hashing algorithms}
+%     \setlength{\tabcolsep}{3pt}
+%     \renewcommand{\arraystretch}{0.85}
+%     \resizebox{0.8\linewidth}{!}{
+% \begin{tabular}{ccccc}
+% \toprule
+% \textbf{Type} & \textbf{Method} & \textbf{\blue{W-type Regularizer}} & \textbf{Optimization} & \textbf{Complexity} \\
+% \midrule
+%     \multirow{3}{*}{\centering Discrete}
+%     & DDSH~\cite{liDeepSupervisedHashing} & \multirow{3}{*}{\centering \blue{$\ell_2^2$}} & BQP & \multirow{9}{*}{\centering \textemdash} \\
+%     & DSDH~\cite{li2017deep} & & $\operatorname{sgn}$ update & \\
+%     & DPSH~\cite{liFeatureLearningBased2016} & & DCC & \\
+%     \cmidrule(lr){1-4}
+%     \multirow{6}{*}{\centering Continuous}
+%     & DSH~\cite{liuDeepSupervisedHashing} & \blue{$\ell_1$} & \multirow{3}{*}{\centering SGDM} & \\
+%     & DTSH~\cite{wang2016DTSH} & \blue{$\ell_2^2$} & & \\
+%     & DHN~\cite{zhuDeepHashingNetwork2016} & \blue{log-cosh} & & \\
+%     \cmidrule(lr){2-4}
+%     & MDSHC~\cite{wang2023deep} & \blue{$\ell_1$} & RMSProp & \\
+%     \cmidrule(lr){2-4}
+%     & HashNet~\cite{Cao2017HashNetDL} & \multirow{2}{*}{\centering \blue{\textemdash}} & SGDM & \\
+%     & OrthoHash~\cite{hoeOneLossAll2021} & & Adam & \\
+%     \cmidrule(lr){2-5}
+%     & \textbf{DualHash-StoM} & \multirow{2}{*}{\blue{$\ell_1$}} & \multirow{2}{*}{Sto Primal-Dual} & $\mathcal{O}(\varepsilon^{-4})$ \\
+%     & \textbf{DualHash-StoRM} & & & $\mathcal{O}(\varepsilon^{-3})$ \\
+%     \bottomrule
+%     \end{tabular} 
+%     }
+%     % \vspace{-5pt}
+%     \parbox{\linewidth}{\scriptsize
+%     \textbf{Notes}: 
+%     \blue{The \textbf{Type} column indicates whether binary codes are explicitly updated.}
+%     \blue{For continuous methods, regularizer names follow \Cref{tab:wtype}, and `\textemdash' indicates no explicit regularizer.} DCC stands for Discrete Cyclic Coordinate \blue{Descent}, while BQP denotes Binary Quadratic Programming. The \textbf{Complexity} column reports the \blue{oracle complexity}, with `\textemdash' indicating that \blue{no corresponding complexity guarantee}.}
+%      \vspace{-2ex}
+% \end{table}
+% 
+% Extensive experiments on three widely-used datasets demonstrate the practical effectiveness of DualHash. In particular, the proposed method achieves consistently lower quantization errors across different bit lengths compared to baselines, validating the advantages of our primal-dual framework for image retrieval in both single-label and multi-label settings.
+% 
+% % Our main contributions are as follows:
+% % \begin{itemize}[leftmargin=2em]
+% 
+% % \item
+% % {\textbf{Theoretical characterization of the reformulated and
+% % original models.}}
+% % We characterize the conjugate and convex envelope of W-type
+% % regularizers and show that the KKT system of \(\calL\) characterizes
+% % stationarity of the problem obtained by replacing \(h\) with
+% % \(h^{**}\). We then identify the exact contact condition under
+% % which this stationarity transfers to
+% % Problem~\eqref{Prop: block-wise regularized problem}, and derive a
+% % near-stationarity certificate for the original objective \(J_0\)
+% % in terms of the KKT residual and \(h(\mathcal{D}(\bx))\).
+% % For the \(\ell_1\) W-type regularizer, the latter is exactly
+% % \(\lambda Q_1(\bx)\).
+% 
+% % \item
+% % {\textbf{Novel primal--dual hashing algorithms.}}
+% % Using variable splitting and Fenchel duality, we develop
+% % \emph{DualHash}, a stochastic primal--dual framework that avoids
+% % proximal subproblems involving the full nonlinear composition
+% % \(h\circ\mathcal{D}\). We instantiate the stochastic network update
+% % with momentum and recursive momentum, resulting in
+% % \textbf{DualHash-StoM} and \textbf{DualHash-StoRM}, respectively.
+% 
+% % \item
+% % {\textbf{Non-asymptotic oracle complexity guarantees.}}
+% % Under the stated assumptions, DualHash-StoM finds an
+% % \(\varepsilon\)-KKT point in
+% % \(\mathcal{O}(\varepsilon^{-4})\) stochastic first-order oracle
+% % calls, while DualHash-StoRM improves this complexity to
+% % \(\mathcal{O}(\varepsilon^{-3})\) under mean-square smoothness.
+% % The latter matches the \(\varepsilon\)-order of the best-known
+% % lower bound for stochastic smooth nonconvex optimization.
+% % Together with the near-stationarity certificate, these complexity
+% % bounds yield guarantees for the original objective up to the
+% % quantization error.
+% 
+% % \item
+% % {\textbf{Strong empirical performance.}}
+% 
+% 
+% % \end{itemize}

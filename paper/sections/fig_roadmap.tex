@@ -1,0 +1,50 @@
+% Proof roadmap of the complexity analysis (Appendix B). Uses \ref so numbers follow the manuscript.
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >=latex,
+  box/.style={draw, rounded corners=1pt, align=left, text width=10.2cm, inner sep=4pt},
+  main/.style={box},
+  thm/.style={draw, rounded corners=1pt, align=center, inner sep=3pt},
+  lab/.style={draw, align=left, font=\scriptsize, inner sep=2pt, fill=white}
+]
+% common lemmas
+\node[box] (B) {%
+  {\centering\textbf{Appendix~\ref{app:complexity-auxiliary-results}: Common Lemmas for the Complexity Analysis}\par}\vspace{3pt}
+  $\bullet$ \Cref{Lemma: dual boundedness}: Dual increment bound\\[2pt]
+  $\bullet$ \Cref{Lemma: One-iteration progress of B and Lambda}: One-iteration progress on $\bB$ and $\bLmbd$};
+
+% StoM branch (Appendix C)
+\node[box, anchor=north east, xshift=-3mm] (C) at ([yshift=-9mm]B.south) {%
+  {\centering\textbf{Appendix~\ref{app:stom-complexity}: Complexity Analysis of DualHash-StoM (\Cref{alg:our_algorithm_sgdm})}\par}\vspace{3pt}
+  $\bullet$ \Cref{Lemma: One-iteration progress of x in SGDM}: One-iteration progress on $\bx$\\[2pt]
+  $\bullet$ Lyapunov function $\Psi_m$ in \eqref{Eq: the Lyapunov function in SGDM}\\[2pt]
+  $\bullet$ \Cref{Lemma: lower bound of Psi_m}: Lower bound of $\EE[\Psi_m(\calQ^k)]$\\[2pt]
+  $\bullet$ \Cref{Lemma: Stationarity error bound in SGDM}: Upper bound of $\EE[\operatorname{dist}^2(\bm{0},\mathcal{K}(\bx^k,\bB^k,\bLmbd^k))]$};
+\node[main, below=13mm of C] (SM) {%
+  {\centering\textbf{\Cref{Section: complexity of StoM}: Oracle Complexity of DualHash-StoM}\par}\vspace{3pt}
+  $\bullet$ \Cref{Lemma: approximate sufficient descent property in SGDM}: Approximate sufficient descent of $\EE[\Psi_m(\calQ^k)]$\\[2pt]
+  $\bullet$ \Cref{lemma: convergence rate sgdm}: Convergence rate of $\frac{1}{T}\sum_{k=1}^{T}\EE[\operatorname{dist}^2(\bm{0},\mathcal{K}(\bx^k,\bB^k,\bLmbd^k))]$};
+\node[thm, below=13mm of SM] (T1) {\Cref{Theorem: the oracle complexity in SGDM}: $\calO(\varepsilon^{-4})$ SFO complexity};
+\draw[->] (C) -- node[lab, right=1mm] {$\{\eta_k,\alpha_k,\beta_k,\tau\}$ satisfying \eqref{Eq: the parameters conditions of dualhash-sgdm in suppl}} (SM);
+\draw[->] (SM) -- node[lab, right=1mm] {Batch size $b_k$ satisfying \eqref{Eq: the parameters conditions of dualhash-sgdm}} (T1);
+
+% StoRM branch (Appendix D)
+\node[box, anchor=north west, xshift=3mm] (D) at ([yshift=-9mm]B.south) {%
+  {\centering\textbf{Appendix~\ref{app:storm-complexity}: Complexity Analysis of DualHash-StoRM (\Cref{alg:our_algorithm_storm})}\par}\vspace{3pt}
+  $\bullet$ \Cref{Lemma: One-iteration progress of x in STORM}: One-iteration progress on $\bx$\\[2pt]
+  $\bullet$ Lyapunov function $\Psi_r$ in \eqref{Eq: the Lyapunov function in STORM}\\[2pt]
+  $\bullet$ \Cref{Lemma: lower bound of W}: Lower bound of $\EE[\Psi_r(\calQ^k)]+\frac{\eta_T}{\rho_T}\EE\|\be^k\|^2$\\[2pt]
+  $\bullet$ \Cref{Lemma: Recursive bound on gradient error}: Recursive bound on $\EE[\|\be^{k+1}\|^2]$\\[2pt]
+  $\bullet$ \Cref{Lemma: Stationarity error bound}: Upper bound of $\operatorname{dist}^2(\bm{0},\mathcal{K}(\bx^k,\bB^k,\bLmbd^k))$};
+\node[main, below=13mm of D] (RM) {%
+  {\centering\textbf{\Cref{Section: complexity of StoRM}: Oracle Complexity of DualHash-StoRM}\par}\vspace{3pt}
+  $\bullet$ \Cref{Lemma: approximate sufficient descent property storm}: Approximate sufficient descent of $\EE[\Psi_r(\calQ^k)]$\\[2pt]
+  $\bullet$ \Cref{Lemma: convergence rate of storm}: Convergence rate of $\frac{1}{T}\sum_{k=1}^{T}\EE[\operatorname{dist}^2(\bm{0},\mathcal{K}(\bx^k,\bB^k,\bLmbd^k))]$};
+\node[thm, below=13mm of RM] (T2) {\Cref{Theorem: the oracle complexity in STORM}: $\calO(\varepsilon^{-3})$ SFO complexity};
+\draw[->] (D) -- node[lab, right=1mm] {$\{\eta_k,\rho_k,\tau\}$ satisfying \eqref{Eq: the parameters conditions in dualhash-storm}} (RM);
+\draw[->] (RM) -- node[lab, right=1mm] {Batch size $b_1$ satisfying \eqref{Eq: the initial batch size of dualhash-storm}} (T2);
+
+% common lemmas feed both branches
+\draw[->] (B.south) -- ++(0,-4mm) -| (C.north);
+\draw[->] (B.south) -- ++(0,-4mm) -| (D.north);
+\end{tikzpicture}

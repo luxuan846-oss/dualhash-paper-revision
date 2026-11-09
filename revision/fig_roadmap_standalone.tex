@@ -1,0 +1,22 @@
+% Builds fig_roadmap.pdf for the response letter from the manuscript figure.
+% Rebuild after the manuscript numbering changes: pdflatex fig_roadmap_standalone.tex
+\documentclass[border=2pt]{standalone}
+\usepackage{amsmath,amssymb,bm,xcolor,tikz,xr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+\usetikzlibrary{positioning}
+\externaldocument{../paper/main}
+\crefname{subsection}{Section}{Sections}
+\Crefname{subsection}{Section}{Sections}
+\newcommand{\bB}{\bm{B}}
+\newcommand{\bLmbd}{\bm{\Lambda}}
+\newcommand{\bx}{\bm{x}}
+\newcommand{\be}{\bm{e}}
+\newcommand{\calO}{\mathcal{O}}
+\newcommand{\calQ}{\mathcal{Q}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\blue}[1]{#1}
+\newcommand{\red}[1]{#1}
+\begin{document}
+\input{../paper/sections/fig_roadmap}
+\end{document}

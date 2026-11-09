@@ -206,22 +206,31 @@
 
 % SIAM定理环境（编号拆分）
 % theorem: 保持模板默认按 section 编号
-% lemma / assumption: 独立按 section 编号，避免与 theorem 共享计数
+% lemma / proposition / definition / corollary / assumption / example / remark:
+% 各自独立按 section 编号，避免与 theorem 共享计数
 \theoremstyle{plain}
 \theoremheaderfont{\normalfont\sffamily}
 \theorembodyfont{\normalfont\itshape}
 \theoremseparator{.}
 \theoremsymbol{}
 \renewtheorem{lemma}{Lemma}[section]
+\renewtheorem{proposition}{Proposition}[section]
+\renewtheorem{definition}{Definition}[section]
+\renewtheorem{corollary}{Corollary}[section]
 \newtheorem{assumption}{Assumption}[section]
-\newsiamthm{example}{Example}
-\newsiamremark{remark}{Remark}
+\newtheorem{example}{Example}[section]
+% remark: 沿用 \newsiamremark 的字体，独立按 section 编号
+\theoremheaderfont{\normalfont\itshape}
+\theorembodyfont{\normalfont}
+\newtheorem{remark}{Remark}[section]
 
 % 公式编号按节
 \numberwithin{equation}{section}
 
 % cleveref最后引用连接词
 \newcommand{\creflastconjunction}{, and~}
+\crefname{subsection}{Section}{Sections}
+\Crefname{subsection}{Section}{Sections}
 
 %-----------------------------标题和作者信息------------------------------
 \title{DualHash: Stochastic Primal-Dual \blue{Algorithms} for \blue{W-Type Regularized} Deep Hashing}

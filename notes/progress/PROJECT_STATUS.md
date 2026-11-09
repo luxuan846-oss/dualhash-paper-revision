@@ -1,6 +1,41 @@
 # DualHash 当前项目状态
 
-更新日期：2026-10-27。本文档是当前进度入口；数学内容以 `paper/` 最新源码为准。
+更新日期：2026-11-09。本文档是当前进度入口；数学内容以 `paper/` 最新源码为准。
+
+## 2026-11-09 合入老师 Overleaf 修改与终稿核对
+
+- 老师修改（Overleaf `a1ce043`）已合入：最优值记号改为 $p_{\min}$、$l_{\min}$、$d_{\max}$（避免与共轭 $h^*$、$h^{**}$ 混淆，正文与回稿信 R1 Q1 引文同步，标蓝）；Assumption (ii) 的 `\blue` 移入公式环境；Intro 贡献删 "using StoRM"；Cover letter 第 4 项删除（首页现为 3 项）。
+- 回稿信：R1 Q1 "Lemma 5.2, now Proposition 3.1"；R1 Q2 补 "(P0) 在 Section 2.3 定义 W 类后直接给出、改写为 (P)、关系见 Q1"；R1 Q3 首句改为直接作答；R2 Q49/Q77 补一句 τ 范围差异来源（δ=1/6、K1–K4 修订）；R2 Q18 改为 "we believe so"。
+- 正文：`methodology.tex` 恢复 "Table records closed-form expressions when they are available"。
+- 附录文件改名：`supplementaryB.tex` → `appendix_proofs.tex`（附录 A–D），`supplementaryA.tex` → `appendix_experiments.tex`（附录 E）。
+- 新增 `paper/main_arxiv.tex`：article + amsthm 版式，共用 `ex_shared.tex` 与各节；蓝色标记由 `\showrevisionmarkstrue/false` 控制；摘要需与 `main.tex` 手动同步；上传 arXiv 需附 `main_arxiv.bbl`。
+- R2 88 条逐条核对：引文映射与子问题无遗漏，132 个引用可解析；其余核对意见（Q14、Q21、Q24、Q35、Q52、Q62、Q63、Q72、Q76、Q79、Q81）经讨论保持不改。待查：Q71 引 iPALM Proposition 4.1 的编号。
+- 验证：稿件 46 页、arXiv 版 45 页、回稿信 31 页；无未定义引用、无 overfull；两版 label 编号逐一一致。Overleaf 已同步至 `9e9cbb7`。
+
+## 2026-11-07 晚 提交前定稿
+
+- 正文：Intro 贡献四条定稿；Related Work 第 2、3 段改为凸性划界；Remark 5.x 删去 (iii) 与 lower-bound 限定句；Conclusion 删 future work；加 Declarations（AI 使用声明）。
+- 附录：Lemma D.2（auxiliary-block tracking）证明压为三步一页，数值核验通过；删局部记号 $\Omega$（附录 B）、$\bm{p}_k$（附录 C）、$W_k$（附录 D，回稿信同步）；原附录 E 并入 D.4；C、D 导读注释；附录节标题蓝色恢复。
+- 回稿信：Q52 改为只在信中回答；Q56-87 位置改指 StoRM 参数式；Q66–67 改为已删除；Q11、Q13 引文蓝色范围对齐正文；Q27 节号改用 \mref。
+- 验证：稿件 46 页、回稿信 31 页，无未定义/重复 label、无 overfull；143 个回稿信 label 全部存在；`main_submission.pdf` 1.35 MB，字体全嵌入。
+- 注意：VS Code LaTeX Workshop 自动编译会与命令行编译冲突，曾导致 main.aux/main.out 损坏。
+
+## 2026-11-07 Intro 与 Related Work 回到提交版底稿
+
+- 只改 Intro：`introduction.tex` 上半部分为新版，下半部分逐行注释保留修订版（RQ 写法）。不另建 sub 文件。Related Work 沿用修订版 `related_work.tex`，仅把 Q15 的 `loc:q15a/b` 移到 intro 的 Bolte 句。
+- 底稿取提交版源码 git `c918c53`（已与提交版 PDF 核对）；只补审稿人点状修改 Q7–Q17、Q27 及对应 `loc:*` label。Contributions 由三条改为四条，新增第 2 条为 stationarity 结果（Example 3.1、Prop 3.2、Theorem 3.1）。Table 1.1 留在 intro。
+- 删去提交版 intro 中仅此处引用的 5 篇文献（yin2015minimization、zhao2020nonconvex、jin2025parq、li2022simple、zhang2020optimal）及 Related Work 中 `guo2023preconditioned` 子句，避免参考文献表多出一页。
+- 验证：稿件（49 页）与回稿信（31 页）编译无未定义或重复 label；`manuscript_labels.aux` 已刷新。
+- 待定：实验部分删减方案（附录 F 移动）尚未执行。
+
+## 2026-11-01 证明路线图与附录 B–D 重排（红色待审，定稿时转蓝或去色）
+- **Figure B.1**（`paper/sections/fig_roadmap.tex`，插在 Appendix B 开头）：Appendix B 框 → C/D 框 → 正文 Section 5.1/5.2 框 → Theorem；箭头标参数条件 (5.3)/(5.12) 与批量 (5.9)/(5.16)；公式与各引理原式对齐；D.2、D.5 不入图；图注为完整句，定义 KKT residual (3.4) 与 $\be^k$（each variant）。字号受两栏宽度限制（约 5–6pt），用户已接受。
+- **Appendix B**：引导句（不设前言）+ B.1 光滑性、B.2 Dual Increment Bound（Lemma B.1）、B.3 One-Iteration Progress on $\bB$,$\bLmbd$（开头放 KKT 残差分解，原在 A.3 末尾）、B.4 下界公共估计（原在 C.4 前）。C、D 开头各加一句对称导引；C.4/D.3 前的 `\paragraph` 小标题与 "Auxiliary Results for DualHash-StoRM" 改为引出句；D.3 标题改 "Lower bound of the augmented $\Psi_r$"。
+- **正文 Section 5**：六条核心结果加标题（Approximate sufficient descent / Convergence rate / Oracle complexity of DualHash-StoM/StoRM）；StoRM $b_1$ 成带号公式 (5.16)，Theorem 5.2 引用之；(5.13)–(5.14) 合并为 (5.12)；Assumption 5.1 的公式去编号（从未被引用）；算法框输出行补蓝；cleveref 小节名统一为 "Section"。
+- **Section 5 待改（已与用户确认方向，未动手）**：① 第 36–55 行导引压成 3–4 句并指向 Figure B.1，保留 $\Delta$ 定义，分解式挪到 B.3；② Lemma 5.2 条件写全、Lemma 5.3 条件改引 (5.12)、证明位置说明统一放引理前；③ 两句 "With a slight abuse of notation" 合并；正文 $L_F$ 改为引 (B.1)（先查回信 Q34–37 是否引用该式）。
+- **Overleaf（2026-11-02）**：已推送 456e994（含 Figure B.1、附录 B 重排、第 5 章与附录 C 回复、$L_F$ 收紧）；主仓库改动仍未 commit。
+- **回信第 5 节已按今日逻辑过完（Q34–Q57，红色 `\newred` 待审）**：总回复含 Figure B.1（`revision/fig_roadmap.pdf`，由 `fig_roadmap_standalone.tex` 生成）与一句参数段；分 5.1–5.4 小节；每条首句 "Lemma 5.x, <title>, is now Lemma Y"；指路条目（Q44/49/51/53/56）= 位置 + 按 Q 编号列"轻微修改了什么、以确保什么"+ 原文；引文照搬稿件标色、不加下划线（全文已清除 `\mk`）；致谢只留在难题与审稿人指错处。稿件同步：Remark 5.3(iii) 改为 $b=n$ 即全梯度；(C.9) 后补噪声项出处；$S_1$ 改写标蓝；Lemma C.2 证明加 `loc:q75`；`loc:conj`。
+- **回信第 5 节原待改（部分已完成）**：重排后审稿人原引用（Lemma 5.6、C.2、D.4 等）失去对应。总回复给 Figure B.1 + 新旧编号对照表 + 参数段；附录 C/D 意见的总回复同理；各条回复首次提到旧编号时写 "(now Lemma X)"。另：Q79–80、Q51 中 $S_4^k$ 系数应为 6→2；剩余 Q53–Q57、Q76–Q88。
 
 ## 2026-10-31 记号与回信小改
 - 稿件：样本输出 $\bD_i(\bx)$ 改为 $\calD_i(\bx)$（$\calD(\bx)$ 的第 $i$ 行；introduction、problem_reformulation、Appendix A 共 31 处，`\blue` 标出；Appendix A 的查询输出 $\bD(\bx;\ba^{\mathrm{qry}})$ 改为 $\calD_{\mathrm{qry}}(\bx)$；全稿已无 $\bD$、$\bG$），回应 R2 Q5 的大写约定；回信同步改名，审稿人原话 Q28、Q29 保留原记号。稿件与回信均编译无错。
@@ -35,10 +70,10 @@
 
 ## 提交用 PDF 压缩
 
-`paper/main.pdf` 约 8.9 MB，超过 SIIMS 5 MB 上限（实验图片为 1500 ppi）。最终编译后在 `paper/` 下运行以下命令生成提交版 `main_submission.pdf`（约 1.5 MB，图片降到 300 dpi，JPEG 质量 90）：
+`paper/main.pdf` 约 7.7–8.9 MB，超过 SIIMS 5 MB 上限（实验图片为 1500 ppi）。最终编译后在 `paper/` 下运行以下命令生成修订提交版 `dualhash_revision.pdf`（2026-11-08 生成，46 页，1.3 MB，字体全嵌入；旧名 `main_submission.pdf`，图片降到 300 dpi，JPEG 质量 90）：
 
 ```bash
-gs -q -dNOPAUSE -dBATCH -dSAFER -sDEVICE=pdfwrite -dCompatibilityLevel=1.6 -dEmbedAllFonts=true -dSubsetFonts=true -dDownsampleColorImages=true -dColorImageResolution=300 -dColorImageDownsampleThreshold=1.0 -dDownsampleGrayImages=true -dGrayImageResolution=300 -dDownsampleMonoImages=true -dMonoImageResolution=600 -dAutoFilterColorImages=false -dColorImageFilter=/DCTEncode -dJPEGQ=90 -sOutputFile=main_submission.pdf main.pdf
+gs -q -dNOPAUSE -dBATCH -dSAFER -sDEVICE=pdfwrite -dCompatibilityLevel=1.6 -dEmbedAllFonts=true -dSubsetFonts=true -dDownsampleColorImages=true -dColorImageResolution=300 -dColorImageDownsampleThreshold=1.0 -dDownsampleGrayImages=true -dGrayImageResolution=300 -dDownsampleMonoImages=true -dMonoImageResolution=600 -dAutoFilterColorImages=false -dColorImageFilter=/DCTEncode -dJPEGQ=90 -sOutputFile=dualhash_revision.pdf main.pdf
 ```
 
 ## 2026-10-27 Referee #2 按原报告顺序重排
@@ -112,8 +147,8 @@ gs -q -dNOPAUSE -dBATCH -dSAFER -sDEVICE=pdfwrite -dCompatibilityLevel=1.6 -dEmb
 | 模型与最优性关系 | §2 `paper/sections/problem_reformulation.tex` 合并模型与预备知识，包含 W 类定义与结构性质、原目标 P0、量化误差 Q、罚模型 P 和基本假设；通用定义保留在 `preliminary.tex`；Q 使用到二值集合的逐元素 ℓ₁ 距离，列出 ℓ₁ W 正则的精确等式及一般 W 类的零值等价；最优性证明见 `supplementaryB.tex` 中 `app:optimality-properties` |
 | 算法及采样 | §3 `paper/sections/methodology.tex`；Recursive Momentum 小节已注释通用 StoRM 介绍，保留 Cutkosky 等人的引用并直接给出实例化估计量；采样与 §4 复杂度章节联合说明 |
 | 理论条件与复杂度 | `problem_reformulation.tex` 模型后列 Basic regularity，W 类讨论保留共轭有效域条件；`convergence.tex` 列 Stochastic first-order oracle，方差条件限定于已有迭代有界区域，StoRM 的 Mean-square smoothness 独立保留；相关引用已统一 |
-| 理论证明 | `paper/sections/supplementaryB.tex`；含共同估计、两种算法的势函数下界与复杂度证明 |
-| 实验 | `paper/sections/numerical_experiments.tex`、`supplementaryA.tex` 与图片目录；本次同步未开展新实验 |
+| 理论证明 | `paper/sections/appendix_proofs.tex`；含共同估计、两种算法的势函数下界与复杂度证明 |
+| 实验 | `paper/sections/numerical_experiments.tex`、`appendix_experiments.tex` 与图片目录；本次同步未开展新实验 |
 | 回稿信 | 2026-10-21：已加入 AE 开头与四项主要修订摘要；两位审稿人的总评及 90 条分项意见均有回复，补入 25 条此前缺少的独立回复；活动正文无 `xxx`、`Page XX`。三处正文对应问题在回信中以红色 `Pending` 标记，见下方记录 |
 
 2026-10-17 完成假设分组、§2 合并及量化误差定义；原有公式与命题标签保留，新增 `eq:quantization-error`。最新 `latexmk -pdf` 编译生成 PDF，无语法错误，仍有 `prop:original-certificate` 未定义引用；模型章、算法章和复杂度章编号分别为 §2、§3、§4。本次未进行完整数学复核。

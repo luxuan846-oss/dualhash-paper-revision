@@ -26,7 +26,7 @@
 
 - 结构：标题块 “Response to the editors and referees' reports on 〈题目〉 by 〈作者〉” → 一段 “Dear editors and referees:” 和主要变化 → “Response to referee \#k” → 审稿人总评原文斜体（不单独回复）→ “Comments:” → Q1、Q2…（斜体原话，悬挂式 **Response:**）→ 结尾致谢与参考文献。源码用 `qalist` 环境：`\item[Q1.] {\itshape …}` 与 `\item[Response:] …`。
 - 不设目录，不自拟章节标题，不按主题重组。保持审稿人原顺序；审稿人自己的小节标题照搬（R2：General comments，1 Abstract/Introduction … 10 Appendix D）。
-- 回信内部引用写 “our response to Q2”，不用 “Section X” 或链接。
+- 回信内部引用写 “our response to Q2”，不用 “Section X”；Q 号用 `\qref` 做成加粗的内部跳转（§二）。
 - 首页与主要变化写清哪些是提交版已有的（提交版 (3.1)、(P)、(D)、(4.2)、Lemma 5.2、两个复杂度结论、实验），不要让人觉得都是新的；小改动不说重（例：“slightly adjusted the assumptions”）。编辑是大同行：首页不写技术细节，只交代改了什么、回应的是哪位审稿人。
 - 单条回复直接回答问题，不重复主要变化里已写的内容；不写夸赞复述（“both reviewers found the experiments comprehensive”）或 “While we agree that the convexity of the conjugate is standard … what is actually novel” 这类开头。
 - 引用我们自己的研究问题 (RQ1)(RQ2) 时，写明是我们提出的，避免误认为审稿人的问题。
@@ -48,8 +48,9 @@
 - **黑色正文**：我们对修改和贡献的解释。
 - **位置**：指向稿件的位置，如 Section 3、Theorem 3.5、页码，含页码的括注整体用 `\blue{(...)}`。用 `\mref`、`\meq` 生成编号，`\mpl{X}` 生成 “p. 11, line 309”，`\mplr{a}{b}` 生成页行范围，不手写编号。
 - **蓝色 `\blue{}` / `bluequote`**：逐字摘录修订稿原文，必须与源码一致（宏写法差异可接受，措辞和公式差异不可）。为回信重新整理的公式（如三个问题并列）不标蓝。
-- **回信内部引用**：写 “our response to Q2 (of Referee \#1)”，不用链接与回信章节号（2026-10-26 导师要求）。
-- **下划线 `\mk{}`**：蓝色引文中局部修改的那一处（对应稿件源码里的 `\blue{…}`）加下划线；整段新写的引文不加。只用于 Reviewer 2（Reviewer 1 的引文都是新结果）。
+- **回信内部引用**：写 “our response to Q2 (of Referee \#1)”，不用回信章节号（2026-10-26 导师要求）。2026-11-04 起 Referee \#2 的 Q 号做成加粗的内部跳转：被引回复开头放 `\qanchor{n}`，正文写 `\qref{n}`；指向回复中的子条目时，子条目放 `\qanchor{n-m}`，正文写 `\qrefat{n-m}{n}`（如 Q76、Q77 跳到 Q49 的 (Q76)、(Q77)）。链接文字保持黑色加粗，与题号 “Q49.” 对应，不加颜色。
+- **下划线 `\mk{}`**：2026-11-01 起回信不再用下划线（全文已清除）；局部修改由引文中的蓝色体现。
+- **引文照搬稿件颜色（2026-11-01 用户定）**：引用稿件原文时，稿件里怎么标色，回信里就怎么标——稿件黑色的部分写黑色，稿件 `\blue` 的部分写蓝色，用 `quote` 环境，不整段蓝、不加下划线。整段新写的引文（稿件里整体蓝）仍可用 `bluequote`。已按此改：Q44 (Q74)(Q75)、Q49 (Q76)、Q50 输出行、Q76。例外：引文同时含多条意见的改动时，只把与本条意见相关的改动标蓝，其余写黑（如 Q51 (Q81) 只标常数与 max，不标 Q50 带来的平方度量）。
 - **红色**：回信中不用。回复正文不再用 `\chg{}` 标红（2026-10-25 起 `\chg` 已定义为普通黑色），新写的文字直接写黑色。
 - 审稿人原话一律斜体；我们的回复正体。
 
@@ -294,3 +295,14 @@ AC 结论：“technically, it was seen as not very innovative, in an area (hash
 ```latex
 \item[Response:] <一句结论>, as detailed in our response to Q<k>.
 ```
+
+## 十、2026-11-01 第 5 章及附录逐条修订形成的范式（用户确认）
+- **首句**：审稿人点名了某结果时，回复第一句写 "Lemma 5.7, the convergence rate of DualHash-StoM, is now Lemma 5.2"（旧编号, 标题, is now 新编号）；之后只用新编号。正文核心结果都有标题。
+- **指路条目**（"See my comments relative to Appendix C/D"）：首句给位置与结论（是否仍成立、复杂度是否不变），再用 `(Q\arabic*)` 列表按附录意见逐条写"我们（轻微）修改了什么、以确保什么"，必要时附改后原文；只列与该结果直接相关的意见；只涉及一条意见时直接作答、不用列表。
+- **冷读者**：每条都要让忘了原意见的审稿人看懂——先点明他原来的问题（半句），再说改动与结果；不说"本来就对/他算错"，只说最终改成什么。
+- **引文**：照搬稿件标色；同一引文含多条意见的改动时只标与本条相关的部分；需要上下文时连上下文一起引，只把被点名的句子标蓝；不用下划线。
+- **用词分档**：真错（审稿人指出、影响推导）用 correct，并可 "As you pointed out"；整段重做用 revise/rework；常数微调用 refine/slightly adjust；补依据用 clarify/add the justification；记号用 unify/adjust the notation；笔误用 fix a typo。总括句用中性的 revisions。避免 "error"、"order"（与复杂度阶混淆）。
+- **致谢**：只用在答案可能不完全令人满意、或审稿人指出错误/多花了力气的地方；指路条目、小改动不致谢。回指其他条时加一句致谢。
+- **不防御**：不写 "all other …"、"not covered by the analysis" 之类主动暴露或辩解的话；稿件原本就有的内容不说 "we now state"。
+- **结构**：多点回复用 First/Second（段落），不用 [i] 列表和加粗开头句；首页 Summary 的加粗条目保留。
+- **待审标记**：待审条目把审稿人意见整段标红（`{\itshape\color{red} …}`），回复保持黑色；审完去红。

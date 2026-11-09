@@ -1,17 +1,14 @@
-\section{\blue{DualHash: Stochastic Primal-Dual Hashing Algorithms}}
+\section{DualHash: Stochastic Primal-Dual Hashing Algorithms}
 \label{Sec: DualHash framework}
 \subsection{Algorithmic Framework}
-\blue{Having established the stationarity relationships and guarantees for the original objective, we now present the \textbf{DualHash} framework, a \blue{stochastic first-order multiblock primal--dual method}}. 
-
-\blue{For the regularizers in \Cref{tab:wtype}, the proximal mapping of $\phi$ is set-valued at the origin, whereas the convexity of $\phi^*$ (\Cref{lem:wtype-conj}) makes its proximal mapping single-valued and nonexpansive.} By the separability of $h^*$, its proximal mapping is computed componentwise:
+To solve the min--max problem~\eqref{Eq: minmax problem}, we now present the \textbf{DualHash} framework, which updates $\bx$, $\bB$, and $\bLmbd$ alternately. In the dual space, the convexity and separability of $h^*$ (\Cref{lem:wtype-conj}) ensure that its proximal mapping is single-valued, nonexpansive, and decomposes componentwise as
 \begin{equation}
 \label{Eq: the proximal mapping of conjugate function}
-\blue{[\operatorname{prox}_{\tau^{-1} h^*}(\bLmbd)]_{ij}
-=\operatorname{prox}_{\tau^{-1}\phi^*}(\Lambda_{ij}),}
+[\operatorname{prox}_{\tau^{-1} h^*}(\bLmbd)]_{ij}
+=\operatorname{prox}_{\tau^{-1}\phi^*}(\Lambda_{ij}),
 \end{equation}
 \blue{and \Cref{tab:wtype} records closed-form expressions when they are available.} This motivates us to perform a proximal step to update $\bLmbd$.
 
-The framework updates $\bx$, $\bB$, and $\bLmbd$ alternately.
 First, we update $\bx$ by a stochastic first-order step, as is standard in training neural networks. At iteration $k$, \blue{the $\bx$-update takes the form
 \begin{equation}
     \label{Eq: the generic update of x}
@@ -31,7 +28,7 @@ Since computing the full gradient $\nabla_{\bx} F(\bx,\bB)$ is expensive when th
 \label{Eq: minibatch oracle}
 \tilde{\nabla}_{\bx}F(\bx,\bB;\calJ_k):=\frac{1}{b_k}\sum_{i\in\calJ_k}\nabla_{\bx}F_i(\bx,\bb_i).
 \end{equation}}
-\subsection{DualHash with \blue{Momentum}}
+\subsection{DualHash with Momentum}
 \label{Sec: DualHash StoM}
 \begin{algorithm}[t]
 \color{black}
@@ -55,7 +52,7 @@ Since computing the full gradient $\nabla_{\bx} F(\bx,\bB)$ is expensive when th
   \bLmbd^{k+1} = \operatorname*{arg\,min}_{\bLmbd} \Big\{ h^*(\bLmbd) - \langle \bLmbd, 2\bB^{k+1} - \bB^k \rangle + \frac{\tau}{2} \| \bLmbd - \bLmbd^k\|^2 \Big\}
   \]
 \ENDFOR
-\STATE \textbf{Output:} { \blue{$(\bx^R,\bB^R,\bLmbd^R)$}, where $R$ is drawn uniformly from $\{1,\ldots,T\}$.}
+\STATE \textbf{\blue{Output:}} \blue{$(\bx^R,\bB^R,\bLmbd^R)$}, where $R$ is \blue{drawn uniformly from $\{1,\ldots,T\}$}.
 \end{algorithmic}
 \end{algorithm}
 We first present a momentum-based instance. At iteration $k$, we form two extrapolated points
@@ -141,7 +138,7 @@ The overall algorithm, DualHash-StoRM, is summarized in \Cref{alg:our_algorithm_
   \bLmbd^{k+1} = \operatorname*{arg\,min}_{\bLmbd} \Big\{ h^*(\bLmbd) - \langle \bLmbd, 2\bB^{k+1} - \bB^k \rangle + \frac{\tau}{2} \| \bLmbd - \bLmbd^k\|^2 \Big\}
   \]
 \ENDFOR
-\STATE \textbf{Output:} \blue{$(\bx^R,\bB^R,\bLmbd^R)$}, where $R$ is drawn uniformly from $\{1,\ldots,T\}$.
+\STATE \textbf{\blue{Output:}} \blue{$(\bx^R,\bB^R,\bLmbd^R)$}, where $R$ is \blue{drawn uniformly from $\{1,\ldots,T\}$}.
 \end{algorithmic}
 \end{algorithm}
 

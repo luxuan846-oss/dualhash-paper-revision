@@ -1,4 +1,4 @@
-\section{\blue{Problem Formulation and Preliminaries}}
+\section{Problem Formulation and Preliminaries}
 \label{Section: Problem Reformulation}
 \subsection{{Preliminaries}}
 \blue{An} extended real-valued function $r:\RR^{q}\to\blue{[-\infty,+\infty]}$ is called
@@ -25,7 +25,7 @@ $\partial(r+g)(\bx)=\partial r(\bx)+\nabla g(\bx)$
 $r(\bx_{1},\bx_{2})=r_{1}(\bx_{1})+r_{2}(\bx_{2})$ with $r_{1},r_{2}$ proper and lower
 semicontinuous, then $\blue{\partial r(\bx_{1},\bx_{2})=\partial r_{1}(\bx_{1})\times\partial r_{2}(\bx_{2})}$
 \cite[Proposition~10.5]{Rockafellar1998VariationalA}.
-For a proper function $r:\RR^{l}\to(-\infty,+\infty]$, its conjugate is $r^*(\by):=\sup_{\bx}\{\langle\by,\bx\rangle-r(\bx)\}$ and \blue{its biconjugate is $r^{**}:=(r^*)^*$.} \blue{If $r$ has an affine minorant, then $r^{**}$ is the largest lower semicontinuous convex function below $r$~\cite[Theorem~11.1]{Rockafellar1998VariationalA}.}
+\label{loc:conj}For a proper function $r:\RR^{l}\to(-\infty,+\infty]$, its conjugate is $r^*(\by):=\sup_{\bx}\{\langle\by,\bx\rangle-r(\bx)\}$ and \blue{its biconjugate is $r^{**}:=(r^*)^*$.} \blue{If $r$ has an affine minorant, then $r^{**}$ is the largest lower semicontinuous convex function below $r$~\cite[Theorem~11.1]{Rockafellar1998VariationalA}.}
 For a proper, \blue{lower semicontinuous, and bounded-below} function $r$, the \textit{proximal mapping} of $r$, denoted by $\operatorname{prox}_{\tau r}(\by)$, is defined as
 \begin{align}
     % \label{Def: the definition of proximal operator}
@@ -53,14 +53,8 @@ A mapping $\mathcal{M} : \blue{\Omega} \to \RR^l$ is said to be $C$-Lipschitz co
     \blue{g}(\bx) \leq \blue{g}(\bx') + \langle \blue{\nabla g}(\bx'), \bx - \bx' \rangle + \frac{\blue{L_g}}{2} \| \bx - \bx'\|^2.
 \end{align}
 
-\subsection{\blue{W-type Regularizer: Definition and Properties}}
+\subsection{W-type Regularizer: Definition and Properties}
 \label{Section: W-regularizer}
-% Deep hashing aims to learn network parameters \(\bx \in \RR^{\blue{q}}\) that generate binary codes preserving semantic similarity in the Hamming space. A direct formulation is
-% \begin{align}
-% \label{Eq:direct_deep_hashing_problem}
-% \blue{\min_{\bx \in \RR^{q}}\ \frac{1}{n}\sum_{i=1}^{n}\ell_{s,i}\!\big(\operatorname{sgn}(\mathcal{D}(\bx))\big),}
-% \end{align}
-% where \(n\) is the number of training samples, \blue{\(\blue{\calD_i}:\RR^q\to\RR^d\) is the continuous network output mapping for sample \(i\), \(\mathcal{D}(\bx):=[\blue{\calD_1}(\bx)^\top;\ldots;\blue{\calD_n}(\bx)^\top]\), and \(\ell_{s,i}:\RR^{n\times d}\to\RR\) is a similarity-preserving loss} (e.g., pairwise cross-entropy~\cite{zhuDeepHashingNetwork2016}). This objective is hard to optimize by backpropagation because \(\operatorname{sgn}(\cdot)\) is nondifferentiable and has zero gradient almost everywhere.
 
 \begingroup\color{blue}
 To reduce the quantization error introduced by continuous relaxation, penalties with W-shaped graphs, vanishing exactly at
@@ -103,7 +97,7 @@ Consequently, \(h^*(\bLmbd)=\sum_{i,j}\phi^*(\Lambda_{ij})\), \(h^{**}(\bB)=\sum
 \begin{tikzpicture}[x=0.9cm,y=0.9cm,>=Stealth,line cap=round,line join=round]
     % (a) W-type function
     \begin{scope}[shift={(0,0)}]
-        \draw[-{Stealth},thin] (-2.9,0) -- (2.9,0) node[below right] {$\blue{t}$};
+        \draw[-{Stealth},thin] (-2.9,0) -- (2.9,0) node[below right] {$t$};
         \draw[-{Stealth},thin] (0,-0.65) -- (0,1.55);
         \draw[line width=0.9pt] (-2.6,1.6) -- (-1,0) -- (0,1) -- (1,0) -- (2.6,1.6);
 
@@ -112,12 +106,12 @@ Consequently, \(h^*(\bLmbd)=\sum_{i,j}\phi^*(\Lambda_{ij})\), \(h^{**}(\bB)=\sum
         \node at ( 1,-0.42) {$1$};
         \node[left] at (0,1) {$\lambda$};
 
-        \node at (0,-2) {$\text{(a)}\ \blue{\phi(t)=\lambda\bigl||t|-1\bigr|}$};
+        \node at (0,-2) {$\text{(a)}\ \phi(t)=\lambda\bigl||t|-1\bigr|$};
     \end{scope}
 
     % (b) Conjugate function phi^*(y)
     \begin{scope}[shift={(8.0,0)}]
-        \draw[-{Stealth},thin] (-2.9,0) -- (2.9,0) node[below right] {$\blue{y}$};
+        \draw[-{Stealth},thin] (-2.9,0) -- (2.9,0) node[below right] {$y$};
         \draw[-{Stealth},thin] (0,-0.65) -- (0,1.55);
         \draw[line width=0.9pt] (-1,1) -- (0,0) -- (1,1);
         \draw[densely dotted,thin] (-1,0) -- (-1,1.5);
@@ -131,12 +125,12 @@ Consequently, \(h^*(\bLmbd)=\sum_{i,j}\phi^*(\Lambda_{ij})\), \(h^{**}(\bB)=\sum
 
         \node[left] at (0,1) {$\lambda$};
 
-        \node at (0,-2) {$\text{(b)}\ \blue{\phi^*(y)}$};
+        \node at (0,-2) {$\text{(b)}\ \phi^*(y)$};
     \end{scope}
 
     % (c) Proximal mapping of phi^*(v)
     \begin{scope}[shift={(16.0,0)}]
-        \draw[-{Stealth},thin] (-2.9,0) -- (2.9,0) node[below right] {$\blue{v}$};
+        \draw[-{Stealth},thin] (-2.9,0) -- (2.9,0) node[below right] {$v$};
         \draw[-{Stealth},thin] (0,-1.35) -- (0,1.35);
 
         \draw[line width=0.9pt] (-2.8,-1) -- (-2,-1) -- (-1,0) -- (1,0) -- (2,1) -- (2.8,1);
@@ -148,18 +142,18 @@ Consequently, \(h^*(\bLmbd)=\sum_{i,j}\phi^*(\Lambda_{ij})\), \(h^{**}(\bB)=\sum
         \draw[densely dotted,thin] (-2,-1)--(0,-1);
         \draw[densely dotted,thin] (0,1)--(2,1);
 
-        \node[above] at (-2,0.10) {$\blue{-(\lambda+\tau^{-1})}$};
-        \node at (-1,-0.42) {$\blue{-\tau^{-1}}$};
-        \node at ( 1,-0.42) {$\blue{\tau^{-1}}$};
-        \node at ( 2,-0.42) {$\blue{\lambda+\tau^{-1}}$};
+        \node[above] at (-2,0.10) {$-(\lambda+\tau^{-1})$};
+        \node at (-1,-0.42) {$-\tau^{-1}$};
+        \node at ( 1,-0.42) {$\tau^{-1}$};
+        \node at ( 2,-0.42) {$\lambda+\tau^{-1}$};
         \node[left] at (0, 1) {$\lambda$};
         \node[left] at (0,-1) {$-\lambda$};
 
-        \node at (0,-2) {$\text{(c)}\ \blue{\operatorname{prox}_{\tau^{-1}\phi^*}(v)}$};
+        \node at (0,-2) {$\text{(c)}\ \operatorname{prox}_{\tau^{-1}\phi^*}(v)$};
     \end{scope}
 \end{tikzpicture}
 }
-\caption{\blue{The $\ell_1$ W-regularizer~\eqref{eq:l1-w-regularizer}, drawn with $\lambda=\tau^{-1}=1$: (a) the scalar W-type regularizer $\phi$, (b) its conjugate $\phi^*$, finite on $[-\lambda,\lambda]$, and (c) the proximal mapping of $\phi^*$, which soft-thresholds at $\tau^{-1}$ and clips to $[-\lambda,\lambda]$.}}
+\caption{The $\ell_1$ W-regularizer~\eqref{eq:l1-w-regularizer}, drawn with $\lambda=\tau^{-1}=1$: (a) the scalar W-type regularizer $\phi$, (b) its conjugate $\phi^*$, finite on $[-\lambda,\lambda]$, and (c) the proximal mapping of $\phi^*$.}
 \label{fig:w-conj-prox}
 \vspace{-2ex}
 \end{figure}
@@ -206,12 +200,12 @@ We impose the following basic assumptions on Problem \eqref{Eq: the primal deep 
 \leavevmode
 \begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
     \item The average loss is \blue{bounded below: $\underline{\ell}:=\inf_{\bx}\bar{\ell}_{s}\!\left(\mathcal{D}(\bx)\right)>-\infty$} where \(\bar{\ell}_s:=n^{-1}\sum_{i=1}^{n}\ell_{s,i}\).
-    \item \blue{The function $f$ is $L_f$-smooth on $\RR^q$}, and $\nabla\mathcal{D}$ is $L_{\nabla\mathcal{D}}$-Lipschitz on $\RR^q$, with $L_f,L_{\nabla\mathcal{D}}>0$. There exist constants \blue{$C_{\mathcal{D}},G_{\mathcal{D}}>0$ such that
+    \item \blue{The function $f$ is $L_f$-smooth on $\RR^q$}, and $\nabla\mathcal{D}$ is $L_{\nabla\mathcal{D}}$-Lipschitz on $\RR^q$, with $L_f,L_{\nabla\mathcal{D}}>0$. There exist constants \blue{$C_{\mathcal{D}},G_{\mathcal{D}}>0$ such that}
     \[
-        \|\mathcal{D}(\bx)\|\le C_{\mathcal{D}},\qquad
+       \blue{ \|\mathcal{D}(\bx)\|\le C_{\mathcal{D}},\qquad
         \|\nabla\mathcal{D}(\bx)\|\le G_{\mathcal{D}},\qquad
-        \forall\,\bx\in\RR^q.
-    \]}
+        \forall\,\bx\in\RR^q.}
+    \]
 \end{enumerate}
 \end{assumption}
 
@@ -244,7 +238,7 @@ We impose the following basic assumptions on Problem \eqref{Eq: the primal deep 
 \bottomrule
 \end{tabular}}
 \parbox{\linewidth}{\scriptsize
-\textbf{Notes}: \(\lambda>0\) and \(\psi(u):=\frac12[(1+u)\log(1+u)+(1-u)\log(1-u)]\). Outside \(\operatorname{dom}\phi^*\), \(\phi^*=+\infty\). In the proximal-mapping column, `\textemdash' indicates that no closed-form expression is available.}
+\textbf{Notes}: \(\lambda>0\) and \(\psi(u):=\frac12[(1+u)\log(1+u)+(1-u)\log(1-u)]\). Outside \(\operatorname{dom}\phi^*\), \(\phi^*=+\infty\). \blue{$\operatorname{clip}$ denotes projection onto $[-\lambda,\lambda]$.} In the proximal-mapping column, `\textemdash' indicates that no closed-form expression is available.}
 \end{table}
 \begin{remark}\label{rem:coercivity}
 \begingroup\color{blue}

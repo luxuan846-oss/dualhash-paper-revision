@@ -1,65 +1,40 @@
 \section{Experimental Details}
 \label{app:experiments}
-
-We consider deep supervised pairwise hashing in our experiments, which aims to learn binary codes that minimize Hamming distances for similar pairs and maximize them for dissimilar pairs. Let $\bA = \{\ba_i \in \RR^{d_a} : i = 1, \ldots, n\}$ be the training set with label vectors $\by_i \in \{0,1\}^C$, where $d_a$ is the input dimension and $C$ is the number of classes. The label vectors are one-hot for single-label datasets and multi-hot for multi-label datasets.
-
-\paragraph{Network Architecture}
-A CNN extracts features from $\ba_i$, followed by a fully connected hash layer that produces the continuous code $\blue{\calD_i}(\bx)\in\RR^d$.
-
-\paragraph{Loss Function}
-For post-training binary codes $\operatorname{sgn}(\blue{\calD_i}(\bx))\in\{-1,1\}^d$, the Hamming distance is
-\begin{equation*}
- d_{ij}^h = \tfrac{1}{2}\left(d - \left\langle \operatorname{sgn}(\blue{\calD_i}(\bx)), \operatorname{sgn}(\blue{\calD_j}(\bx)) \right\rangle\right).
-\end{equation*}
-Following~\cite{xiaSupervisedHashingImage2014,laiSimultaneousFeatureLearning2015}, similarity $s^o_{ij} = 1$ if samples share labels, else $0$. The likelihood is:
-\[
-\begin{aligned}
-P\bigl(s^o_{ij} \mid \operatorname{sgn}(\blue{\calD_i}(\bx)),\operatorname{sgn}(\blue{\calD_j}(\bx))\bigr)
-={}&\ \operatorname{sig}_{\kappa}\!\left(\left\langle \operatorname{sgn}(\blue{\calD_i}(\bx)),\operatorname{sgn}(\blue{\calD_j}(\bx)) \right\rangle\right)^{s^o_{ij}}\\
-&\times\left(1 - \operatorname{sig}_{\kappa}\!\left(\left\langle \operatorname{sgn}(\blue{\calD_i}(\bx)),\operatorname{sgn}(\blue{\calD_j}(\bx)) \right\rangle\right)\right)^{1 - s^o_{ij}}.
-\end{aligned}
-\]
-where $\operatorname{sig}_{\kappa}(t) = (1 + \exp(-\kappa t))^{-1}$, $\kappa < 1$.
-
-Using continuous codes $\blue{\calD_i}(\bx)$ and $s^h_{ij} = \tfrac{1}{2} \langle \blue{\calD_i}(\bx), \blue{\calD_j}(\bx) \rangle$, the loss becomes:
-\begin{align}
+Let $\bA = \{\ba_i \in \RR^{d_a} : i = 1, \ldots, n\}$ be the training set with label vectors $\by_i \in \{0,1\}^C$ (one-hot for single-label datasets and multi-hot for multi-label datasets), where a CNN backbone followed by a fully connected hash layer produces continuous codes $\blue{\calD_i}(\bx)\in\RR^d$ and post-training binary codes $\operatorname{sgn}(\blue{\calD_i}(\bx))\in\{-1,1\}^d$. Following~\cite{xiaSupervisedHashingImage2014,laiSimultaneousFeatureLearning2015}, let $s^o_{ij}=1$ if samples $i,j$ share labels and $0$ otherwise; using $s^h_{ij}=\tfrac{1}{2}\langle \blue{\calD_i}(\bx), \blue{\calD_j}(\bx)\rangle$ (the continuous counterpart of the inner product in the Hamming distance) and the sigmoid likelihood $P(s^o_{ij}\mid s^h_{ij}) = \operatorname{sig}_{\kappa}(s^h_{ij})^{s^o_{ij}}(1-\operatorname{sig}_{\kappa}(s^h_{ij}))^{1-s^o_{ij}}$ with $\operatorname{sig}_{\kappa}(t)=(1+\exp(-\kappa t))^{-1}$ ($\kappa<1$), the negative log-likelihood over sampled pairs $\calS$ gives the pairwise cross-entropy loss
+\begin{equation}
 \label{Eq: the pairwise CE loss}
-\min_{\bx} \; \ell_{\calS}(\bx) = \frac{1}{|\calS|}\sum_{s^o_{ij}\in\calS}\Bigl[\log\bigl(1+\exp(\kappa s^h_{ij})\bigr)-\kappa\,s^o_{ij}s^h_{ij}\Bigr].
-\end{align}
-Substituting \eqref{Eq: the pairwise CE loss} into Problem~\eqref{Prop: block-wise regularized problem} gives the objective used in our experiments:
-\begin{align}
-% \label{Eq: the pairwise quantization-based hashing}
-\min_{\bx \in \calX, \bB \in \RR^{n\times d}} \;
-&\frac{1}{|\calS|}\sum_{s^o_{ij}\in\calS}\Bigl[\log\bigl(1+\exp(\kappa s^h_{ij})\bigr)-\kappa\,s^o_{ij}s^h_{ij}\Bigr] \notag \\
+\ell_{\calS}(\bx) = \frac{1}{|\calS|}\sum_{s^o_{ij}\in\calS}\Bigl[\log\bigl(1+\exp(\kappa s^h_{ij})\bigr)-\kappa\,s^o_{ij}s^h_{ij}\Bigr].
+\end{equation}
+Substituting~\eqref{Eq: the pairwise CE loss} and the $\ell_1$ W-regularizer into Problem~\eqref{Prop: block-wise regularized problem} yields the training objective
+\begin{align*}
+\min_{\bx \in \RR^q, \bB \in \RR^{n\times d}} \;
+&\frac{1}{|\calS|}\sum_{s^o_{ij}\in\calS}\Bigl[\log\bigl(1+\exp(\kappa s^h_{ij})\bigr)-\kappa\,s^o_{ij}s^h_{ij}\Bigr] +\frac{\mu}{2}\|\bx\|^2 \\
 &+ \frac{\gamma}{2n}\sum_{i=1}^n \| \bb_i - \blue{\calD_i}(\bx)\|_2^2
-+ \sum_{i=1}^n \lambda \|\,|\bb_i| - \bm{1}\,\|_1. \notag
-\end{align}
-
-\paragraph{Out-of-Sample Extension}
-For an unseen query $\ba^{\mathrm{qry}} \notin \bA$, its binary code is predicted as $\operatorname{sgn}\!\bigl(\blue{\calD_{\mathrm{qry}}(\bx)}\bigr)$.
-
-\subsection{Parameter Sensitivity Analysis}
-\label{app:sensitivity}
-\begin{figure}[!htbp]
-    % \vspace{-1mm}
-    \centering
-    \includegraphics[width=0.95\linewidth]{results_images/sensitivity_2datasets.pdf}
-    \caption{The mAP results of DualHash-StoM with different settings of \(\eta\) and \(\gamma\) for 64-bit and 16-bit codes on CIFAR-10 and NUS-WIDE.}
-    \label{fig:sensitivity_analysis_DualHash}
-\end{figure}
-To explore the sensitivity of key hyperparameters $\eta$ and $\gamma$ in 
-DualHash, we conduct a grid search with $\eta \in \{10^{-5}, 10^{-3}, 
-10^{-2}, 1\}$ and $\gamma \in \{0.3, 3, 30, 100\}$. Unlike many deep hashing 
-methods that exhibit significant hyperparameter sensitivity, DualHash-StoM 
-demonstrates robust performance across a wide range of hyperparameter 
-combinations (see \Cref{fig:sensitivity_analysis_DualHash}). 
-Specifically, 64-bit codes achieve excellent stability with mAP variations 
-below 3\% on CIFAR-10 and 8\% on NUS-WIDE. While 16-bit codes show greater 
-sensitivity (up to 18\% on CIFAR-10), this behavior is consistent with the 
-intrinsic optimization challenges of extremely compact hash codes. Overall, 
-the method demonstrates strong stability for standard hash lengths ($\geq$64 bits), 
-which simplifies hyperparameter tuning in practical high-precision retrieval 
-applications.
++ \sum_{i=1}^n \lambda \|\,|\bb_i| - \bm{1}\,\|_1,
+\end{align*}
+and for an unseen query $\ba^{\mathrm{qry}} \notin \bA$, its binary code is predicted as $\operatorname{sgn}(\blue{\calD_{\mathrm{qry}}(\bx)})$. 
+% \begin{figure}[t]
+%     \centering
+%     \includegraphics[width=0.95\linewidth]{results_images/sensitivity_2datasets.pdf}
+%     \caption{The mAP results of DualHash-StoM with different settings of \(\eta\) and \(\gamma\) for 64-bit and 16-bit codes on CIFAR-10 and NUS-WIDE.}
+%     \label{fig:sensitivity_analysis_DualHash}
+%     \vspace{-5mm}
+% \end{figure}
+% \subsection{Parameter Sensitivity Analysis}
+% \label{app:sensitivity}
+% To explore the sensitivity of key hyperparameters $\eta$ and $\gamma$ in 
+% DualHash, we conduct a grid search with $\eta \in \{10^{-5}, 10^{-3}, 
+% 10^{-2}, 1\}$ and $\gamma \in \{0.3, 3, 30, 100\}$. Unlike many deep hashing 
+% methods that exhibit significant hyperparameter sensitivity, DualHash-StoM 
+% demonstrates robust performance across a wide range of hyperparameter 
+% combinations (see \Cref{fig:sensitivity_analysis_DualHash}). 
+% Specifically, 64-bit codes achieve excellent stability with mAP variations 
+% below 3\% on CIFAR-10 and 8\% on NUS-WIDE. While 16-bit codes show greater 
+% sensitivity (up to 18\% on CIFAR-10), this behavior is consistent with the 
+% intrinsic optimization challenges of extremely compact hash codes. Overall, 
+% the method demonstrates strong stability for standard hash lengths ($\geq$64 bits), 
+% which simplifies hyperparameter tuning in practical high-precision retrieval 
+% applications.
 
 % \paragraph{Evaluation Protocols}
 % Following~\cite{liuDeepSupervisedHashing}, we adopt four evaluation metrics:

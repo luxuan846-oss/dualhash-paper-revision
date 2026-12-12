@@ -2,21 +2,20 @@
 \label{Section: Methodology}
 \subsection{\textcolor{blue}{Min--Max Reformulation and KKT Conditions}}
 \label{Sec: first-order optimality conditions}
-\blue{To derive a partial Fenchel dual formulation, we} consider the equivalent constrained formulation of Problem~\eqref{Prop: block-wise regularized problem}:
+\blue{Since $h$ in Problem~\eqref{Prop: block-wise regularized problem} is nonconvex whereas its conjugate $h^*$ is convex, we} rewrite Problem~\eqref{Prop: block-wise regularized problem} in the equivalent constrained form
 \begin{align}
 \min_{\bx \in \RR^{\blue{q}}, \bB \in \RR^{n\times d}, \bY \in \RR^{n\times d}} &\quad F(\bx, \bB) + h(\bY) \notag \\
-\text{s.t. } &\quad \bY = \bB, \notag
+\text{s.t. } &\quad \bY = \bB. \notag
 \end{align}
-whose dual problem is
-\begin{equation}\label{Prop: the dual problem}
-\max_{\bLmbd \in \RR^{n\times d}} \min_{\bx \in \RR^{\blue{q}}, \bB \in \RR^{n\times d}}\quad \calL(\bx,\bB,\bLmbd):=F(\bx,\bB)+\langle\bB,\bLmbd\rangle-h^*(\bLmbd), \tag{D}
-\end{equation}
 \begingroup\color{blue}
-which is obtained by minimizing over $\bY$ using the definition of the conjugate function $h^*$.
-
-The min--max problem associated with $\calL$ is closely related to Problem~\eqref{Prop: the dual problem} and admits the following equivalent nonconvex-linear minimax formulation~\cite{xu2026rada}:
+Attaching the dual multiplier $\bLmbd\in\RR^{n\times d}$ to $\bY=\bB$ and minimizing the resulting Lagrangian $F(\bx,\bB)+h(\bY)+\langle\bB-\bY,\bLmbd\rangle$ over $\bY$ via the definition of $h^*$ yields
+\[
+\calL(\bx,\bB,\bLmbd):=F(\bx,\bB)+\langle\bB,\bLmbd\rangle-h^*(\bLmbd).
+\]
+Maximizing $\calL$ over $\bLmbd$ and using $h^{**}=(h^*)^*$ then leads to the nonconvex-linear min--max problem~\cite{xu2026rada} targeted by our algorithms:
 \begin{equation}\label{Eq: minmax problem}
-\min_{\bx,\bB}\ F(\bx,\bB)+h^{**}(\bB) = \min_{\bx,\bB}\max_{\bLmbd}\calL(\bx,\bB,\bLmbd).\tag{NC-L}
+\min_{\bx\in\RR^q,\,\bB\in\RR^{n\times d}}\max_{\bLmbd\in\RR^{n\times d}}\ \calL(\bx,\bB,\bLmbd)
+= \min_{\bx\in\RR^q,\,\bB\in\RR^{n\times d}}\ F(\bx,\bB)+h^{**}(\bB). \tag{NC-L}
 \end{equation}
 
 In general, a saddle point of $\calL$ may fail to exist, and even checking whether a point is a local minimizer of the nonconvex problem \eqref{Prop: block-wise regularized problem} is NP-hard for nonconvex quadratic programs~\cite{Murty1987NP}. We therefore seek points satisfying the first-order necessary optimality condition for the min--max problem~\eqref{Eq: minmax problem}. Following~\cite{chambolleFirstOrderPrimalDualAlgorithm2011,
@@ -49,21 +48,6 @@ Equivalently,
 \qquad
 \tilde{\bB}\in\partial h^*(\tilde{\bLmbd}).
 \end{equation}
-% Notice that the last relation in \eqref{Eq: KKT conditions}
-% is the first-order condition for maximizing $\calL$ with
-% respect to $\bLmbd$, namely
-% $\bm{0}\in\partial_{\bLmbd}(-\calL)$.
-% In contrast, for standard Lagrangian-based methods such as
-% ADMM and ALM~\cite{wangGlobalConvergenceADMM2018,Bolte2018},
-% the multiplier enters affinely, so
-% $\bm{0}\in\partial\calL$ yields the usual KKT system,
-% with the multiplier component enforcing primal feasibility.
-% In our formulation, however, the nonsmooth concave term
-% $-h^*(\bLmbd)$ prevents identifying
-% $\bm{0}\in\partial\calL$ with
-% $\bm{0}\in\mathcal{K}$. We therefore use
-% $\bm{0}\in\mathcal{K}$. 
-
 Notice that KKT points of $\calL$ correspond one-to-one to stationary points of the min--max problem~\eqref{Eq: minmax problem}, i.e.,
 \begin{equation}\label{Eq: saddle-KKT-convexified}
 \nabla_{\bx}F(\tilde{\bx},\tilde{\bB})=\bm{0},
@@ -73,27 +57,29 @@ Notice that KKT points of $\calL$ correspond one-to-one to stationary points of 
 \tilde{\bLmbd}\in\partial h^{**}(\tilde{\bB}),
 \end{equation}which motivates the characterization of when a KKT point of $\calL$ is also stationary for Problem~\eqref{Prop: block-wise regularized problem}. In the following, we denote by $\operatorname{crit}\calL:=\{(\bx, \bB, \bLmbd) \in \RR^{q} \times \RR^{n\times d} \times \RR^{n\times d}: \bm{0} \in \mathcal K(\bx, \bB, \bLmbd)\}$ the set of KKT points of $\calL$.
 \begin{remark}\label{rem:crit-nonempty}
-\blue{Under Assumption~\ref{Ass: basic regularity} and $\mu>0$, $\operatorname{crit}\calL$ is nonempty: by Remark~\ref{rem:coercivity} with $h^{**}\ge0$ in place of $h$, $F+h^{**}$ is coercive and thus has a minimizer $(\bar\bx,\bar\bB)$, and $(\bar\bx,\bar\bB,-\nabla_{\bB}F(\bar\bx,\bar\bB))$ satisfies~\eqref{Eq: saddle-KKT-convexified}.}
+\blue{Under Assumption~\ref{Ass: basic regularity} and $\mu>0$, $\operatorname{crit}\calL$ is nonempty. Specifically, since $h^{**}\ge0$, $F+h^{**}$ is coercive by Remark~\ref{rem:coercivity} and thus has a minimizer $(\bar\bx,\bar\bB)$, for which $(\bar\bx,\bar\bB,-\nabla_{\bB}F(\bar\bx,\bar\bB))$ satisfies~\eqref{Eq: saddle-KKT-convexified}.}
 \end{remark}
 \endgroup
 
 \subsection{Exact Stationarity Relations for Problem~\eqref{Prop: block-wise regularized problem}}
 \label{Sec: original optimality relations}
 \begingroup\color{blue}
-In this subsection, we relate KKT points of $\calL$ to Problem~\eqref{Prop: block-wise regularized problem}, first through the duality gap and then through stationarity.
-
-Recall that strong duality holds for Problems~\eqref{Prop: block-wise regularized problem} and~\eqref{Prop: the dual problem} if their duality gap is zero and both optimal values are attained. Here, zero duality gap and strong duality are equivalent, since both problems admit optimal solutions by the coercivity of $J$ and $\phi^*(y)\ge|y|$ (Lemma~\ref{lem:wtype-conj}).
+In this subsection, we relate KKT points of $\calL$ to Problem~\eqref{Prop: block-wise regularized problem}, first through the duality gap and then through stationarity. To examine the duality gap associated with $\calL$, we consider the dual problem of Problem~\eqref{Prop: block-wise regularized problem}:
+\begin{equation}\label{Prop: the dual problem}
+\max_{\bLmbd\in\RR^{n\times d}}\ \min_{\bx\in\RR^{q},\,\bB\in\RR^{n\times d}}\ \calL(\bx,\bB,\bLmbd).\tag{D}
+\end{equation}
+Let $p_{\min}$, $l_{\min}$, and $d_{\max}$ denote the optimal values of Problem~\eqref{Prop: block-wise regularized problem}, Problem~\eqref{Eq: minmax problem}, and Problem~\eqref{Prop: the dual problem}, respectively. By weak duality and $h^{**}\le h$, we have $d_{\max}\le l_{\min}\le p_{\min}$.
+Recall that strong duality holds for Problems~\eqref{Prop: block-wise regularized problem} and~\eqref{Prop: the dual problem} if their duality gap $p_{\min}-d_{\max}$ is zero and both optimal values are attained. Here, zero duality gap and strong duality are equivalent, since both problems admit optimal solutions by the coercivity of $J$ and the bound $\phi^*(y)\ge|y|$ in Lemma~\ref{lem:wtype-conj}(b).
 We first prove that any primal--dual optimal solution $(\bx^*,\bB^*,\bLmbd^*)$ with zero duality gap is a KKT point of $\calL$. The proof is provided in \Cref{app:zero-gap-proof}.
 \begin{proposition}\label{prop:zerogap}
 Suppose that $(\bx^*,\bB^*)$ and $\bLmbd^*$ are optimal solutions of Problems~\eqref{Prop: block-wise regularized problem} and~\eqref{Prop: the dual problem}, respectively, with zero duality gap. Then $(\bx^*,\bB^*,\bLmbd^*)\in\operatorname{crit}\calL$\blue{, i.e., $\bm{0}\in\mathcal{K}(\bx^*,\bB^*,\bLmbd^*)$}.
 \end{proposition}
-While \Cref{prop:zerogap} requires a zero duality gap, this gap can be positive even when $F$ is convex, due to replacing $h$ with $h^{**}$. To see this, let
-\blue{$p_{\min}$, $l_{\min}$, and $d_{\max}$}
-denote the optimal values of Problem~\eqref{Prop: block-wise regularized problem}, of Problem~\eqref{Eq: minmax problem}, and of Problem~\eqref{Prop: the dual problem}, respectively. The duality gap splits as
+
+While \Cref{prop:zerogap} requires a zero duality gap, this gap can be positive even when $F$ is convex, due to replacing $h$ with $h^{**}$. Specifically, the duality gap splits as
 \[
 \blue{p_{\min}-d_{\max}=(p_{\min}-l_{\min})+(l_{\min}-d_{\max}),}
 \]
-where the first term is the loss caused by replacing $h$ with $h^{**}$, and the second term is the min--max gap of $\calL$. \Cref{ex:gap} illustrates this with a convex $F$, for which $\blue{l_{\min}}=\blue{d_{\max}}$.
+where the first term is the loss caused by replacing $h$ with $h^{**}$, and the second term is caused by the nonconvexity of $F$. \Cref{ex:gap} illustrates this with a convex $F$, for which $\blue{l_{\min}}=\blue{d_{\max}}$.
 \begin{example}\label{ex:gap}
 Consider the problem
 \[
@@ -107,7 +93,7 @@ attained at $\Lambda^*=0$.
 Hence $\blue{p_{\min}}-\blue{d_{\max}}=\tfrac12>0$, and no zero-gap primal--dual pair exists.
 \end{example}
 
-The following proposition characterizes the stationarity relation. The proof is provided in \Cref{app:transfer-proof}.
+Since a zero duality gap cannot be guaranteed in general, we next characterize when a KKT point of $\calL$ is stationary for Problem~\eqref{Prop: block-wise regularized problem}. The proof is provided in \Cref{app:transfer-proof}.
 \begin{proposition}\label{prop:transfer}
 Let \(h\) be a W-type regularizer, and let $(\tilde{\bx},\tilde{\bB},\tilde{\bLmbd})$ be a KKT point of $\calL$. The following statements are equivalent:
 \begin{enumerate}[label=\textup{(\alph*)}]
@@ -179,9 +165,9 @@ For the regularizers in \Cref{tab:wtype}, the structural error in \Cref{prop:ori
 \]
 where $c$ is the constant in the last column of \Cref{tab:wtype}.
 
-{The theorem shows that the quantization error controls the structural component of \blue{the gap between the min--max problem and the original objective}.} Specifically, the optimization error can be made arbitrarily small by driving $r_{\mathcal{K}}$ to zero, whereas the structural error, determined by the continuous outputs $\mathcal{D}(\bx)$, need not vanish as $r_{\mathcal{K}}\to0$. The structural error is measured by $h(\mathcal{D}(\bx))$, the W-type penalty that many deep hashing methods add to the training loss, and is controlled by the quantization error, with equality for the $\ell_1$ W-regularizer. Hence, driving both $r_{\mathcal{K}}$ and $Q_1(\bx)$ to zero yields near-stationary points of the original problem.
+{The theorem shows that the quantization error controls the structural component of \blue{the gap between the min--max problem and the original objective}.} Specifically, the optimization error vanishes as $r_{\mathcal{K}}\to0$, whereas the structural error, determined by the continuous outputs $\mathcal{D}(\bx)$, need not vanish as $r_{\mathcal{K}}\to0$. Hence, driving both $r_{\mathcal{K}}$ and $Q_1(\bx)$ to zero yields near-stationary points of the original problem.
 
-% \begin{remark}[\red{Roles of $\gamma$ and $\lambda$}]\red{The} penalty parameter $\gamma$ affects only the optimization error, and can therefore be fixed, without the limit $\gamma\to\infty$ required by penalty methods. A larger regularization parameter $\lambda$ may accelerate binarization during training, but it also increases the structural error through its dependence on $\lambda$ and $L_0$; designing W-type regularizers or output layers that drive $\mathcal{D}(\bx)$ toward $\pm1$ without relying on a large $\lambda$ is left for future work.
+% \begin{remark}[Roles of $\gamma$ and $\lambda$]The penalty parameter $\gamma$ affects only the optimization error, and can therefore be fixed, without the limit $\gamma\to\infty$ required by penalty methods. A larger regularization parameter $\lambda$ may accelerate binarization during training, but it also increases the structural error through its dependence on $\lambda$ and $L_0$; designing W-type regularizers or output layers that drive $\mathcal{D}(\bx)$ toward $\pm1$ without relying on a large $\lambda$ is left for future work.
 % \end{remark}
 \endgroup
 % \end{remark}

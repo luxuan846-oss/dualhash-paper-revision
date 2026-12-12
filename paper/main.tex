@@ -1,7 +1,15 @@
-\documentclass[review]{siamonline220329}  
+\IfFileExists{tool/siamonline220329.cls}
+  {\documentclass[review]{tool/siamonline220329}}
+  {\documentclass[review]{paper/tool/siamonline220329}}
 % \setkeys{Gin}{draft}
 % \usepackage{cleveref}
-\input{ex_shared}
+\IfFileExists{tool/ex_shared.tex}{\newcommand{\paperroot}{.}}{\newcommand{\paperroot}{paper}}
+\input{\paperroot/tool/ex_shared}
+\graphicspath{{\paperroot/}}
+\def\bibroot{../paper/tool}
+\ifnum\pdfstrcmp{\jobname}{output}=0
+  \def\bibroot{paper/tool}
+\fi
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage{caption}
@@ -53,23 +61,23 @@ image retrieval, stochastic optimization, oracle complexity.
 90C26, 90C46, 65K05, 68T07, 68P20
 \end{MSCcodes}
 
-\input{sections/introduction}
-\input{sections/related_work}
-\input{sections/problem_reformulation}
-\input{sections/optimality}
-\input{sections/methodology}
-\input{sections/convergence}
-\input{sections/numerical_experiments}
-\input{sections/conclusion}
+\input{\paperroot/sections/introduction}
+\input{\paperroot/sections/related_work}
+\input{\paperroot/sections/problem_reformulation}
+\input{\paperroot/sections/optimality}
+\input{\paperroot/sections/methodology}
+\input{\paperroot/sections/convergence}
+\input{\paperroot/sections/numerical_experiments}
+\input{\paperroot/sections/conclusion}
 
 \section*{Declarations}
 AI-based tools were used to assist with language editing and checking of mathematical derivations; all content was verified by the authors. The authors assume responsibility for all content.
-
-\bibliographystyle{siamplain}
-\bibliography{refers}
-\newpage
+% \newpage
+\bibliographystyle{\bibroot/siamplain}
+\bibliography{\bibroot/refers}
+% \newpage
 \appendix
 \section*{\textbf{Appendix}}
-\input{sections/appendix_proofs}
-\input{sections/appendix_experiments}
+\input{\paperroot/sections/appendix_proofs}
+\input{\paperroot/sections/appendix_experiments}
 \end{document}

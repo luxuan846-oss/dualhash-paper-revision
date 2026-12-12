@@ -26,10 +26,10 @@
 
 阅读：
 
-- `notes/skills/booming/SKILL.md`
-- `notes/skills/booming/references/modules.md`
-- `notes/skills/booming/references/gaofei-interview.md`
-- `notes/skills/sparkling/SKILL.md`
+- `~/.gemini/config/skills/booming/SKILL.md`
+- `~/.gemini/config/skills/booming/references/modules.md`
+- `~/.gemini/config/skills/booming/references/gaofei-interview.md`
+- `~/.gemini/config/skills/sparkling/SKILL.md`
 
 **Booming：判断什么值得研究，以及怎样把成果做得更好。**
 

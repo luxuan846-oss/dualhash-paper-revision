@@ -1,8 +1,4 @@
-% DualHash Beamer slides
-% Visual style: aligned with mossp_slides.tex (Boadilla + infolines, mathserif, 9pt)
-% Content source: SIIM paper (main.tex + sections/ + ex_shared.tex)
- 
- \documentclass[mathserif,compress,override,9pt]{beamer}
+\documentclass[mathserif,compress,override,9pt]{beamer}
 \usepackage{beamerthemesplit}
 \usepackage{cases}
 \usepackage[english]{babel} 
@@ -30,6 +26,7 @@
 
 \usetheme{Boadilla}
 \useoutertheme{infolines}
+\addtobeamertemplate{frametitle}{}{\vspace{0.2cm}}
 \setbeamertemplate{itemize item}{{\color{blue}$\blacktriangleright$}}
 \setbeamertemplate{itemize subitem}{{\color{blue}$\blacktriangleright$}}
 \setbeamertemplate{itemize subsubitem}{{\color{blue}$\blacktriangleright$}}
@@ -48,7 +45,6 @@
 }
 \makeatother
 
-% Macros (merged from mossp_slides.tex and ex_shared.tex)
 \newcommand{\nii}{\noindent}
 \newcommand{\nn}{\nonumber}
 \newcommand{\RR}{\mathbb{R}}
@@ -75,7 +71,6 @@
 \newcommand{\bxi}{\bm{\xi}}
 \newcommand{\blambda}{\bm{\lambda}}
 \newcommand{\bA}{\bm{A}}
-\newcommand{\bD}{\bm{D}}
 \newcommand{\bS}{\bm{S}}
 \newcommand{\bW}{\bm{W}}
 \newcommand{\bX}{\bm{X}}
@@ -90,6 +85,8 @@
 \newcommand{\calO}{\mathcal{O}}
 \newcommand{\calJ}{\mathcal{J}}
 \newcommand{\calQ}{\mathcal{Q}}
+\newcommand{\calD}{\mathcal{D}}
+\newcommand{\calK}{\mathcal{K}}
 \newcommand{\dom}{\mathrm{dom}}
 \newcommand{\interior}{\mathrm{int}}
 \newcommand{\ran}{\mathrm{ran}}
@@ -98,6 +95,7 @@
 \newcommand\argmin{\mathop{\mathrm{argmin}}}
 \newcommand{\blue}[1]{\textcolor{blue}{#1}}
 \newcommand{\red}[1]{\textcolor{red}{#1}}
+\newcommand{\citeb}[1]{{\footnotesize\color{gray}[#1]}}
 \def\st{\hbox{s.t.}}
 \def\ds{\displaystyle}
 \providecommand{\foo}{\footnotesize}
@@ -144,7 +142,7 @@
 }
 
 \AtBeginSection[]{%
-  \begin{frame}[plain]
+  \begin{frame}[plain,noframenumbering]
     \centering
     \vfill
     {\usebeamerfont{title}\color{beamerblue}\Large\Roman{section}. \insertsectionhead}
@@ -152,10 +150,10 @@
   \end{frame}
 }
 
-\title[DUALHASH: A STOCHASTIC PRIMAL-DUAL ALGORITHM]{DualHash: A Stochastic Primal-Dual Algorithm\\
-with Theoretical Guarantee for Deep Hashing}
+\title[DUALHASH: STOCHASTIC PRIMAL-DUAL ALGORITHMS]{DualHash: Stochastic Primal-Dual Algorithms\\
+for W-Type Regularized Deep Hashing}
 \author[C. Cui]{\large Chunfeng Cui, Beihang University\\[0.4em]
- {\small Joint work with Luxuan Li  (BUAA) and Prof. Xiao Wang (SYSU)}}
+ {\small Joint work with Luxuan Li (BUAA) and Prof. Xiao Wang (SYSU)}}
 \institute[BUAA]{{\normalsize @The 3rd Conference on Mathematics and Artificial Intelligence}}
 \date[Nov 15, 2026]{November 15, 2026}
 
@@ -163,22 +161,15 @@ with Theoretical Guarantee for Deep Hashing}
 
 \frame{\titlepage}
 
-
-% \begin{frame}{Outline}
-% \tableofcontents
-% \end{frame}
-
-
 \section{Background and Modeling}
 
 \begin{frame}[t]{Fast Retrieval at Million-Image Scale}
-% \small
 \vspace{-0.1cm}
 
 \begin{itemize}
   \setlength{\itemsep}{0.05cm}
 
-  \item \textbf{\red{Challenge}: large-scale image retrieval.}
+  \item \textbf{Challenge: large-scale image retrieval.}
 
   \begin{itemize}
     \setlength{\itemsep}{0.1cm}
@@ -190,14 +181,13 @@ with Theoretical Guarantee for Deep Hashing}
       searching millions of vectors is computationally expensive.
   \end{itemize}
 
-  \item \textbf{\blue{Benefits} of binary codes.}
+  \item \textbf{Benefits of binary codes.}
 
   \begin{itemize}
     \setlength{\itemsep}{0.1cm}
 
     \item[\blue{$\bullet$}] \textbf{Storage efficiency:}
-      up to $512\times$ smaller than the original float vector.
-
+      up to $512\times$ smaller ($1024$-dim.\ \texttt{float32} feature vs.\ $64$-bit code).
 
     \item[\blue{$\bullet$}] \textbf{Query speed:}
       XOR and bit-count operations enable millisecond-level search.
@@ -215,7 +205,6 @@ with Theoretical Guarantee for Deep Hashing}
 \end{center}
 \end{frame}
 
-
 \begin{frame}[t]{Deep Learning to Hashing}
 \small
 \vspace{0.02cm}
@@ -231,7 +220,7 @@ with Theoretical Guarantee for Deep Hashing}
           Map high-dimensional data to compact binary codes
           preserving semantic neighborhoods.
 
-    \item \red{\textbf{Deep hashing.}}
+    \item {\textbf{Deep hashing.}}
 
           Jointly learn feature extraction and hash-code
           generation end-to-end.
@@ -250,7 +239,6 @@ with Theoretical Guarantee for Deep Hashing}
     height=0.5\textheight,
     keepaspectratio
   ]{figures/rc1/google_visual_search.png}\\[-0.01cm]
-  % {\scriptsize Visual search returns appearance-similar images.}
 
 \end{columns}
 
@@ -266,37 +254,34 @@ with Theoretical Guarantee for Deep Hashing}
 
 \end{frame}
 
-
-
-\begin{frame}[t]{Original Mathematical Formulation in Deep Hashing}
-% \small
+\begin{frame}[t]{Discrete Formulation of Deep Hashing}
 \vspace{0.1cm}
 
 \[
-\min_{\bx\in \RR^q}\
-\frac{1}{n}\sum_{i=1}^{n}
-\ell_{s,i}\bigl(\red{\operatorname{sgn}}(\bC_i(\bx))\bigr).
+\min_{\bx\in\RR^q}\quad \frac{1}{n}\sum_{i=1}^{n} f_i(\bx) :=\left\{ 
+\ell_{s,i}\bigl(\red{\operatorname{sgn}}(\calD(\bx))\bigr)
++\frac{\mu}{2}\|\bx\|^2
+\right\},
 \]
 
 \vspace{-0.06cm}
 \begin{itemize}
-  % \setlength{\itemsep}{0.08cm}
-  \item $\bx\in\RR^{d_{\bx}}$ denotes the trainable neural network parameters.
+  \item $\bx\in\RR^q$ denotes the trainable neural network parameters.
   \item $\ell_{s,i}$ denotes the similarity-preserving loss for the $i$-th sample (e.g., pairwise cross-entropy).
-  \item $\bC_i(\bx)\in\RR^d$ denotes the output for the $i$-th sample.
-  \item $\operatorname{sgn}(\bC_i(\bx))\in\{-1,+1\}^d$ denotes the binary hash code.
+  \item $\calD(\bx)=[\calD_1(\bx)^\top;\ldots;\calD_n(\bx)^\top]
+        \in\RR^{n\times d}$ stacks the continuous network outputs,
+        where $\calD_i(\bx)\in\RR^d$ is the output for the $i$-th sample.
 \end{itemize}
 
 \vspace{0.06cm}
 \begin{block}{Quantization Difficulties}
 \small
 \begin{itemize}
-% \setlength{\itemsep}{0.08cm}
-\item[$\triangleright$] \red{Zero gradient of $\operatorname{sgn}$:}
+\item[$\triangleright$] \textbf{Zero gradient of $\operatorname{sgn}$:}
 \[
 \frac{\operatorname{sgn}(2.5)-\operatorname{sgn}(0.1)}{2.5-0.1}=0.
 \]
-\item[$\triangleright$] \red{Loss of magnitude information of the output:}
+\item[$\triangleright$] \textbf{Loss of magnitude information of the output:}
 \[
 |0.9-1|\ll|2.5-1|.
 \]
@@ -304,31 +289,35 @@ with Theoretical Guarantee for Deep Hashing}
 \end{block}
 
 \vspace{-0.04cm}
-% \begin{center}\includegraphics[width=0.72\textwidth,height=0.25\textheight,keepaspectratio]{papers_img/quantization_error_cha.png}
-% \end{center}
 
 \end{frame}
 
-
 \begin{frame}[t]{From Discrete Model to Continuous Optimization}
 \small
-\vspace{0.04cm}
+\vspace{0.05cm}
 
-\begin{block}{Continuous Solution}
 \begin{itemize}
-  \setlength{\itemsep}{0.04cm}
-  \item[$\triangleright$] \textbf{Continuous relaxation:} 
-  $\operatorname{sgn}(\bC_i(\bx)) \Longrightarrow \bD_i(\bx)=\tanh(\bC_i(\bx))$ during training.
-  \item[$\triangleright$] \textbf{W-type regularization:} use
-  \(h(\bz)=\lambda\bigl\||\bz|-\One\bigr\|_1\), with \(\lambda>0\),
-  to drive the continuous outputs toward $\{-1,+1\}^d$.
-\end{itemize}
-\end{block}
+  \setlength{\itemsep}{0.3cm}
 
-\vspace{0.06cm}
+  \item \textbf{Continuous relaxation.}
+  Train the continuous output $\calD_i(\bx)$ and obtain
+  $\operatorname{sgn}(\calD_i(\bx))$ post-training, which incurs the
+  \red{quantization error}\footnote{Bai Y., Wang Y.-X., Liberty E. ProxQuant: Quantized neural networks via proximal operators. ICLR, 2019.}
+  \[
+  Q_1(\bx):=\bigl\|\calD(\bx)-\operatorname{sgn}(\calD(\bx))\bigr\|_1 .
+  \]
+
+  \item \textbf{W-type regularization.}
+  Penalize the outputs by a W-shaped regularizer $h$ to reduce the \red{quantization error}:\\[0.08cm]
+  $\lambda\bigl||t|-1\bigr|$ {\footnotesize(DSH~\blue{[LWSC16]})}\hfill
+  $\lambda(|t|-1)^2$ {\footnotesize(DTSH~\blue{[WSK16]})}\hfill
+  $\lambda\log\cosh(|t|-1)$ {\footnotesize(DHN~\blue{[ZLCL16]})}
+\end{itemize}
+
+\vspace{0.2cm}
 \begin{center}
   \begin{tikzpicture}[x=0.82cm,y=0.86cm,>=Stealth,line cap=round,line join=round]
-        \draw[-{Stealth},thin] (-2.9,0) -- (2.9,0) node[below right] {$b$};
+        \draw[-{Stealth},thin] (-2.9,0) -- (2.9,0) node[below right] {$t$};
         \draw[-{Stealth},thin] (0,-0.7) -- (0,2.9);
         \draw[line width=1.0pt] (-2.6,1.9) -- (-1,0) -- (0,2.1) -- (1,0) -- (2.6,1.9);
         \draw[densely dashed,blue] (0.9,0) -- (0.9,0.21);
@@ -339,252 +328,166 @@ with Theoretical Guarantee for Deep Hashing}
         \node at (1,-0.42) {$+1$};
         \node[blue,below] at (0.9,-0.56) {$0.9$};
         \node[blue,below] at (2.5,-0.42) {$2.5$};
-        \node at (0,-1.08) {$h(b)$};
+        \node at (0,-1.3) {$\bigl||t|-1\bigr|$};
   \end{tikzpicture}
 \end{center}
 \end{frame}
 
-\begin{frame}{From Discrete Model to Continuous Optimization}
-% \small
-\vspace{-0.6cm}
-
-% \vspace{-0.12cm}
+\begin{frame}[t]
+\frametitle{\only<1>{From Discrete Model to Continuous Optimization}\only<2>{The W-Type Regularized Hashing Problem}}
+\only<1>{%
+\vspace{0.3cm}
 \begin{align*}
-\min_{\bx\in\RR^{d_{\bx}}}\quad
+\min_{\bx\in\RR^q}\quad
+\left\{
 \frac{1}{n}\sum_{i=1}^{n}
-\ell_{s,i}\!\left(\red{\operatorname{sgn}\!\left(\bC_i(\bx)\right)}\right)
+\underbrace{\ell_{s,i}\bigl(\red{\operatorname{sgn}(\calD(\bx))}\bigr)
++\frac{\mu}{2}\|\bx\|^2}_{f_i(\bx)}
+\right\}.
 \end{align*}
 
-\vspace{-0.18cm}
 \begin{center}
-  {\blue{\Large $\Downarrow$}}\\[-0.12cm]
+  {\blue{\Large $\Downarrow$}}
 \end{center}
-
-\vspace{-0.12cm}
-\begin{center}
-{\textbf{Continuous W-regularized model}}
-\end{center}
-\vspace{-0.14cm}
+}
+\only<2>{\vspace{0.1cm}}
 \begin{align}
-\min_{\bx\in\RR^{d_{\bx}}}\quad \{f(\bx)=
-\frac{1}{n}\sum_{i=1}^n f_i(\bx)\}
-+\sum_{i=1}^n h\!\left(\blue{\bD_i(\bx)}\right).
+\min_{\bx\in\RR^q}\quad J_0(\bx):=
+\frac{1}{n}\sum_{i=1}^n f_i(\bx)
++\sum_{i=1}^n \blue{h\!\left(\calD_i(\bx)\right)}.
 \tag{\blue{P0}}
 \end{align}
 
-\vspace{-0.18cm}
-\begin{itemize}
-  \setlength{\itemsep}{0.01cm}
-  \item Finite-sum optimization: $n$ can be large.
-  \item The loss function $f_i(\bx)$ and
-        $\bD_i(\bx)$ are continuously differentiable.
-  \item $h$ is a proper l.s.c. nonconvex regularizer.
-\end{itemize}
-
-\vfill
-\begin{center}
-  \blue{\textbf{Our goal: efficiently optimize the W-type regularized problem (P0).}}
-\end{center}
-\vspace{0.02cm}
-\end{frame}
-
-\begin{frame}[t]{The Nonsmooth Composite in Deep Hashing}
-\vspace{0.1cm}
-
-\begin{center}
-  \includegraphics[width=0.97\textwidth,height=0.60\textheight,keepaspectratio]{papers_img/comparision_D2H_final.pdf}
-\end{center}
-
-\vspace{0.2cm}
+\only<2>{%
+\vspace{0.15cm}
+\textbf{Assumptions}
 \begin{itemize}
   \setlength{\itemsep}{0.08cm}
-  \item Unlike parameter regularization (e.g., $\ell_1$), hashing
-  regularization acts on network outputs and necessitates the nonsmooth
-  composite structure $h(\bD_i(\bx))$.
-  \item \red{New challenges emerge in optimization.}
+  \item The average loss is bounded below:
+  $\inf_{\bx}\frac{1}{n}\sum_{i=1}^{n}\ell_{s,i}(\calD(\bx))>-\infty$.
+  \item $f(\bx):=\frac{1}{n}\sum_{i=1}^{n}f_i(\bx)$ is $L_f$-smooth and $\nabla\calD$ is
+  $L_{\nabla\calD}$-Lipschitz on $\RR^q$, with $L_f,L_{\nabla\calD}>0$.
+  There exist $C_{\calD},G_{\calD}>0$ such that, for all $\bx\in\RR^q$,
+  \[
+  \|\calD(\bx)\|\le C_{\calD},\qquad
+  \|\nabla\calD(\bx)\|\le G_{\calD}.
+  \]
 \end{itemize}
 
+\vfill
+\begin{center}
+  \blue{\textbf{Motivation: efficiently optimize the W-type regularized hashing Problem (P0).}}
+\end{center}
+\vspace{0.02cm}
+}
 \end{frame}
 
-\begin{frame}{Related Work: Optimization in Deep Hashing}
+\begin{frame}{Existing Optimization Strategies in Deep Hashing}
 \vfill
-% \small
 \vspace{-0.2cm}
 
 \begin{center}
 {\footnotesize
 \begin{tabular}{ccccc}
 \toprule
-\textbf{Type}\textsuperscript{*}
+\textbf{Type}
 & \textbf{Method}
-& \makecell{\textbf{Model}\\ $\bu=\bD(\bx)$}
-& \textbf{Optimization}\textsuperscript{\(\S\)}
-& \textbf{Complexity}\textsuperscript{\(\P\)} \\
+& \makecell{\textbf{W-type}\\\textbf{Regularizer}}
+& \textbf{Optimization}
+& \textbf{Complexity} \\
 \midrule
-\multirow{4}{*}{Discrete}
-& DDSH~\blue{[JCL18]} & $f(\bb)+\|\bu-\bb\|_2^2$ & BQP & \multirow{9}{*}{\red{---}} \\
-& DSDH~\blue{[LSHT17]} & \multirow{3}{*}{$f(\bu)+\|\bu-\bb\|_2^2$} & $\operatorname{sgn}$ update & \\
+\multirow{3}{*}{Discrete}
+& DDSH~\blue{[JCL18]} & \multirow{3}{*}{$\ell_2^2$} & BQP & \multirow{9}{*}{\red{---}} \\
+& DSDH~\blue{[LSHT17]} & & $\operatorname{sgn}$ update & \\
 & DPSH~\blue{[LWK16]} & & DCC & \\
-& DSARH~\blue{[ZZZ+26]} & & DCC & \\
 \cmidrule(lr){1-4}
-\multirow{5}{*}{Continuous}
-& DSH~\blue{[LWSC16]} & $f(\bu)+\bigl\|\,|\bu|-\One\,\bigr\|_1$ & SGDM & \\
-& DTSH~\blue{[WSK16]} & $f(\bu)+\bigl\|\,|\bu|-\One\,\bigr\|_2^2$ & SGDM & \\
-& MDSHC~\blue{[WPL+23]} & $f(\bu)+\bigl\|\,|\bu|-\One\,\bigr\|_1$ & RMSProp & \\
+\multirow{6}{*}{Continuous}
+& DSH~\blue{[LWSC16]} & $\ell_1$ & \multirow{3}{*}{SGDM} & \\
+& DTSH~\blue{[WSK16]} & $\ell_2^2$ & & \\
+& DHN~\blue{[ZLCL16]} & log-cosh & & \\
 \cmidrule(lr){2-4}
-& HashNet~\blue{[CLWY17]} & $f(\bu)$ & SGDM & \\
-& OrthoHash~\blue{[HNZ+21]} & $f(\bu)$ & Adam & \\
+& MDSHC~\blue{[WPL+23]} & $\ell_1$ & RMSProp & \\
+\cmidrule(lr){2-4}
+& HashNet~\blue{[CLWY17]} & --- & SGDM & \\
+& OrthoHash~\blue{[HNZ+21]} & --- & Adam & \\
 \bottomrule
 \end{tabular}}
 \end{center}
 
 \vspace{0.08cm}
-\textsuperscript{*}Discrete methods explicitly update binary codes \(\bb\in\{-1,+1\}^d\);
-\textsuperscript{\(\S\)}SGDM: SGD with momentum; DCC: discrete cyclic coordinate descent; BQP: binary quadratic programming.
-\textsuperscript{\(\P\)}---: no reported non-asymptotic complexity guarantee.
+{\scriptsize DCC: discrete cyclic coordinate descent; BQP: binary quadratic programming;
+SGDM: SGD with momentum.}
 \vfill
 \end{frame}
 
-\begin{frame}[t]{Related Work: Nonsmooth Composite Optimization}
+\begin{frame}{Handling Nonsmooth Composite Optimization}
 \small
-\vspace{-0.4cm}
-\[\min\limits_{\bx} f(\bx)+h(\bD(\bx)), \] where
+\begin{center}
 \[
-\bD \text{ nonconvex}, \quad h \text{ nonconvex and nonsmooth}.
+\min_{\bx}\; f(\bx)+h(\calD(\bx)),
+\qquad \calD\ \text{nonlinear},\quad
+h\ \text{nonconvex and nonsmooth}.
 \]
+\end{center}
 
-\par\vspace{0.1cm}
-
-{\red{\textbf{Challenges}}}
-\vspace{-0.08cm}
+\vspace{0.15cm}
 \begin{itemize}
-  \setlength{\itemsep}{0.012cm}
-  \item[\blue{$\blacktriangleright$}] {{\textbf{Stochastic proximal methods}}}
-  {\footnotesize \blue{(Liu et al. 16; Cao et al. 17; Jiang et al. 18; Bai et al. 19)}}\\[-0.07cm]
-  \begin{itemize}
-    \setlength{\itemsep}{0pt}
-    \item[\blue{$\bullet$}] {\footnotesize {\(\prox_{h\circ \bD}\) generally unavailable.}}
-  \end{itemize}
+  \setlength{\itemsep}{8pt}
+  \item \textbf{Stochastic proximal methods:}
+  $\bx^{k+1}\in\prox_{\eta_k r}(\bx^k-\eta_k\bg^k)$,
+  with $\bg^k\approx\nabla f(\bx^k)$ and $r=h\circ\calD$.
+  \citeb{Ghadimi et al.\ '16; Bai et al.\ '19; Xu--Xu '23}
 
-  \item[\blue{$\blacktriangleright$}] {{\textbf{Nonlinear composite methods}}}
-  {\footnotesize \blue{(Davis--Drusvyatskiy 19; Yao et al. 24; Zhang et al. 25)}}\\[-0.07cm]
-  \begin{itemize}
-    \setlength{\itemsep}{0pt}
-    \item[\blue{$\bullet$}] {\footnotesize Weak convexity is typically required; nonconvex \(h\) is difficult.}
-  \end{itemize}
+  \item \textbf{Nonlinear composite methods:} linearize $\calD$ inside
+  $h\bigl(\calD(\bx^k)+\nabla\calD(\bx^k)(\bx-\bx^k)\bigr)$
+  and minimize a proximal local model per step.
+  \citeb{Davis--Drusvyatskiy '19; Wang--Chen '24; Yao et al.\ '24; Zhang et al.\ '25}
 
-  \item[\blue{$\blacktriangleright$}] {{\textbf{ADMM / primal-dual splitting}}}
-  {\footnotesize \blue{(Jiang et al. 19; Bolte et al. 18; Zhu et al. 24; Chen et al. 25)}}\\[-0.07cm]
-  \begin{itemize}
-    \setlength{\itemsep}{0pt}
-    \item[\blue{$\bullet$}] {\footnotesize {Nonlinear \(\bD_i(\bx)\), nonconvex \(h\); multiplier boundedness may be hard.}}
-  \end{itemize}
-\end{itemize}
-
-\vspace{0.2cm}
-{\blue{\textbf{Possible solutions}}}
-\vspace{-0.08cm}
-\begin{itemize}
-  \setlength{\itemsep}{0.005cm}
-  \item[\blue{$\blacktriangleright$}] {{\textbf{Primal-Dual Hybrid Gradient (PDHG)}}}
-  {\footnotesize {(Chambolle--Pock 11)}}\\[-0.07cm]
-  {
-  \[
-  {\min_{\bx}\; f(\bx)+h(\bA\bx)
-  \quad\overset{h\ \mathrm{convex}}{\Longleftrightarrow}\quad
-  \min_{\bx}\max_{\by}\; f(\bx)+\langle\bA\bx,\by\rangle-h^*(\by).}
-  \]
-  }
-    \begin{itemize}
-    \setlength{\itemsep}{0pt}
-    \item[\blue{$\bullet$}] {\footnotesize Variants for convex problems: Stochastic PDHG \blue{(Chambolle et al. 18)}; Nonlinear PDHG \blue{(Clason et al. 19; Gao--Zhang 23; Shumaylov et al. 24)}};
-  \end{itemize}
-
-  \item[\blue{$\blacktriangleright$}] {{\textbf{Proximal updates in PDHG}}}
-  {\footnotesize
-  \[
-  {\bx^{k+1}=\prox_{\sigma f}\!\bigl(\bx^k-\sigma\bA^\top\by^k\bigr),}
-  \]
-  \[
-  {\by^{k+1}=\prox_{\tau h^*}\!\bigl(\by^k+\tau\bA(\bx^{k+1}+\theta(\bx^{k+1}-\bx^k))\bigr),\quad 0<\theta\leq 1.}
-  \]
-  }
-
+  \item \blue{\textbf{Primal--dual splitting:}} decouple $h\circ\calD$ via
+  $\bB=\calD(\bx)$ and multipliers, or dualize $h$ through $\prox_{\tau^{-1}h^*}$.
+  \citeb{Chambolle--Pock '11; Bolte et al.\ '18; Clason et al.\ '19; Gao--Zhang '23; Shumaylov et al.\ '24; Chen et al.\ '25; Shi et al.\ '25}
 \end{itemize}
 \end{frame}
 
-% \begin{frame}{Primal-Dual Hybrid Gradient (PDHG)}
-% \vspace{0.2cm}
+\begin{frame}[t]{Key Question}
+\vspace{1.0cm}
+\begin{center}
+{\large Can Problem (P0) be solved by a stochastic method\\[0.15cm]
+with {complexity guarantees}?}
+\end{center}
 
-% \textbf{PDHG} {\footnotesize [Chambolle and Pock, 2011]} for convex composite optimization:
-% \[
-% \min_{\bx}\; f(\bx)+h(\bA\bx)
-% \quad\overset{h\ \mathrm{convex}}{\Longleftrightarrow}\quad
-% \min_{\bx}\max_{\by}\; f(\bx)+\langle\bA\bx,\by\rangle-h^*(\by).
-% \]
+\vspace{0.7cm}
+The difficulty is twofold:
+\begin{itemize}
+  \setlength{\itemsep}{0.25cm}
+  \item $h\circ\calD_i$ is nonconvex and nonsmooth, and its proximal mapping is intractable;
+  \item existing deep hashing methods come with no complexity guarantee.
+\end{itemize}
 
-% \vspace{-0.02cm}
-% {\scriptsize
-
-
-% \vspace{0.08cm}
-% \begin{itemize}
-% \vspace{0.2cm}
-% \item[\blue{$\blacktriangleright$}] \textbf{PDHG} (convex $f$, $h$):
-% \[
-% \bx^{k+1}=\prox_{\sigma f}\!\bigl(\bx^k-\sigma\bA^\top\by^k\bigr),
-% \]
-% \[
-% \by^{k+1}=\prox_{\tau h^*}\!\bigl(\by^k+\tau\bA(\bx^{k+1}+\theta(\bx^{k+1}-\bx^k))\bigr),\quad 0<\theta\leq 1.
-% \]
-% With $\theta=1$ and $\sigma\tau\|\bA\|^2<1$, the ergodic primal-dual gap is $O(1/k)$.
-
-% \[
-% \bx^{k+1}=\bx^k-\sigma\bigl(\nabla f(\bx^k)+\bA^\top\by^k\bigr),\quad
-% \by^{k+1}=\prox_{h^*}^{\bM}\!\bigl(\by^k+\bM^{-1}\bA(2\bx^{k+1}-\bx^k)\bigr),
-% \]
-% converges to a critical point with $\bM=\sigma\bA\bA^\top$.
-% \end{itemize}
-% \end{frame}
-
-\begin{frame}{Core Question}
-\begin{block}{Question}
-  \centering
-  Can the \blue{nonsmooth nonconvex composite term}
-  \(h(\bD(\bx))\) in deep hashing be efficiently
-  optimized via \blue{tractable updates} with \blue{non-asymptotic convergence guarantees}?
-\end{block}
+\vspace{0.7cm}
+\begin{center}
+Our answer: \textbf{\blue{yes, up to the quantization error.}}
+\end{center}
 \end{frame}
 
-\section{Problem Reformulation}
+\section{Optimality Characterization for W-Type Regularized Hashing}
 
-\begin{frame}[t]{From Composite Primal Term to Separable Dual Form}
-% \small
+\begin{frame}[t]{The $\ell_1$ W-Regularizer and Its Conjugate}
+\small
 \vspace{0.1cm}
-% \begin{columns}[T,totalwidth=0.72\textwidth]
-%   \column{0.49\linewidth}
-%   \centering
-%   \includegraphics[height=1.85cm,keepaspectratio]{figures/rc1/W_regu.png}\\[-0.12cm]
-%   {\scriptsize \(\phi(z)=\lambda\bigl||z|-1\bigr|\)}
-
-%   \column{0.49\linewidth}
-%   \centering
-%   \includegraphics[height=1.85cm,keepaspectratio]{figures/rc1/W-conjugate.png}\\[-0.12cm]
-%   {\scriptsize \(\phi^*(y)\)}
-% \end{columns}
-% \vspace{-0.1cm}
 \begin{center}
 \begin{tikzpicture}[x=0.62cm,y=0.62cm,>=Stealth,line cap=round,line join=round]
     \begin{scope}[shift={(0,0)}]
-        \draw[-{Stealth},thin] (-2.9,0) -- (2.9,0) node[below right] {$b$};
+        \draw[-{Stealth},thin] (-2.9,0) -- (2.9,0) node[below right] {$t$};
         \draw[-{Stealth},thin] (0,-0.65) -- (0,1.55);
         \draw[line width=0.9pt] (-2.6,1.6) -- (-1,0) -- (0,1) -- (1,0) -- (2.6,1.6);
         \node at (-1,-0.42) {$-1$};
         \node at ( 1,-0.42) {$1$};
-        \node at (0,-2) {$\text{(a)}\ h(b)=\lambda\bigl||b|-1\bigr|$};
+        \node[left] at (0,1) {$\lambda$};
+        \node at (0,-2) {$\text{(a)}\ \phi(t)=\lambda\bigl||t|-1\bigr|$};
     \end{scope}
     \begin{scope}[shift={(6.5,0)}]
-        \draw[-{Stealth},thin] (-2.9,0) -- (2.9,0) node[below right] {$\Lambda$};
+        \draw[-{Stealth},thin] (-2.9,0) -- (2.9,0) node[below right] {$y$};
         \draw[-{Stealth},thin] (0,-0.65) -- (0,1.55);
         \draw[line width=0.9pt] (-1,1) -- (0,0) -- (1,1);
         \draw[densely dotted,thin] (-1,0) -- (-1,1.5);
@@ -593,121 +496,202 @@ with Theoretical Guarantee for Deep Hashing}
         \fill ( 1,1) circle (0.07);
         \node at (-1,-0.42) {$-\lambda$};
         \node at ( 1,-0.42) {$\lambda$};
-        \node at (0,-2) {$\text{(b)}\ h^*(\Lambda)$};
+        \node[left] at (0,1) {$\lambda$};
+        \node at (0,-2) {$\text{(b)}\ \phi^*(y)$};
     \end{scope}
     \begin{scope}[shift={(13.0,0)}]
-        \draw[-{Stealth},thin] (-2.9,0) -- (2.9,0) node[below right] {$Y$};
+        \draw[-{Stealth},thin] (-2.9,0) -- (2.9,0) node[below right] {$v$};
         \draw[-{Stealth},thin] (0,-1.35) -- (0,1.35);
         \draw[line width=0.9pt] (-2.8,-1) -- (-2,-1) -- (-1,0) -- (1,0) -- (2,1) -- (2.8,1);
         \draw[densely dotted,thin] (-2,0)--(-2,-1);
         \draw[densely dotted,thin] (-1,0)--(-1,-1);
         \draw[densely dotted,thin] ( 1,0)--( 1, 1);
         \draw[densely dotted,thin] ( 2,0)--( 2, 1);
-        \node[below] at (-2,-1.05) {$-(s{+}\lambda)$};
-        \node at (-1,-0.42) {$-s$};
-        \node at ( 1,-0.42) {$s$};
-        \node[above] at ( 2,1.05) {$(s{+}\lambda)$};
+        \node[below] at (-2,-1.05) {$-(\lambda{+}\tau^{-1})$};
+        \node at (-1,-0.42) {$-\tau^{-1}$};
+        \node at ( 1,-0.42) {$\tau^{-1}$};
+        \node[above] at ( 2,1.05) {$\lambda{+}\tau^{-1}$};
         \node[left] at (0, 1) {$\lambda$};
         \node[left] at (0,-1) {$-\lambda$};
-        \node at (0,-2) {$\text{(c)}\ \prox_{s h^*}(Y)$};
+        \node at (0,-2) {$\text{(c)}\ \prox_{\tau^{-1}\phi^*}(v)$};
     \end{scope}
 \end{tikzpicture}
 \end{center}
-\vspace{-0.2cm}
-\begin{center}
-\footnotesize Figure 1: A W-type function, its conjugate, and the proximal mapping of $h^*$.
-\end{center}
 
-\vspace{0.5cm}
-
+\vspace{0.25cm}
 \begin{itemize}
-\setlength{\itemsep}{0.04cm}
-% $h\circ\bD$ nonseparable in $\bx$
-\item \textbf{$h$ nonconvex}
-\(\Longrightarrow\)
-\textbf{$h^*$ \blue{convex \& separable}, $\prox_{s h^*}$ \blue{closed-form}}
-\vspace{0.24cm}
+\setlength{\itemsep}{0.2cm}
+\item The $\ell_1$ W-regularizer is
+$h(\bB)=\sum_{i=1}^n\sum_{j=1}^d\phi(b_{ij})$ with $\phi(t)=\lambda\bigl||t|-1\bigr|$.
+\item Its conjugate is convex and separable:
 \[
-h^*(\bLmbd)=\sum_{i=1}^n\sum_{j=1}^d h_{ij}^*(\Lambda_{ij}),
-\quad
-h_{ij}^*(\Lambda_{ij})
-=
+h^*(\bLmbd)=\sum_{i=1}^n\sum_{j=1}^d \phi^*(\Lambda_{ij}),
+\qquad
+\phi^*(y)=
 \begin{cases}
-|\Lambda_{ij}|, & |\Lambda_{ij}|\le \lambda,\\
-+\infty, & |\Lambda_{ij}|>\lambda.
+|y|, & |y|\le \lambda,\\
++\infty, & |y|>\lambda.
 \end{cases}
 \]
-
-\vspace{-0.1cm}
-
-\[
-[\prox_{s h^*}(\bY)]_{ij}
-=
-\operatorname{sgn}(Y_{ij})\,
-\min\big\{(|Y_{ij}|-s)_+,\lambda\big\}.
-% \qquad s=\tau^{-1}\ \text{in DualHash}.
-\]
+\item The proximal mapping of $h^*$ has a closed form:
+$$[\prox_{\tau^{-1}h^*}(\bLmbd)]_{ij}
+=\operatorname{sgn}(\Lambda_{ij})\,\min\bigl\{(|\Lambda_{ij}|-\tau^{-1})_+,\,\lambda\bigr\}.$$
 \end{itemize}
 
 \end{frame}
 
-
-\begin{frame}{Primal-Dual Decoupling Reformulation}
-% \small
+\begin{frame}[c]{W-Type Regularizers: Definition}
+\small
 \vspace{0.1cm}
 \begin{itemize}
-\item[\blue{$\blacktriangleright$}] \textbf{Primal Problem (variable splitting).}
-Introduce $\bb_i=\bD_i(\bx)$ and $\bB=[\bb_1,\ldots,\bb_n]^\top\in\RR^{n\times d}$, and apply \blue{the quadratic penalty} to (P0):
-\begin{align}
-\label{eq:primal}
-\min_{\bx\in\RR^{d_{\bx}},\,\bB\in\RR^{n\times d}}\;
-J(\bx,\bB)
-=
-F(\bx,\bB) + h(\bB), \tag{\blue{P}}
-\end{align}
-% each $\bb_i$ denotes the $i$-th row of $\bB$, and
-% $\gamma>0$ decouples $h(\bB)$ from $\bD(\bx)$.
-where $F(\bx,\bB)=\frac{1}{n}\sum_{i=1}^n F_i(\bx,\bb_i)$
-with $F_i(\bx,\bb_i):=f_i(\bx)+\blue{\frac{\gamma}{2}\|\bD_i(\bx)-\bb_i\|^2,}$ 
-and $h(\bB):=\sum_{i=1}^n h(\bb_i)$.
-\vspace{0.3cm}
-
-\item[\blue{$\blacktriangleright$}] \textbf{Dual Problem (Fenchel conjugate).}
-Recalling the definition of the conjugate function
-$h^*(\bLmbd)=\sup_{\bY}\{\langle\bLmbd,\bY\rangle-h(\bY)\}$, we obtain:
-
-\begin{align}
-&\max_{\bLmbd}\min_{\bx,\,\bB,\,\blue{\bY}}\;F(\bx,\bB)+h(\blue{\bY})+\langle\bLmbd,\bB-\blue{\bY}\rangle \notag\\
-% &= \max_{\bLmbd}\min_{\bx,\,\bB}\;F(\bx,\bB)+\langle\bLmbd,\bB\rangle + \min_{\bY}\{h(\bY)-\langle\bLmbd,\bY\rangle\} \notag\\
-=& \max_{\bLmbd}\min_{\bx,\,\bB}\;F(\bx,\bB)+\langle\bLmbd,\bB\rangle - h^*(\bLmbd), \tag{\blue{D}}\label{eq:dual}
-\end{align}
+  \item \textbf{Definition (W-type regularizer).}
+  Let $\phi:\RR\to[0,+\infty)$ and $h(\bB):=\sum_{i,j}\phi(b_{ij})$.
+  We call $h$ a \emph{W-type regularizer} if
+  \begin{description}[(W3)]
+    \setlength{\itemsep}{0.03cm}
+    \item[(W1)] $\phi$ is even and continuous, and $\phi(t)=0$ iff $t\in\{-1,1\}$;
+    \item[(W2)] $\phi$ is convex on $[1,+\infty)$;
+    \item[(W3)] $\phi$ decreases at a nonvanishing rate on $[0,\theta]$ for every $\theta\in(0,1)$.
+  \end{description}
 \end{itemize}
+
+\vspace{0.2cm}
+\begin{block}{Lemma 1 [Li--Wang--Cui 2026]}
+Under (W1)--(W2), $\phi^{**}(t)=\phi\bigl(\max\{|t|,1\}\bigr)$. Consequently, for the W-type regularizer $h$,
+\[
+h(\bB)=h^{**}(\bB)\quad\text{if and only if}\quad |b_{ij}|\ge1\ \ \text{for all } i,j.
+\]
+\end{block}
+
 \end{frame}
 
-\section{DualHash: A Stochastic Primal-Dual Algorithm}
-
-\begin{frame}{DualHash: Three-Block Alternating Update Framework}
-%\vspace{0.1cm}
+\begin{frame}[t]{Primal--Dual Formulation and KKT Conditions}
 \small
+\vspace{0.1cm}
+\begin{align}
+\min_{\bx\in\RR^q}\quad J_0(\bx):=f(\bx)+h(\calD(\bx)).
+\tag{\blue{P0}}
+\end{align}
+\begin{itemize}
+  \setlength{\itemsep}{0.2cm}
+  \item Penalize the constraint $\bB=\calD(\bx)$ quadratically:
+  \begin{align}
+  \min_{\bx,\,\bB}\ J(\bx,\bB):=F(\bx,\bB)+h(\bB),
+  \qquad F(\bx,\bB):=f(\bx)+\tfrac{\gamma}{2n}\|\calD(\bx)-\bB\|^2 .
+  \tag{\blue{P}}
+  \end{align}
 
-\begin{gather}
-% &= \max_{\bLmbd}\min_{\bx,\,\bB}\;F(\bx,\bB)+\langle\bLmbd,\bB\rangle + \min_{\bY}\{h(\bY)-\langle\bLmbd,\bY\rangle\} \notag\\
-\max_{\bLmbd}\min_{\bx,\,\bB}\;F(\bx,\bB)+\langle\bLmbd,\bB\rangle-h^*(\bLmbd), \tag{\blue{D}}
-% \\[-0.25em]
-% \text{where } . \notag
-\end{gather}
-where $F(\bx,\bB)=\tfrac{1}{n}\sum_{i=1}^n f_i(\bx)+\tfrac{\gamma}{2n}\|\bD(\bx)-\bB\|^2$.
+  \item Split $\bY=\bB$, attach $\bLmbd$, and eliminate $\bY$ via the convex $h^*$:
+  \[
+  \calL(\bx,\bB,\bLmbd):=F(\bx,\bB)+\langle\bB,\bLmbd\rangle-h^*(\bLmbd).
+  \]
 
+  \item Maximizing over $\bLmbd$ gives the nonconvex-linear min--max problem targeted by our algorithms:
+  \begin{align}
+  \min_{\bx,\,\bB}\max_{\bLmbd}\ \calL(\bx,\bB,\bLmbd)
+  =\min_{\bx,\,\bB}\ F(\bx,\bB)+h^{**}(\bB).
+  \tag{\blue{NC-L}}
+  \end{align}
+
+  \item A \emph{KKT point} of $\calL$, i.e., a stationary point of (NC-L), is a point
+  $(\bx,\bB,\bLmbd)\in\RR^q\times\RR^{n\times d}\times\RR^{n\times d}$ such that
+  \[
+  r_{\calK}:=\operatorname{dist}\!\left(\zero,\calK(\bx,\bB,\bLmbd)\right)=0,\qquad
+  \calK(\bx,\bB,\bLmbd):=
+  \begin{pmatrix}
+  \nabla_{\bx}F(\bx,\bB)\\
+  \nabla_{\bB}F(\bx,\bB)+\bLmbd\\
+  \bB-\partial h^*(\bLmbd)
+  \end{pmatrix}.
+  \]
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[c]{Exact Stationarity Relations for Problem (P)}
+\small
+\vspace{0.1cm}
+\begin{block}{Proposition 1 [Li--Wang--Cui 2026]}
+Let $h$ be a W-type regularizer and $(\tilde\bx,\tilde\bB,\tilde\bLmbd)$ a KKT point of $\calL$. Then
+\[
+(\tilde\bx,\tilde\bB)\ \text{is a stationary point of Problem (P)}
+\quad\Longleftrightarrow\quad
+{|\tilde b_{ij}|\ge1\ \ \text{for all } i,j}.
+\]
+\end{block}
+
+\vspace{0.15cm}
+\begin{itemize}
+  \setlength{\itemsep}{0.25cm}
+  \item {Stationary point of Problem (P) vs.\ KKT point of $\calL$:}
+  \begin{align*}
+  \text{Problem (P):}\quad & \nabla_{\bx}F(\tilde\bx,\tilde\bB)=\zero,\qquad -\nabla_{\bB}F(\tilde\bx,\tilde\bB)\in\partial h(\tilde\bB),\\
+  \text{KKT:}\quad & \nabla_{\bx}F(\tilde\bx,\tilde\bB)=\zero,\qquad -\nabla_{\bB}F(\tilde\bx,\tilde\bB)\in\partial \red{h^{**}}(\tilde\bB).
+  \end{align*}
+
+  \item $|\tilde b_{ij}|\ge1$ for all $i,j$ implies $h(\tilde\bB)=h^{**}(\tilde\bB)$,
+  so KKT $\Rightarrow$ stationarity of Problem (P).
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[t]{Near-Stationarity for Problem (P0)}
+\small
+\begin{itemize}
+  \setlength{\itemsep}{0.1cm}
+ % \item Our algorithm targets approximate KKT points of $\calL$, i.e., small $r_{\calK}$.
+
+  \item A point $\bx\in\RR^q$ is \emph{$(\delta,\varepsilon)$-near-stationary} for Problem (P0) if there exists $\widehat\bx\in\RR^q$ such that
+  \[
+  \|\bx-\widehat\bx\|\le\delta,
+  \qquad
+  \dist\bigl(\zero,\partial J_0(\widehat\bx)\bigr)\le\varepsilon
+  \]
+  where $\partial$ denotes the limiting subdifferential.
+\end{itemize}
+
+\begin{block}{Theorem 1 [Li--Wang--Cui 2026]}
+Let $h$ be a W-type regularizer. For any $(\bx,\bB,\bLmbd)$ with $r_{\calK}<\infty$,
+there exists $\widehat\bx\in\RR^q$ such that
+\begin{align*}
+\|\bx-\widehat\bx\|
+&\le c_1\Bigl(r_{\calK}+\sqrt{h(\calD(\bx))}\Bigr),\\
+\dist\bigl(\zero,\partial J_0(\widehat\bx)\bigr)
+&\le
+\underbrace{c_2\,r_{\calK}}_{\text{optimization error}}
++\underbrace{c_3\sqrt{h(\calD(\bx))}}_{\text{structural error}} ,
+\end{align*}
+where $c_1,c_2,c_3>0$ depend on $\gamma/n$, $G_{\calD}$, and $L_f+\|\bLmbd\|L_{\nabla\calD}$.
+\end{block}
+
+% \vspace{0.1cm}
+% \begin{itemize}
+%   \setlength{\itemsep}{0.1cm}
+%   \item \textbf{Optimization error} vanishes as $r_{\calK}\to0$, which the algorithm drives.
+%   \item \textbf{Structural error} need not vanish as $r_{\calK}\to0$; it is controlled by the {quantization error}: $h(\calD(\bx))=\lambda Q_1(\bx)$ for the $\ell_1$ W-regularizer.
+% \end{itemize}
+
+\end{frame}
+
+\section{DualHash: Stochastic Primal--Dual Algorithms}
+
+\begin{frame}{DualHash: Stochastic Primal--Dual Framework}
+\small
 
 \nii\textbf{Idea:} Employ an alternating update scheme for $(\bx,\bB,\bLmbd)$.
 
 \vspace{0.15cm}
 \begin{itemize}
-\item[\blue{$\triangleright$}] \textbf{$\bx$-update (stochastic gradient descent on $\calL$):}
+\item[\blue{$\triangleright$}] \textbf{$\bx$-update (stochastic first-order step):}
 \[
-\bx^{k+1} = \bx^k - \eta_k\,\widetilde\nabla_{\bx} F(\bx^k,\bB^k),
+\bx^{k+1}=\by^k-\eta_k\bg^k,
 \]
-where $\widetilde\nabla_{\bx} F$ uses \blue{inertial acceleration} or \blue{variance reduction}.
+where $\by^k$ is the base point and $\bg^k$ estimates $\nabla_{\bx}F$ at an algorithm-specific query point.
+For $|\calJ_k|=b_k$, define the mini-batch oracle
+\[
+\tilde\nabla_{\bx}F(\bx,\bB;\calJ_k)
+:=\frac{1}{b_k}\sum_{i\in\calJ_k}\nabla_{\bx}F_i(\bx,\bb_i).
+\]
 
 \vspace{0.05cm}
 \item[\blue{$\triangleright$}] \textbf{$\bB$-update (gradient descent on $\calL$):}
@@ -719,280 +703,119 @@ where $\widetilde\nabla_{\bx} F$ uses \blue{inertial acceleration} or \blue{vari
 \vspace{0.05cm}
 \item[\blue{$\triangleright$}] \textbf{$\bLmbd$-update (proximal ascent with extrapolation):}
 \[
-\bLmbd^{k+1} = \prox_{\blue{\tau^{-1}} h^*}\!\bigl(\bLmbd^k + \blue{\tau^{-1}}(2\bB^{k+1}-\bB^k)\bigr).
+\bLmbd^{k+1} = \prox_{\tau^{-1} h^*}\!\bigl(\bLmbd^k + \tau^{-1}(2\bB^{k+1}-\bB^k)\bigr).
 \]
+\item[\blue{$\triangleright$}] \textbf{Output:} $(\bx^R,\bB^R,\bLmbd^R)$ with $R$ drawn uniformly from $\{1,\ldots,T\}$, independently of the mini-batches.
 \end{itemize}
 
 \vspace{0.1cm}
-% \begin{block}{Key ingredients}
-% The $\bx$-update admits two variants: \textbf{DualHash-StoM} (inertial) and \textbf{DualHash-StoRM} (recursive momentum).
-% \end{block}
 \end{frame}
 
-
 \begin{frame}{Two Instances of the $\bx$-Update}
-\vspace{0.1cm}
-
-% \nii Both instances follow the generic $\bx$-update with a stochastic gradient \blue{estimator}:
+\vspace{-0.05cm}
 \[
-\bx^{k+1} = \bx^k - \eta_k\, \blue{\widetilde\nabla_{\bx} F(\bx^k,\bB^k)}.
+\bx^{k+1}=\by^k-\eta_k\bg^k,\qquad
+\bg^k=
+\begin{cases}
+\bg_m^k, & \text{DualHash-StoM},\\
+\bg_s^k, & \text{DualHash-StoRM}.
+\end{cases}
 \]
 
+\vspace{0.1cm}
 \begin{itemize}
-\item[\blue{$\triangleright$}] \textbf{Instance 1 (DualHash-StoM): inertial momentum,}
-estimator at the extrapolated point $\bz^k=\bx^k+\beta_k(\bx^k-\bx^{k-1})$, step from $\by^k=\bx^k+\alpha_k(\bx^k-\bx^{k-1})$:
+\item[\blue{$\triangleright$}] \textbf{DualHash-StoM: inertial momentum.}
+With $\by^k=\bx^k+\alpha_k(\bx^k-\bx^{k-1})$ and
+$\bz^k=\bx^k+\beta_k(\bx^k-\bx^{k-1})$,
 \[
-\blue{\bG^k} = \nabla_{\bx} F(\bz^k,\bB^k;\calJ_k),
-\] where $\nabla_{\bx}F(\cdot;\calJ_k):=\frac{1}{|\calJ_k|}\sum_{i\in\calJ_k}\nabla_{\bx}F_i(\cdot,\bb_i)$ is the mini-batch gradient.
+\bg_m^k=\tilde\nabla_{\bx}F(\bz^k,\bB^k;\calJ_k).
+\]
 
-\item[\blue{$\triangleright$}] \textbf{Instance 2 (DualHash-StoRM): recursive momentum}\footnote{Cutkosky A., Orabona F. Momentum-based variance reduction in non-convex SGD. NeurIPS, 2019: 15236--15245.}
+\item[\blue{$\triangleright$}] \textbf{DualHash-StoRM: recursive momentum.}\footnote{Cutkosky A., Orabona F. Momentum-based variance reduction in non-convex SGD. NeurIPS, 2019: 15236--15245.}
+With $\by^k=\bx^k$,
 {\small
 \[
-\blue{\bD^k} =
+\bg_s^k=
 \begin{cases}
-\nabla_{\bx} F(\bx^1,\bB^1;\calJ_1), & k=1,\\
-\nabla_{\bx} F(\bx^k,\bB^k;\calJ_k) + (1-\rho_{k-1})\bigl(\bD^{k-1}-\nabla_{\bx} F(\bx^{k-1},\bB^{k-1};\calJ_k)\bigr), & k>1.
+\tilde\nabla_{\bx}F(\bx^1,\bB^1;\calJ_1), & k=1,\\
+(1-\rho_{k-1})\bigl(\bg_s^{k-1}-\tilde\nabla_{\bx}F(\bx^{k-1},\bB^{k-1};\calJ_k)\bigr)
++\tilde\nabla_{\bx}F(\bx^k,\bB^k;\calJ_k), & k>1.
 \end{cases}
 \]
 }
 \end{itemize}
 
-\vspace{0.1cm}
-\begin{block}{Remark}
-Variance reduction \blue{without} full-gradient or large-batch computation \blue{at every iteration}.
-\end{block}
 \end{frame}
 
-\section{Complexity Results}
+\section{Oracle Complexity Analysis of DualHash}
 
-\begin{frame}[t]{Main Assumptions}
+\begin{frame}[t]{Oracle Complexity of DualHash-StoM}
 \small
-\vspace{0.1cm}
-\begin{equation}
-  \max_{\bLmbd}\min_{\bx,\bB}\;
-\calL(\bx,\bB,\bLmbd)
-:=
-F(\bx,\bB)
-+\langle\bB,\bLmbd\rangle
--h^*(\bLmbd), \tag{\blue{D}}
-\end{equation}
-
-\vspace{0.2cm}
-\nii\textbf{AS.1}
-\begin{itemize}
-\item[(i)] The objective of Problem (P) is lower bounded by $J^*$.
-\item[(ii)] $F(\bx,\bB)$ is $L_F=\calO(1)$-smooth w.r.t.\ $(\bx,\bB)$.
-\item[(iii)] For $i\sim\mathrm{Unif}\{1,\dots,n\}$: $\EE_i[\nabla_{\bx}F_i(\bx,\bb_i)]=\nabla_{\bx}F(\bx,\bB)$ and $\EE_i[\|\nabla_{\bx}F_i-\nabla_{\bx}F\|^2]\le\sigma^2$.
-\end{itemize}
-
-\vspace{0.2cm}
-\textbf{AS.2 (Mean-squared smoothness).}\footnote{Xu Yangyang, Xu Yibo, Momentum-based variance-reduced proximal stochastic gradient method for composite nonconvex stochastic optimization. Journal of Optimization Theory and Applications, 2023, 196(1): 266--297.}
-\[
-\EE_i\!\left[\|\nabla_{\bx}F_i(\bx,\bb_i)-\nabla_{\bx}F_i(\bx',\bb_i')\|^2\right]\le L_F^2\!\left[\|\bx-\bx'\|^2+\|\bB-\bB'\|^2\right],
-\]
-Here, $\bb_i$ and $\bb_i'$ denote the $i$-th rows of $\bB$ and $\bB'$, respectively.
-
-\vspace{0.08cm}
-\begin{block}{Lemma 1}
-\footnotesize
-Under AS.1(i), the sequence $\{(\bx^k,\bB^k,\bLmbd^k)\}_{k\in\mathbb{N}}$ generated by
-DualHash is bounded.
-\end{block}
-\end{frame}
-
-\begin{frame}[t]{Convergence Criterion: Stochastic $\varepsilon$-Critical Point}
-% \small
-\vspace{0.1cm}
-
-We analyze the complexity in terms of the number of
-\blue{stochastic first-order oracle (SFO)} calls required to find a
-\blue{stochastic $\varepsilon$-critical point}
-of the Lagrangian function $\calL$.
-
 \vspace{0.1cm}
 \begin{itemize}
-  \item \textbf{Critical point.} A primal-dual triple $(\bar{\bx},\bar{\bB},\bar{\bLmbd})$
-  with $\bm{0}\in\partial\calL(\bar{\bx},\bar{\bB},\bar{\bLmbd})$.
-  \item \textbf{Specifically, we seek a random output}
-  $(\bx^R,\bB^R,\bLmbd^R)$ \textbf{satisfying}
-% \vspace{-0.10cm}
+  \setlength{\itemsep}{0.15cm}
+  \item \textbf{Along the iterates} (for the $\ell_1$ W-regularizer): $\|\bB^k\|\le R_B$ for all $k\ge1$, and $F$ is $L_F$-smooth.
+  \item \textbf{Bounded variance:} for all $\bx$ and $\|\bB\|\le R_B$,
+  \[
+  \frac1n\sum_{i=1}^n\|\nabla_{\bx}F_i(\bx,\bb_i)-\nabla_{\bx}F(\bx,\bB)\|^2\le\sigma^2.
+  \]
+  \item \textbf{Parameters:}
+  \[
+  \eta_k=\frac{\eta}{L_F},\quad \alpha_k=\alpha,\quad \beta_k=\beta,\quad b_k=b=\lceil c_bT\rceil,\quad 0<\tau<\frac{\sqrt{30}-2}{13L_F}.
+  \]
+  \item \textbf{Stationarity measure:} the output satisfies
+  \[
+  \EE[r_{\calK}^2(\bx^R,\bB^R,\bLmbd^R)]\le\varepsilon^2\quad\text{after } T=\calO(\varepsilon^{-2}) \text{ iterations}.
+  \]
+  \item \textbf{Total SFO complexity}:
+  \[
+  Tb=\calO(\varepsilon^{-4}).
+  \]
+\end{itemize}
+\end{frame}
 
-\[
-\EE\!\left[
-\operatorname{dist}^2
-\bigl(\bm{0},\partial\calL(\bx^R,\bB^R,\bLmbd^R)\bigr)
-\right]
-\le \varepsilon^2.
-\]
-% i.e.,
-% \vspace{-0.24cm}
-% \[
-% \begin{aligned}
-% \left[
-% \EE\!\left[
-% \|\nabla_{\bx}F(\bx^R,\bB^R)\|^2
-% +
-% \|\nabla_{\bB}F(\bx^R,\bB^R)+\bLmbd^R\|^2
-% \right]
-% \right]^{1/2}
-% &\le \varepsilon,\\
-% \left[
-% \EE\!\left[
-% \operatorname{dist}^2
-% \!\left(\bB^R,\partial h^*(\bLmbd^R)\right)
-% \right]
-% \right]^{1/2}
-% &\le \varepsilon .
-% \end{aligned}
-% \]
+\begin{frame}[t]{Oracle Complexity of DualHash-StoRM}
+\small
+\vspace{0.1cm}
+\begin{itemize}
+  \setlength{\itemsep}{0.15cm}
+  \item \textbf{Mean-squared smoothness:} for all $\bx,\bx'$ and $\|\bB\|,\|\bB'\|\le R_B$,
+  \[
+  \frac1n\sum_{i=1}^n\|\nabla_{\bx}F_i(\bx,\bb_i)-\nabla_{\bx}F_i(\bx',\bb_i')\|^2
+  \le L_F^2\bigl(\|\bx-\bx'\|^2+\|\bB-\bB'\|^2\bigr).
+  \]
+  \item \textbf{Parameters:}
+  \[
+  \eta_k=\frac{\eta}{\tilde L_F T^{1/3}},\quad \rho_k=\frac{8\rho\eta^2}{T^{2/3}},\quad b_1=\lceil c_bT^{1/3}\rceil,\quad b_k=b\ (k\ge2),\quad 0<\tau<\frac{\sqrt{30}-2}{13L_F},
+  \]
+  where $\tilde L_F\ge L_F$ is a constant independent of $T$.
+  \item \textbf{Stationarity measure:} the output satisfies
+  \[
+  \EE[r_{\calK}^2(\bx^R,\bB^R,\bLmbd^R)]\le\varepsilon^2\quad\text{after } T=\calO(\varepsilon^{-3}) \text{ iterations}.
+  \]
+  \item \textbf{Total SFO complexity}:
+  \[
+  b_1+2(T-1)b=\calO(\varepsilon^{-3}).
+  \]
+\end{itemize}
+\end{frame}
 
+\begin{frame}[c]{Oracle Complexity for Near-Stationarity of Problem (P0)}
+\small
+\begin{itemize}
+  \item For the $\ell_1$ W-regularizer, the output $\bx^R$ of DualHash is $(\delta_R,\varepsilon_R)$-near-stationary for Problem (P0), with
+  \[
+  \EE\,\delta_R\le c_1\Bigl(\varepsilon+\sqrt{\lambda\,\EE\,Q_1(\bx^R)}\Bigr),\qquad
+  \EE\,\varepsilon_R\le c_2\,\varepsilon+c_3\sqrt{\lambda\,\EE\,Q_1(\bx^R)}.
+  \]
 \end{itemize}
 
-
-\vspace{0.04cm}
-\begin{block}{Lemma 2}
-Under AS.1(i), if
-$(\bx^*,\bB^*,\bLmbd^*)$ is an optimal solution of Problem $(P)$
-and its dual $(D)$, then
-$\bm{0}\in \partial\calL(\bx^*,\bB^*,\bLmbd^*).$
+\vspace{0.3cm}
+\begin{block}{Answer}
+\textbf{\textcolor{green!50!black}{Yes}, up to the quantization error:} with \textcolor{green!50!black}{$\calO(\varepsilon^{-4})$} (StoM) or \textcolor{green!50!black}{$\calO(\varepsilon^{-3})$} (StoRM) SFO calls,
+$\bx^R$ is $\calO(\varepsilon)$-near-stationary for Problem (P0) in expectation whenever $\lambda\,\EE\,Q_1(\bx^R)=\calO(\varepsilon^2)$.
 \end{block}
 \end{frame}
-
-% \begin{frame}[t]{Proof Sketch of Lemma 5.2}
-% \vspace{0.20cm}
-
-% {\blue{\textbf{1. Saddle-point characterization.}}}
-% By Theorem 2.158\footnote{\scriptsize Bonnans J. F., Shapiro A. Perturbation analysis of optimization problems. Springer, 2013.}, primal--dual optimality yields
-% \[
-% (\bx^*,\bB^*)\in\argmin_{\bx,\bB}\calL(\bx,\bB,\bLmbd^*),
-% \qquad
-% h(\bB^*)+h^*(\bLmbd^*)
-% =\langle\bLmbd^*,\bB^*\rangle.
-% \]
-
-% \vspace{0.12cm}
-% {\blue{\textbf{2. Block optimality conditions.}}}
-% The first relation and the smoothness of $F$ give
-% \[
-% \nabla_{\bx}F(\bx^*,\bB^*)=0,
-% \qquad
-% \nabla_{\bB}F(\bx^*,\bB^*)+\bLmbd^*=0.
-% \]
-% The Fenchel--Young equality further implies
-% \[
-% \bB^*\in\partial h^*(\bLmbd^*).
-% \]
-
-% \vspace{0.12cm}
-% {\blue{\textbf{3. Criticality.}}}
-% Combining the three block conditions gives
-% \[
-% {\blue{\bm{0}\in\partial\calL(\bx^*,\bB^*,\bLmbd^*)}}.
-% \]
-% \end{frame}
-
-% \begin{frame}{Complexity Analysis Framework}
-% \vspace{0.2cm}
-
-% \begin{columns}[T,onlytextwidth]
-% \begin{column}{0.46\textwidth}
-% \vspace{0.2cm}
-% The analysis proceeds in four stages:
-
-% \vspace{0.2cm}
-% \begin{enumerate}
-% \item \textbf{Bounded iterates:} $\{(\bx^k,\bB^k,\bLmbd^k)\}$ is bounded (coercivity + $\bLmbd^k\in[-\lambda,\lambda]$).
-% \item \textbf{Dual boundedness:} $\|\bLmbd^{k+1}-\bLmbd^k\|^2$ controlled by primal residuals.
-% \item \textbf{Lyapunov descent:} construct $\Psi_m$ or $\Psi_r$ to obtain approximate sufficient descent.
-% \item \textbf{Oracle complexity:} balance parameters to reach $\varepsilon$-criticality.
-% \end{enumerate}
-% \end{column}
-
-% \begin{column}{0.52\textwidth}
-% \centering
-% \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{papers_img/proof_framework.pdf}
-% \end{column}
-% \end{columns}
-% \end{frame}
-
-\begin{frame}{Oracle Complexity of DualHash-StoM}
-\vspace{0.1cm}
-\small
-
-\nii\textbf{Lyapunov function:}
-
-\[
-\Psi_m(\calQ^k)=\calL(\bx^k,\bB^k,\bLmbd^k)-C_1\Delta_{\bB}^{k+1}+C_2\Delta_{\bB}^k-C_3\Delta_{\bx}^{k+1}+C_4\Delta_{\bx}^k,
-\]
-where $\calQ^k:=\bigl\{\bx^k,\bB^k,\bLmbd^k,\bB^{k+1},\bB^{k-1},\bx^{k+1},\bx^{k-1}\bigr\},$ $\Delta_{\bx}^{k}:=\tfrac{1}{2}\|\bx^{k}-\bx^{k-1}\|^2$
-and $\Delta_{\bB}^{k}:=\tfrac{1}{2}\|\bB^{k}-\bB^{k-1}\|^2$.
-
- \bigskip
-
-\nii\textbf{Parameter setting:}
-\begin{equation}
-  \eta_k=\frac{\eta}{L_F},\quad \alpha_k=\alpha,\quad \beta_k=\beta,\quad \tau\le\frac{\sqrt{\tilde\delta}}{L_F},\quad b_k=b=c_b \red{T,} \quad \forall k \geq 1. \tag{S.1}
-\end{equation}
-\vspace{0.2cm}
-\begin{block}{Theorem 1 (DualHash-StoM)}
-Under AS.1 and condition (S.1), there exists $R\sim\mathrm{Unif}\{2,\dots,T+1\}$ such that $(\bx^R,\bB^R,\bLmbd^R)$ is a stochastic $\varepsilon$-critical point, provided that
-\[
-T=\left\lceil\frac{L_\Delta\Delta_1+C_\sigma\sigma^2/c_b}{\varepsilon^2}\right\rceil.
-\] Consequently, the total number of SFO calls is \blue{$\calO(\varepsilon^{-4})$}.
-\end{block}
-\end{frame}
-
-
-\begin{frame}{Oracle Complexity of DualHash-StoRM}
-\vspace{0.1cm}
-\small
-
-\nii\textbf{Lyapunov function:}
-\[
-\Psi_r(\calQ^k)=\calL(\bx^k,\bB^k,\bLmbd^k)-C_1\Delta_{\bB}^{k+1}+C_2\Delta_{\bB}^k-C_3\Delta_{\bx}^{k+1}.
-\]
-
-\nii\textbf{Parameter setting:}
-\begin{equation}
-  \eta_k=\frac{\eta}{\tilde L_F T^{1/3}},\quad \rho_k=\frac{8\rho\eta^2}{T^{2/3}},\quad \tau\le\frac{\sqrt{\tilde\delta}}{L_F},\quad b_1=c_b T^{1/3}, \quad b_k = \calO(1), \quad \forall k \geq 2.  \tag{S.2}
-\end{equation}
-
-\vspace{0.2cm}
-\begin{block}{Theorem 2 (DualHash-StoRM)}
-Under AS.1(i), (iii), AS.2 and condition (S.2), there exists $R\sim\mathrm{Unif}\{2,\dots,T+1\}$ such that $(\bx^R,\bB^R,\bLmbd^R)$ is a stochastic $\varepsilon$-critical point, provided that
-\[
-T=\left\lceil\frac{\bigl(\tilde L_\Delta\tilde\Delta_1+\tilde C_\sigma(\frac{\sigma^2}{4\rho\eta^2 c_b}+\frac{32\rho\eta^2\sigma^2}{b})\bigr)^{3/2}}{\varepsilon^3}\right\rceil.
-\] Consequently, the total number of SFO calls is \blue{$\calO(\varepsilon^{-3})$}.
-\end{block}
-\end{frame}
-
-
-\begin{frame}{Complexity Results}
-\vspace{0.1cm}
-
-\begin{center}
-\begin{tabular}{lccl}
-\toprule
-\textbf{Algorithm} & \textbf{Assumptions} & \textbf{Complexity} & \textbf{Remark} \\
-\midrule
-Mini-batch SGD \footnotemark[1] & AS.1 & $\calO(\varepsilon^{-4})$ & standard baseline \\
-SGD-VR \footnotemark[2] & AS.1, AS.2 & $\Omega(\varepsilon^{-3})$ & lower bound \\
-\midrule
-DualHash-StoM & AS.1 & $\calO(\varepsilon^{-4})$ & primal-dual \\
-DualHash-StoRM & AS.1, AS.2 & \blue{$\calO(\varepsilon^{-3})$} & matches lower bound \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\footnotetext[1]{Ghadimi S., Lan G., Zhang H. Mini-batch stochastic approximation methods for nonconvex stochastic composite optimization. Mathematical Programming, 2016, 155(1--2): 267--305.}
-\footnotetext[2]{Arjevani Y. et al. Lower bounds for non-convex stochastic optimization. Mathematical Programming, 2023, 199(1): 165--214.}
-
-\vspace{0.4cm}
-\begin{center}
-\blue{Note that despite tackling a multi-block problem, DualHash preserves this efficiency \blue{without degrading the dependence on $\varepsilon$}.}
-\end{center}
-\end{frame}
-
 
 \section{Numerical Experiments}
 
@@ -1000,43 +823,30 @@ DualHash-StoRM & AS.1, AS.2 & \blue{$\calO(\varepsilon^{-3})$} & matches lower b
 \small
 \vspace{0.1cm}
 
-We evaluate on \textbf{CIFAR-10}, \textbf{NUS-WIDE}, and \textbf{ImageNet-100} datasets, covering single-label, multi-label, and large-scale image retrieval settings.
+We evaluate on \textbf{CIFAR-10}, \textbf{NUS-WIDE}, and \textbf{ImageNet-100} datasets, covering single-label and multi-label image retrieval settings.
 
+\vspace{0.1cm}
 \begin{itemize}
 \item[\blue{$\blacktriangleright$}] \textbf{The W-regularized deep hashing problem.}
 {\footnotesize
 \begin{align*}
 \min_{\bx,\bB}\quad
--\frac{1}{|\mathcal{S}|}\sum_{s^o_{ij}\in\mathcal{S}}
-\left\{ 
-\log\!\left(1+e^{-\tilde\alpha s^o_{ij}s^h_{ij}}\right)+\frac{\mu}{2}\|\bx\|_2^2 \right\} +\frac{\gamma}{2n}\sum_{i=1}^n\|\bb_i-\bu_i\|_2^2
+&\frac{1}{|\mathcal{S}|}\sum_{s^o_{ij}\in\mathcal{S}}\Bigl[\log\bigl(1+e^{\kappa s^h_{ij}}\bigr)-\kappa\,s^o_{ij}s^h_{ij}\Bigr]
++\frac{\mu}{2}\|\bx\|^2\\
+&+\frac{\gamma}{2n}\sum_{i=1}^n\|\bb_i-\calD_i(\bx)\|_2^2
 +\sum_{i=1}^n\lambda\|\,|\bb_i|-\bm{1}\,\|_1,
-\end{align*}} where \(s^h_{ij}=\tfrac12\langle\bu_i,\bu_j\rangle\) denotes the
-pairwise similarity, \(\bu_i=\tanh(\bC(\bx;\ba_i))\) is the continuous network output,
-and \(\bb_i\) is an auxiliary code approximating the binary code; \(\mu>0\) ensures coercivity.
+\end{align*}}
+where $s^h_{ij}=\tfrac12\langle\calD_i(\bx),\calD_j(\bx)\rangle$, $s^o_{ij}=1$ if samples $i$ and $j$ share a label and $0$ otherwise,
+and $\calD_i(\bx)$ is the continuous code produced by a CNN followed by a fully connected hash layer.
 
-\item[\blue{$\blacktriangleright$}] \textbf{Baselines.} We compare with three groups of methods:
-(i) \textbf{SDH}~\blue{[SSLS15]} as the discrete hashing baseline;
-(ii) \textbf{W-type regularization methods}: DHN~\blue{[ZLWC16]}, DSH~\blue{[LWSC16]}, DTSH~\blue{[WSK16]}, and MDSHC~\blue{[WPL+23]};
-(iii) \textbf{quantization-error-oriented methods}: HashNet~\blue{[CLWY17]}, DSDH~\blue{[LSHT17]}, and OrthoHash~\blue{[HNZ+21]}.
+% \item[\blue{$\blacktriangleright$}] \textbf{Baselines.} We compare with three groups of methods:
+% (i) \textbf{SDH}~\blue{[SSLS15]} as the discrete hashing baseline;
+% (ii) \textbf{W-type regularization methods}: DHN~\blue{[ZLWC16]}, DSH~\blue{[LWSC16]}, DTSH~\blue{[WSK16]}, and MDSHC~\blue{[WPL+23]};
+% (iii) \textbf{quantization-error-oriented methods}: HashNet~\blue{[CLWY17]}, DSDH~\blue{[LSHT17]}, and OrthoHash~\blue{[HNZ+21]}.
 \item[\blue{$\blacktriangleright$}] \textbf{Backbones.} AlexNet and ResNet-50, with ELU (smooth) activation\footnote{The gradient of ELU is 1-Lipschitz continuous.}.
-\item[\blue{$\blacktriangleright$}] \textbf{Main Metrics.} mAP and quantization error.
+\item[\blue{$\blacktriangleright$}] \textbf{Main metrics.} mAP and quantization error.
 \end{itemize}
 \end{frame}
-
-
-% Original convergence-validation slide retained for reference.
-% \begin{frame}{Convergence Validation}
-% \vspace{0.1cm}
-% \begin{center}
-% \includegraphics[width=0.92\textwidth,height=0.72\textheight,keepaspectratio]{results_images/ex1_4figures_new.pdf}
-% \end{center}
-% \vspace{-0.1cm}
-% \begin{center}
-% \footnotesize Figure 2: Training loss and mAP curves of DualHash and baselines (64-bit) on CIFAR-10 and NUS-WIDE.
-% \end{center}
-% \end{frame}
-
 
 \begin{frame}{mAP Results: AlexNet}
 \vspace{0.1cm}
@@ -1061,11 +871,9 @@ MDSHC~\blue{[WPL+23]} & 0.8238 & 0.8350 & 0.8262 & 0.6452 & 0.6081 & 0.6493 \\
 \end{center}
 \vspace{0.02cm}
 \begin{itemize}
-%\item DualHash-StoM achieves the \blue{best mAP} across all selected code lengths on both datasets.
-\item At 64 bits, it improves mAP by \blue{1.84} percentage points over OrthoHash on CIFAR-10 and by \blue{9.55} percentage points over MDSHC on NUS-WIDE.
+\item At 64 bits, DualHash-StoM improves mAP over the strongest baseline in the paper by \blue{1.43} percentage points on CIFAR-10 (HashNet) and by \blue{0.77} on NUS-WIDE (DTSH).
 \end{itemize}
 \end{frame}
-
 
 \begin{frame}{mAP Results: ResNet-50}
 \vspace{0.1cm}
@@ -1086,51 +894,13 @@ MDSHC~\blue{[WPL+23]} & 0.9063 & 0.9227 & 0.7248 & 0.7758 & 0.8561 & 0.8657 \\
 \bottomrule
 \end{tabular}}
 \end{center}
-\vspace{0.25cm}
-\begin{itemize}
-\item DualHash-StoM exceeds the second-best method by \blue{0.57--1.90} percentage points across the six settings, averaging \blue{1.40} points.
-\end{itemize}
 \end{frame}
-
-
-% \begin{frame}{Retrieval Performance: CIFAR-10}
-% \vspace{0.05cm}
-% \begin{center}
-% % Shared legend extracted from Figure 6.2.
-% \includegraphics[width=0.76\textwidth,trim=200 264 200 0,clip]{results_images/ex2_4figures.pdf}
-% \\[-0.02cm]
-% \includegraphics[width=0.98\textwidth,trim=0 4 523 53,clip]{results_images/ex2_4figures.pdf}
-% \end{center}
-% \vspace{-0.06cm}
-% \begin{itemize}
-% \item \blue{P@topK:} DualHash-StoM maintains the highest precision for the most relevant retrieved neighbours.
-% \item \blue{P@r=2:} performance peaks at 32 bits and remains strong at longer code lengths.
-% \end{itemize}
-% \end{frame}
-
-
-% \begin{frame}{Retrieval Performance: NUS-WIDE}
-% \vspace{0.05cm}
-% \begin{center}
-% % Shared legend extracted from Figure 6.2.
-% \includegraphics[width=0.76\textwidth,trim=200 264 200 0,clip]{results_images/ex2_4figures.pdf}
-% \\[-0.02cm]
-% \includegraphics[width=0.98\textwidth,trim=523 4 0 53,clip]{results_images/ex2_4figures.pdf}
-% \end{center}
-% \vspace{-0.06cm}
-% \begin{itemize}
-% \item \blue{P@topK:} DualHash-StoM preserves the best precision across the top-ranked results.
-% \item \blue{P@r=2:} DualHash-StoM remains competitive across 32--64-bit codes on the multi-label dataset.
-% \end{itemize}
-% \end{frame}
-
 
 \begin{frame}{Quantization Error}
 \vspace{-0.40cm}
 \begin{center}
   \includegraphics[width=0.95\textwidth,height=0.67\textheight,keepaspectratio,
     trim=0 160 1000 90,clip]{results_images/quantization_error_further_analysis.pdf}
-  % \vspace{0.03cm}
   \par\vspace{-0.02cm}
   {\footnotesize Note: Lower is better for quantization error.}
 \end{center}
@@ -1139,139 +909,24 @@ MDSHC~\blue{[WPL+23]} & 0.9063 & 0.9227 & 0.7248 & 0.7758 & 0.8561 & 0.8657 \\
 {\small
 \begin{itemize}
 \item DualHash achieves \blue{consistently low quantization errors} across different bit lengths compared with the evaluated methods.
-\item This stems from the \blue{dual-space reformulation}: convexity of $h^*$ yields optimization advantages over the nonconvex primal.
 \end{itemize}
 }
 \end{frame}
-
-
-% \begin{frame}{Parameter Sensitivity}
-% \vspace{0.1cm}
-
-% \begin{center}
-% \includegraphics[width=0.88\textwidth,height=0.68\textheight,keepaspectratio]{results_images/sensitivity_2datasets.pdf}
-% \end{center}
-
-% \vspace{-0.1cm}
-% \begin{itemize}
-% \item DualHash-StoM is \blue{robust} across
-% $\eta\in\{10^{-5},10^{-3},10^{-2},1\}$ and $\gamma\in\{0.3,3,30,100\}$.
-% \item The 64-bit mAP variation is below $3\%$ on CIFAR-10 and below $8\%$ on NUS-WIDE.
-% \end{itemize}
-% \end{frame}
-
-%\section{Summary}
 
 \begin{frame}{Summary}
 \vspace{0.1cm}
 
 \begin{itemize}
-\item[\blue{$\bullet$}] \textbf{DualHash:} a stochastic primal-dual algorithm for deep hashing via Fenchel duality.
-\begin{itemize}
-\item Handles \blue{nonsmooth W-type regularization} with nonlinear composition.
-\item Closed-form dual proximal update bypasses the intractable $\prox_{h\circ\bD}$.
-\item Oracle complexity results:
-\[
-\text{DualHash-StoM:}\ \calO(\varepsilon^{-4}),\qquad
-\text{DualHash-StoRM:}\ \calO(\varepsilon^{-3}).
-\]
-\end{itemize}
-\item  {Future work}
-\begin{itemize}
- \item Extend the decoupling-dual-structure principle to quantization-aware training of low-bit neural networks.
-\item Characterize the gap between stationary points of (P) and the original composite problem as penalty parameter $\gamma\to\infty$.
+  \setlength{\itemsep}{0.3cm}
+  \item[\blue{$\bullet$}] \textbf{Stationarity:} without requiring $h=h^{**}$, the residual of the original objective is bounded by the optimization error and the quantization error.
+  \item[\blue{$\bullet$}] \textbf{W-type regularizers:} convex envelopes and conjugates in unified form.
+  \item[\blue{$\bullet$}] \textbf{Complexity:} $\calO(\varepsilon^{-4})$ for DualHash-StoM and $\calO(\varepsilon^{-3})$ for DualHash-StoRM.
 \end{itemize}
 
-\end{itemize}
-
- 
-
- 
-
- 
-
-\end{frame}
-
-
-\begin{frame}[t]{Co-authors}
-\small
-\vspace{0.5cm}
-
-\begin{columns}[T,onlytextwidth]
-  \column{0.48\textwidth}
-  \centering
-  \begin{minipage}[c][3.2cm][c]{0.68\linewidth}
-    \centering
-    \includegraphics[height=3.0cm,keepaspectratio]{figures/liluxuan.jpg}
-  \end{minipage}
-
-  \vspace{0.28cm}
-  {\large Luxuan Li}\par
-  \vspace{0.08cm}
-  {\normalsize Third-year Ph.D. student}\par
-  \vspace{0.04cm}
-  {\normalsize School of Mathematical Sciences}\par
-  \vspace{0.04cm}
-  {\normalsize Beihang University}\par
-
-  \column{0.48\textwidth}
-  \centering
-  \begin{minipage}[c][3.2cm][c]{0.68\linewidth}
-    \centering
-    \includegraphics[height=3.0cm,keepaspectratio]{figures/wangxiao.png}
-  \end{minipage}
-
-  \vspace{0.28cm}
-  {\large Prof. Xiao Wang}\par
-  \vspace{0.08cm}
-  {\normalsize School of Computer Science and Engineering}\par
-  \vspace{0.04cm}
-  {\normalsize Sun Yat-Sen University}\par
-\end{columns}
-
-\bigskip 
-
-
-\centering
 \vfill
-{\Huge\blue{Thank You!}}\\[0.45cm]
-\vfill
-
-{
-\noindent\textsuperscript{1} Luxuan Li, Xiao Wang, and Chunfeng Cui. \emph{DualHash: A Stochastic Primal-Dual Algorithm with Theoretical Guarantee for Deep Hashing}. arXiv preprint \href{https://arxiv.org/abs/2510.18218}{arXiv:2510.18218}.}
+{\footnotesize
+[Li--Wang--Cui 2026] Luxuan Li, Xiao Wang, and Chunfeng Cui. \emph{DualHash: Stochastic Primal-Dual Algorithms for W-Type Regularized Deep Hashing}. arXiv preprint \href{https://arxiv.org/abs/2510.18218}{arXiv:2510.18218}.\par}
+\vspace{0.1cm}
 \end{frame}
-
-% \begin{frame}
-% \centering
-% \vfill
-% {\Huge\blue{Thank You!}}\\[0.45cm]
-% \vfill
-% \end{frame}
-
-
-% \begin{frame}[t]{References}
-% \begin{itemize}
-% \item[\textbf{[1]}] Chambolle A., Pock T. A first-order primal-dual algorithm for convex problems with applications to imaging. Journal of Mathematical Imaging and Vision, 2011, 40(1): 120--145.
-% \item[\textbf{[2]}] Bai Y. et al. ProxQuant: Quantized neural networks via proximal operators. ICLR, 2019.
-% \item[\textbf{[3]}] Davis D., Drusvyatskiy D. Stochastic model-based minimization of weakly convex functions. SIAM J. Optim., 2019, 29(1): 207--239.
-% \item[\textbf{[4]}] Bolte J. et al. Nonconvex Lagrangian-based optimization: Monitoring schemes and global convergence. Math. Oper. Res., 2018, 43(4): 1210--1232.
-% \item[\textbf{[5]}] Zhu D. et al. A first-order primal-dual method for nonconvex constrained optimization based on the augmented Lagrangian. Math. Oper. Res., 2024, 49(1): 125--150.
-% \item[\textbf{[6]}] Chen X. et al. Convergence of three-block ADMM for weakly convex optimization problems. SIAM J. Imaging Sci., 2025, 18(1): 449--493.
-% \item[\textbf{[7]}] Yao Y. et al. A note on complexity for two classes of structured non-smooth non-convex compositional optimization. arXiv:2411.14342, 2024.
-% \end{itemize}
-% \end{frame}
-
-% \begin{frame}[t]{References}
-% \begin{itemize}
-% \item[\textbf{[8]}] Zhang H. et al. Complexity and convergence analysis of a single-loop SDCAM for Lipschitz composite optimization and beyond. arXiv:2512.24059, 2025.
-% \item[\textbf{[9]}] Shen F. et al. Supervised discrete hashing. CVPR, 2015: 37--45.
-% \item[\textbf{[10]}] Zhu H. et al. Deep hashing network for efficient similarity retrieval. AAAI, 2016: 2415--2421.
-% \item[\textbf{[11]}] Wang L. et al. Deep hashing with minimal-distance-separated hash centers. CVPR, 2023: 23455--23464.
-% \item[\textbf{[12]}] Guo J. Preconditioned primal--dual gradient methods for nonconvex composite and finite-sum optimization. AIMS Mathematics, 2026, 11(1): 2188--2226.
-% \item[\textbf{[13]}] Hertrich J., Steidl G. Inertial stochastic PALM and applications in machine learning. Sampling Theory, Signal Processing, and Data Analysis, 2022, 20(1): Article 4.
-% \item[\textbf{[14]}] Jiang B., Lin T., Ma S., Zhang S. Structured nonconvex and nonsmooth optimization: Algorithms and iteration complexity analysis. Computational Optimization and Applications, 2019, 72(1): 115--157.
-% \end{itemize}
-% \end{frame}
-
 
 \end{document}

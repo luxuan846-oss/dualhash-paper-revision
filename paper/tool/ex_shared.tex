@@ -10,7 +10,7 @@
 \usepackage{etoolbox}
 % keep algorithm frames black even when the float lands after colored text
 \makeatletter
-\g@addto@macro\fs@ruled{\def\@fs@pre{\color{black}\hrule height.8pt depth0pt \kern2pt}}
+\g@addto@macro\fs@ruled{\def\@fs@pre{\begingroup\color{black}\hrule height.8pt depth0pt \kern2pt}\def\@fs@post{\kern2pt\hrule\relax\endgroup}}
 \makeatother
 \AtBeginEnvironment{algorithmic}{%
   \setlength{\abovedisplayskip}{3pt}%
@@ -200,9 +200,9 @@
 \newcommand{\bfX}{\bm{\fX}}
 
 % 颜色注释命令
-\newcommand{\commyy}[1]{{\color{red}(yy: #1)}}
+\newcommand{\commyy}[1]{{(yy: #1)}}
 \newcommand{\blue}[1]{{\color{blue}#1}}
-\newcommand{\red}[1]{\begin{color}{red}#1\end{color}}
+\newcommand{\red}[1]{#1}
 
 % SIAM定理环境（编号拆分）
 % theorem: 保持模板默认按 section 编号

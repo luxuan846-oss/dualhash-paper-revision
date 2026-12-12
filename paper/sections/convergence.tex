@@ -7,7 +7,7 @@ Given $\varepsilon>0$, a random point $(\bx,\bB,\bLmbd)$
 \blue{is called an \emph{$\varepsilon$-KKT point} if}
 \begin{equation}
 \label{equ:esp}
-\mathbb{E}\big[\operatorname{dist}^{2}\big(\bm{0},\blue{\mathcal{K}}(\bx,\bB,\bLmbd)\big)\big]
+\mathbb{E}[\operatorname{dist}^{2}(\bm{0},\blue{\mathcal{K}}(\bx,\bB,\bLmbd))]
 \leq\varepsilon^2.
 \end{equation}
 \blue{Let $T$ denote the maximum number of iterations. Under the mini-batch sampling scheme
@@ -20,7 +20,7 @@ given the past and $\mathbb E[\cdot]$ for the total expectation. All equalities 
 inequalities involving $\mathbb E_k[\cdot]$ are understood to hold almost surely.} 
 
 For the complexity analysis, we retain Assumption~\ref{Ass: basic regularity} from
-Section~\ref{Section: Problem Reformulation}. \blue{Throughout this section, assume that $h$ is the $\ell_1$ W-regularizer or, more generally, a W-type regularizer with $\operatorname{dom}\phi^*\subseteq[-\lambda,\lambda]$ (\Cref{Section: Problem Reformulation}).} \blue{Let $L_F:=L_f+\lambda\sqrt{nd}\,L_{\nabla\mathcal{D}}+\frac{\gamma}{n}\bigl(2L_{\nabla\mathcal{D}}C_{\mathcal{D}}+G_{\mathcal{D}}^2+1\bigr)$. Under the prescribed initialization and step sizes, $F$ is $L_F$-smooth along the iterates (\blue{\Cref{app:smoothness-discussion}}), which is essential for our analysis.} \blue{The same appendix shows that $\|\bB^k\|\le R_B$ for all $k\ge1$, where $R_B:=C_{\mathcal{D}}+n\lambda\sqrt{nd}/\gamma$.} We then impose the following stochastic-oracle assumption on Problem \eqref{Prop: block-wise regularized problem} used in this section.
+Section~\ref{Section: Problem Reformulation}. \blue{Throughout this section, assume that $h$ is the $\ell_1$ W-regularizer or, more generally, a W-type regularizer with $\operatorname{dom}\phi^*\subseteq[-\lambda,\lambda]$.} \blue{Let $L_F:=L_f+\lambda\sqrt{nd}\,L_{\nabla\mathcal{D}}+m(2L_{\nabla\mathcal{D}}C_{\mathcal{D}}+G_{\mathcal{D}}^2+1)$. By \Cref{app:smoothness-discussion}, under the prescribed initialization and step sizes, $F$ is $L_F$-smooth along the iterates and $\|\bB^k\|\le R_B:=C_{\mathcal{D}}+\lambda\sqrt{nd}/m$ for all $k\ge1$.} We then impose the following stochastic-oracle assumption on Problem \eqref{Prop: block-wise regularized problem}.
 \begin{assumption}
 \label{Ass: main assumptions}
 \leavevmode
@@ -33,10 +33,8 @@ Section~\ref{Section: Problem Reformulation}. \blue{Throughout this section, ass
     \end{align}
 \end{assumption}
 
-Our analysis aims to bound $\mathbb{E}\big[\blue{\operatorname{dist}^{2}\big(\bm{0},\mathcal{K}(\bx,\bB,\bLmbd)\big)}\big]$. 
-\blue{The presence of dual variables $\bLmbd$ makes it difficult to establish a descent property for the Lagrangian $\calL$.}\label{loc:q40}
-
-To this end, we construct suitable Lyapunov functions (see \eqref{Eq: the Lyapunov function in SGDM} and \eqref{Eq: the Lyapunov function in STORM}) to obtain the approximate descent property. We first analyze the dual dynamics by establishing bounds on $\|\bLmbd^{k+1}-\bLmbd^k\|^2$ in terms of the primal residuals, enabling the Lyapunov construction \blue{(\Cref{Lemma: dual boundedness})}.
+Our analysis aims to bound $\mathbb{E}[\blue{\operatorname{dist}^{2}(\bm{0},\mathcal{K}(\bx,\bB,\bLmbd))}]$. 
+\blue{The presence of dual variables $\bLmbd$ makes it difficult to establish a descent property for the Lagrangian $\calL$.}\label{loc:q40} To this end, we construct suitable Lyapunov functions defined in \eqref{Eq: the Lyapunov function in SGDM} and \eqref{Eq: the Lyapunov function in STORM} to obtain the approximate descent property. We first analyze the dual dynamics\blue{: \Cref{Lemma: dual boundedness} bounds} $\|\bLmbd^{k+1}-\bLmbd^k\|^2$ in terms of the primal residuals, \blue{which enables} the Lyapunov construction.
 
 Next, we analyze how the Lagrangian function $\calL$ changes
 during the updates of primal and dual variables in one iteration. The total change can be decomposed as:
@@ -51,10 +49,10 @@ Since the updates of $\bB$ and $\bLmbd$ are common to Algorithms~\ref{alg:our_al
 \]
 
 We now analyze the stochastic $\bx$-updates, which \blue{introduce} algorithm-specific challenges:
-as \eqref{Eq: dual boundedness} and \blue{\eqref{item: B and Lambda}} show, randomness in the $\bx$-updates propagates to the $\bB$- and $\bLmbd$-updates, necessitating careful parameter tuning and the construction of Lyapunov functions. We present the key lemmas and complexity results of both algorithms below.
+as \eqref{Eq: dual boundedness} and \blue{\eqref{item: B and Lambda}} show, randomness in the $\bx$-updates propagates to the $\bB$- and $\bLmbd$-updates, necessitating careful parameter tuning and the construction of Lyapunov functions. In the following, we present the key lemmas and complexity results of both algorithms;\label{loc:roadmap-ref} \blue{the analysis roadmap is summarized in \Cref{fig:complexity-roadmap}, which traces how the common lemmas in \Cref{app:complexity-auxiliary-results} and the algorithm-specific lemmas in \Cref{app:stom-complexity,app:storm-complexity} lead to \Cref{Theorem: the oracle complexity in SGDM,Theorem: the oracle complexity in STORM}.}
 \subsection{Oracle Complexity of DualHash-StoM}
 \label{Section: complexity of StoM}
-\blue{We now present the oracle complexity of DualHash-StoM for finding an $\varepsilon$-KKT point, with the detailed analysis deferred to \Cref{app:stom-complexity}.} To handle the \blue{oscillations of the Lagrangian function $\calL$}, we \blue{first set the parameters of \Cref{alg:our_algorithm_sgdm} as}\label{loc:stom-param-a}
+\blue{We now present the oracle complexity of DualHash-StoM for finding an $\varepsilon$-KKT point, with the detailed analysis deferred to \Cref{app:stom-complexity}.} \blue{We first set the parameters of \Cref{alg:our_algorithm_sgdm} as}\label{loc:stom-param-a}
 \begin{equation}
     \label{Eq: the parameters conditions of dualhash-sgdm in suppl}
     \eta_{k}= \frac{\eta}{L_{F}},\quad \alpha_{k}= \alpha,\quad \beta_{k}= \beta,\quad \blue{0<\tau<\frac{\sqrt{30}-2}{13L_F}},\quad \blue{\eta=\frac{(1 - 2\alpha - \nu)/2}{\frac{\bar{L}_{F}}{L_{F}} + \frac{(1 + \nu)\beta^{2}}{(1 - \alpha)\alpha}}},
@@ -76,7 +74,7 @@ where \blue{$\bar{L}_F:=2L_F+K_3+K_4$ with $K_1,\ldots,K_4$ given in \Cref{Lemma
         C_{3} &= K_{4},\\
         C_{4} &= \frac{\bar{L}_F + \frac{2L_F \beta^2}{\alpha}}{1 - 2\alpha - \nu}.
     \end{cases}
-\end{align}\blue{$\Psi_m$ is bounded below by some $\Psi_m^*>-\infty$ independent of $T$ (see \Cref{Lemma: lower bound of Psi_m}); for a deterministic initial point, define $\Delta_1:=\calL(\bx^1,\bB^1,\bLmbd^1)-\Psi_m^*$.}
+\end{align}\blue{By \Cref{Lemma: lower bound of Psi_m}, $\Psi_m$ is bounded below by some $\Psi_m^*>-\infty$ independent of $T$; for a deterministic initial point, define $\Delta_1:=\calL(\bx^1,\bB^1,\bLmbd^1)-\Psi_m^*$.}
 The construction yields the following in-expectation approximate sufficient
 descent property of \blue{$\{\Psi_m(\mathcal{Q}^{k})\}$}.
 \begin{lemma}[Approximate sufficient descent of $\Psi_m$]
@@ -144,7 +142,7 @@ There exists $L_{F} > 0$ such that \blue{for all $\bx, \bx' \in \RR^{q}$ and $\b
     \blue{0<\eta\le\min\Bigl\{\frac12,\frac{1}{4\sqrt{\rho}}\Bigr\}},
     \label{Eq: the parameters conditions in dualhash-storm}
 \end{align} 
-where \blue{$\tilde{L}_F:=L_F+K_3+K_4$,} $\eta$ and $\rho$ are positive constants independent of $T$, \blue{$b\in\{1,\ldots,n\}$ is an integer, and $G:=1753\,G_{\mathcal{D}}^{2}$ (see \Cref{lem:auxiliary-tracking}).}\label{loc:storm-param-b} We \blue{then} introduce the following Lyapunov function of \Cref{alg:our_algorithm_storm}:
+where \blue{$\tilde{L}_F:=L_F+K_3+K_4$,} $\eta$ and $\rho$ are positive constants independent of $T$, \blue{$b\in\{1,\ldots,n\}$ is an integer, and $G:=1753\,G_{\mathcal{D}}^{2}$.}\label{loc:storm-param-b} We \blue{then} introduce the following Lyapunov function of \Cref{alg:our_algorithm_storm}:
 % and sequence specific to \Cref{alg:our_algorithm_storm}:
 \begin{align}
     \Psi_r(\mathcal{Q}^{k}) &= \calL(\bx^{k}, \bm{B}^{k}, \bLmbd^{k})
@@ -157,7 +155,7 @@ where \blue{$\tilde{L}_F:=L_F+K_3+K_4$,} $\eta$ and $\rho$ are positive constant
 \end{align}
 where $C_1$, $C_2$, and $C_3$, which are independent of $k$, are chosen as in
 \eqref{Eq: the coefficients of the Lyapunov function in SGDM}. 
-\blue{Similarly, \blue{the augmented potential $\EE[\Psi_r(\calQ^k)]+\frac{\eta_T}{\rho_T}\EE\|\be^k\|^2$} is bounded below by some $\Psi_r^{*}>-\infty$ independent of $T$ (see \Cref{Lemma: lower bound of W}); define $\tilde{\Delta}_{1}:=\calL(\bx^{1},\bB^{1},\bLmbd^{1})-\Psi_r^{*}$.}
+\blue{Similarly, \Cref{Lemma: lower bound of W} shows that \blue{the augmented potential $\EE[\Psi_r(\calQ^k)]+\frac{\eta_T}{\rho_T}\EE[\|\be^k\|^2]$} is bounded below by some $\Psi_r^{*}>-\infty$ independent of $T$; define $\tilde{\Delta}_{1}:=\calL(\bx^{1},\bB^{1},\bLmbd^{1})-\Psi_r^{*}$.}
 
 In the next lemma, we establish an \blue{in-expectation} approximate sufficient descent property
 of $\Psi_r$, with the proof provided in \blue{\Cref{app:storm-descent-proof}}.
@@ -219,11 +217,11 @@ with \blue{$\tilde{L}_{\Delta}$ and $\tilde{C}_{\sigma}$ from \Cref{Lemma: conve
 \begin{corollary}\label{cor:original-stationarity}
 Under the assumptions of \Cref{Theorem: the oracle complexity in SGDM} (resp.\ \Cref{Theorem: the oracle complexity in STORM}), \blue{let $(\bx^R,\bB^R,\bLmbd^R)$ be the output of \Cref{alg:our_algorithm_sgdm} (resp.\ \Cref{alg:our_algorithm_storm}), obtained with} $\calO(\varepsilon^{-4})$ (resp.\ $\calO(\varepsilon^{-3})$) SFO calls. Then $\bx^R$ is $(\delta_R,\varepsilon_R)$-near-stationary for \blue{Problem~\eqref{Eq: the primal deep hashing problem}}, where \blue{$\delta_R$ and $\varepsilon_R$ are the bounds of \Cref{prop:original-certificate} at $(\bx^R,\bB^R,\bLmbd^R)$ with $L=L_0$, and satisfy
 \begin{align*}
-\EE\,\delta_R &\le\sqrt{\frac{2}{L_0}}\Bigl(\sqrt{\kappa}\,\varepsilon+\sqrt{\EE\,h\bigl(\mathcal{D}(\bx^R)\bigr)}\Bigr),\\
-\EE\,\varepsilon_R &\le\Bigl(\sqrt{1+G_{\mathcal{D}}^2}+2\sqrt{2\kappa L_0}\Bigr)\varepsilon+2\sqrt{2L_0\,\EE\,h\bigl(\mathcal{D}(\bx^R)\bigr)},
+\EE[\delta_R] &\le\sqrt{\frac{2}{L_0}}\Bigl(\sqrt{\kappa}\,\varepsilon+\sqrt{\EE[h(\mathcal{D}(\bx^R))]}\Bigr),\\
+\EE[\varepsilon_R] &\le\Bigl(\sqrt{1+G_{\mathcal{D}}^2}+2\sqrt{2\kappa L_0}\Bigr)\varepsilon+2\sqrt{2L_0\,\EE[h(\mathcal{D}(\bx^R))]},
 \end{align*}
 with $\kappa$ and $L_0$ given in \Cref{prop:original-certificate}.}
 \end{corollary}
 \endgroup
 
-\blue{\Cref{cor:original-stationarity} makes \Cref{prop:original-certificate} concrete for the algorithm output: the optimization error is reduced to $\calO(\varepsilon)$ at the oracle complexities of \Cref{Theorem: the oracle complexity in SGDM,Theorem: the oracle complexity in STORM}, whereas the structural error is determined by the quantization error of the output, which is inherent to continuous relaxation (\Cref{Section: Introduction}). In particular, for the $\ell_1$ W-regularizer, $\bx^R$ is \blue{$(\delta_R,\varepsilon_R)$-near-stationary for Problem~\eqref{Eq: the primal deep hashing problem}, with $\EE\delta_R=\calO(\varepsilon)$ and $\EE\varepsilon_R=\calO(\varepsilon)$,} whenever $\lambda\,\EE\,Q_1(\bx^R)=\calO(\varepsilon^2)$, \blue{i.e., when the expected quantization error is sufficiently small.}}
+\blue{\Cref{cor:original-stationarity} makes \Cref{prop:original-certificate} concrete for the algorithm output: the optimization error is reduced to $\calO(\varepsilon)$ at the oracle complexities of \Cref{Theorem: the oracle complexity in SGDM,Theorem: the oracle complexity in STORM}, whereas the structural error is determined by the quantization error of the output, which is inherent to continuous relaxation. In particular, for the $\ell_1$ W-regularizer, $\bx^R$ is \blue{$(\delta_R,\varepsilon_R)$-near-stationary for Problem~\eqref{Eq: the primal deep hashing problem}, with $\EE[\delta_R]=\calO(\varepsilon)$ and $\EE[\varepsilon_R]=\calO(\varepsilon)$,} whenever $\lambda\,\EE[Q_1(\bx^R)]=\calO(\varepsilon^2)$, \blue{i.e., when the expected quantization error is sufficiently small.}}

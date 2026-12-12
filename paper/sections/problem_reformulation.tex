@@ -63,17 +63,45 @@ are standard in deep hashing~\cite{liuDeepSupervisedHashing,yuanCentralSimilarit
 yin2026crh}. Their formulas differ, but our analysis depends only on their common
 shape, which we formalize next.
 \begin{definition}[W-type regularizer]\label{def:wtype}
-Let \(\phi:\mathbb{R}\to[0,+\infty)\). For \(\bz\in\mathbb{R}^{d}\) and \(\bZ\in\mathbb{R}^{n\times d}\), define \(h(\bz):=\sum_{j=1}^{d}\phi(z_j)\) and \(h(\bZ):=\sum_{i=1}^{n}\sum_{j=1}^{d}\phi(z_{ij})\); with a slight abuse of notation, \(h\), \(h^*\), and \(h^{**}\) refer to both the vector and the matrix cases. We call \(h\) a \emph{W-type regularizer} if \(\phi\) satisfies:
+Let \(\phi:\mathbb{R}\to[0,+\infty)\). For \(\bz\in\mathbb{R}^{d}\) and \(\bZ\in\mathbb{R}^{n\times d}\), define \(h(\bz):=\sum_{j=1}^{d}\phi(z_j)\) and \(h(\bZ):=\sum_{i=1}^{n}\sum_{j=1}^{d}\phi(z_{ij})\). We call \(h\) a \emph{W-type regularizer} if \(\phi\) satisfies:
 \begin{enumerate}[label=\textup{(W\arabic*)}]
   \item\label{W1} \(\phi\) is even and continuous, and \(\phi(t)=0\) if and only if \(t\in\{-1,1\}\);
   \item\label{W2} \(\phi\) is convex on \([1,+\infty)\);
   \item\label{W3} \(\phi\) decreases at a nonvanishing rate on \([0,1)\): for every \(\theta\in(0,1)\) there exists \(c_{\theta}>0\) such that \(\phi(s)-\phi(t)\ge c_{\theta}(t-s)\) for all \(0\le s<t\le\theta\).
 \end{enumerate}
 \end{definition}
-Condition~\ref{W1} fixes the W shape and, together with \ref{W2}, makes $\phi$ nondecreasing on $[1,+\infty)$, which determines the convex envelope and the conjugate below; \ref{W3} excludes flat pieces in $(-1,1)$, so that $\phi$ has no stationary point there, which yields the stationarity characterization in \Cref{prop:transfer}. We list representative W-type regularizers from the deep hashing literature together with their conjugates in \Cref{tab:wtype}. Throughout the paper, we refer to this as the $\ell_1$ W-regularizer, which is also the regularizer used in our experiments, defined by
-\begin{equation}\label{eq:l1-w-regularizer}
-h(\bz)=\lambda\bigl\||\bz|-\mathbf{1}\bigr\|_1.
-\end{equation}\Cref{fig:w-conj-prox} illustrates this regularizer.
+Condition~\ref{W1} fixes the W shape and, together with \ref{W2}, makes $\phi$ nondecreasing on $[1,+\infty)$, which determines the convex envelope and the conjugate below; \ref{W3} excludes flat pieces in $(-1,1)$, so that $\phi$ has no stationary point there, which yields the stationarity characterization in \Cref{prop:transfer}. We list representative W-type regularizers from the deep hashing literature together with their conjugates in \Cref{tab:wtype}. Its first entry, $h(\bz)=\lambda\bigl\||\bz|-\mathbf{1}\bigr\|_1$, is called the \emph{$\ell_1$ W-regularizer} and is illustrated in \Cref{fig:w-conj-prox}.
+\begin{table}[!t]
+\centering
+\color{blue}
+\captionsetup{labelfont={bf,color=blue},labelsep=period,textfont={color=blue}}
+\caption{Representative W-type regularizers $h(\bz)=\sum_{j=1}^{d}\phi(z_j)$.}
+\label{tab:wtype}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.4}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{@{}ccccc>{\centering\arraybackslash}m{2.2cm}@{}}
+\toprule
+\(\phi(t)\) & \(\partial\phi(0)\) & \(\phi^*(y)\) & \(\operatorname{dom}\phi^*\) & \(\operatorname{prox}_{\tau^{-1}\phi^*}(v)\) & Relation to \(Q_1\)\\
+\midrule
+{\renewcommand{\arraystretch}{1}\begin{tabular}[c]{@{}c@{}}\(\lambda\bigl||t|-1\bigr|\)\\\cite{liuDeepSupervisedHashing,wang2023deep,bai2019proxquant}\end{tabular}}
+ & \(\{\pm\lambda\}\) & \(|y|\) & \([-\lambda,\lambda]\)
+ & \(\operatorname{clip}(\operatorname{sgn}(v)(|v|-\tau^{-1})_+)\) & $h(\mathcal{D}(\bx))=\lambda Q_1(\bx)$\\
+\addlinespace[3pt]
+{\renewcommand{\arraystretch}{1}\begin{tabular}[c]{@{}c@{}}\(\lambda\bigl||t|-1\bigr|^2\)\\\cite{wang2016DTSH,he2025mambahash,semanticHashCenters2025,yin2026crh,bai2019proxquant}\end{tabular}}
+ & \(\{\pm2\lambda\}\) & \(|y|+\frac{y^2}{4\lambda}\) & \(\mathbb{R}\)
+ & \(\operatorname{sgn}(v)\frac{(|v|-\tau^{-1})_+}{1+\tau^{-1}/(2\lambda)}\)
+ & {\scriptsize $h(\mathcal{D}(\bx))\le\lambda\max\{1,C_{\mathcal{D}}-1\}Q_1(\bx)$}\\
+\midrule
+{\renewcommand{\arraystretch}{1}\begin{tabular}[c]{@{}c@{}}\(\lambda\log\cosh(|t|-1)\)\\\cite{zhuDeepHashingNetwork2016,yuanCentralSimilarityQuantization2020}\end{tabular}}
+ & \(\{\pm\lambda\tanh1\}\)
+ & \(|y|+\lambda\psi(|y|/\lambda)\)
+ & \([-\lambda,\lambda]\) & \textemdash & $h(\mathcal{D}(\bx))\le\lambda Q_1(\bx)$\\
+\bottomrule
+\end{tabular}}
+\parbox{\linewidth}{\scriptsize
+\textbf{Notes}: \(\lambda>0\) and \(\psi(u):=\frac12[(1+u)\log(1+u)+(1-u)\log(1-u)]\). \blue{$\operatorname{clip}$ denotes projection onto $[-\lambda,\lambda]$.} In the proximal-mapping column, `\textemdash' indicates that no closed-form expression is available.}
+\end{table}
 \begin{remark}
 {The structural results in \Cref{Section: Methodology} hold for every W-type regularizer, whereas the algorithms, the complexity analysis, and the experiments use the $\ell_1$ W-regularizer, which has a \emph{compact dual domain}, i.e., $\operatorname{dom}\phi^*=[-\lambda,\lambda]$.}
 \end{remark}
@@ -82,7 +110,7 @@ For general W-type regularizers, the convex envelope and the conjugate admit the
 \begin{lemma}\label{lem:wtype-conj}
 Let \(\phi:\mathbb{R}\to[0,+\infty)\) satisfy \ref{W1}--\ref{W2}. Then it holds that
 \begin{enumerate}[label=\textup{(\alph*)}]
-\item \(\phi^{**}(t)=\phi\bigl(\max\{|t|,1\}\bigr)\) for all \(t\in\mathbb{R}\); in particular, \(\phi^{**}(t)=\phi(t)\) if and only if \(|t|\ge1\);
+\item \(\phi^{**}(t)=\phi(\max\{|t|,1\})\) for all \(t\in\mathbb{R}\); in particular, \(\phi^{**}(t)=\phi(t)\) if and only if \(|t|\ge1\);
 \item \(\phi^*\) is proper, lower semicontinuous, convex, and even; \(\phi^*(y)\ge|y|\) for all \(y\); and \(\operatorname{dom}\phi^*\) has nonempty interior.
 \end{enumerate}
 Consequently, \(h^*(\bLmbd)=\sum_{i,j}\phi^*(\Lambda_{ij})\), \(h^{**}(\bB)=\sum_{i,j}\phi^{**}(b_{ij})\), and \(h(\bB)=h^{**}(\bB)\) if and only if \(|b_{ij}|\ge1\) for all \(i,j\).
@@ -153,7 +181,7 @@ Consequently, \(h^*(\bLmbd)=\sum_{i,j}\phi^*(\Lambda_{ij})\), \(h^{**}(\bB)=\sum
     \end{scope}
 \end{tikzpicture}
 }
-\caption{The $\ell_1$ W-regularizer~\eqref{eq:l1-w-regularizer}, drawn with $\lambda=\tau^{-1}=1$: (a) the scalar W-type regularizer $\phi$, (b) its conjugate $\phi^*$, finite on $[-\lambda,\lambda]$, and (c) the proximal mapping of $\phi^*$.}
+\caption{The $\ell_1$ W-regularizer, drawn with $\lambda=\tau^{-1}=1$: (a) the scalar W-type regularizer $\phi$, (b) its conjugate $\phi^*$, finite on $[-\lambda,\lambda]$, and (c) the proximal mapping of $\phi^*$.}
 \label{fig:w-conj-prox}
 \vspace{-2ex}
 \end{figure}
@@ -166,40 +194,39 @@ With the W-type regularizer \(h\) \blue{defined in \Cref{def:wtype}}, the model 
 \min_{\bx \in \RR^{\blue{q}}} \quad \blue{J_0(\bx):=}\frac{1}{n}\sum_{i=1}^n f_i(\bx) + \sum_{i=1}^n h(\blue{\calD_i}(\bx)),
 \tag{\blue{P0}}
 \end{align}where
-\blue{\(f_i(\bx):=\ell_{s,i}\!\left(\mathcal{D}(\bx)\right)+\frac{\mu}{2}\|\bx\|^2\) with \(\mu>0\), and \(\ell_{s,i}:\RR^{n\times d}\to\RR\) is a similarity-preserving loss (e.g., pairwise cross-entropy~\cite{zhuDeepHashingNetwork2016}).}
-
-\blue{Following~\cite{bai2019proxquant}, we define the $\ell_1$ quantization error in deep hashing problems as follows:
+\blue{\(f_i(\bx):=\ell_{s,i}(\mathcal{D}(\bx))+\frac{\mu}{2}\|\bx\|^2\) with \(\mu>0\), and \(\ell_{s,i}:\RR^{n\times d}\to\RR\) is a similarity-preserving loss such as the pairwise cross-entropy loss~\cite{zhuDeepHashingNetwork2016}.} \blue{Following~\cite{bai2019proxquant}, we define the $\ell_1$ quantization error in deep hashing problems as follows:
 \begin{equation}
 \label{eq:quantization-error}
 Q_1(\bx):=\bigl\|\mathcal{D}(\bx)-\operatorname{sgn}(\mathcal{D}(\bx))\bigr\|_1
 =\sum_{i=1}^{n}\sum_{j=1}^{d}\bigl||\mathcal{D}_{ij}(\bx)|-1\bigr|,
 \end{equation}{where the equality follows componentwise from $\min_{b\in\{-1,1\}}|z-b|=\bigl||z|-1\bigr|$. The last column of \Cref{tab:wtype} relates each regularizer to $Q_1$: the $\ell_1$ W-regularizer gives $h(\mathcal{D}(\bx))=\lambda Q_1(\bx)$, whereas the others give only upper bounds of the form $h(\mathcal{D}(\bx))\le c\,Q_1(\bx)$.}}
 
-Using variable splitting, we introduce continuous auxiliary variables \(\bb_i\in\RR^d\) and \(\bB=[\bb_1^\top;\ldots;\bb_n^\top]\in\RR^{n\times d}\), subject to \(\bb_i=\blue{\calD_i}(\bx)\) for all \(i=1,\dots,n\), to obtain the following equivalent nonlinearly constrained problem: 
+We then employ variable splitting by introducing auxiliary variables \(\bb_i\in\RR^d\) for \(i=1,\dots,n\), stacked as \(\bB=[\bb_1^\top;\ldots;\bb_n^\top]\in\RR^{n\times d}\), subject to \(\bb_i=\calD_i(\bx)\). This yields the equivalent nonlinearly constrained problem:
 \begin{align}
-    \min_{\bx \in \RR^{q},\ \bB \in \RR^{n\times d}}\quad \frac{1}{n}\sum_{i=1}^{n} f_i(\bx)+\sum_{i=1}^{n}h(\bb_i)\quad \text{s.t.}\quad \bb_i=\blue{\calD_i}(\bx),\ \forall i=1,\dots,n. \notag
+    \label{Eq: the constrained splitting problem}
+    \min_{\bx \in \RR^{q},\ \bB \in \RR^{n\times d}}\quad \frac{1}{n}\sum_{i=1}^{n} f_i(\bx)+\sum_{i=1}^{n}h(\bb_i)\quad \text{s.t.}\quad \bb_i=\blue{\calD_i}(\bx),\ \forall i=1,\dots,n.
 \end{align}
-Let \(\gamma>0\) be a penalty parameter and define
+We next relax the constraints \(\bb_i=\calD_i(\bx)\) in \eqref{Eq: the constrained splitting problem} via the quadratic penalty~\cite[Sec.~17.1]{nocedalWright2006}
 \begin{align}
-    F(\bx,\bB):= \frac{1}{n}\sum_{i=1}^{n}F_i(\bx,\bb_i),\qquad F_i(\bx,\bb_i):= f_i(\bx)+\frac{\gamma}{2}\|\blue{\calD_i}(\bx)-\bb_i\|^2. \notag
+    P(\bx,\bB):= \frac{\gamma}{2n}\sum_{i=1}^{n}\|\calD_i(\bx)-\bb_i\|^2=\frac{m}{2}\|\mathcal{D}(\bx)-\bB\|^2, \notag
 \end{align}
-Averaging over \(i\) gives the decomposition \(F=f+P\), where
-\begin{align}
-    f(\bx):= \frac{1}{n}\sum_{i=1}^{n}f_i(\bx),\qquad P(\bx,\bB):= \frac{\gamma}{2n}\sum_{i=1}^{n}\|\blue{\calD_i}(\bx)-\bb_i\|^2. \notag
-\end{align}
-\blue{With the scaled penalty parameter $m:=\gamma/n$, we have $P(\bx,\bB)=\frac{m}{2}\|\mathcal{D}(\bx)-\bB\|^2$.}
-We then relax these constraints by the quadratic penalty method~\cite[Sec.~17.1]{nocedalWright2006} to obtain the following two-block finite-sum optimization problem:
+where \(\gamma>0\) is a penalty parameter and \blue{\(m:=\gamma/n\)}. Defining \(f(\bx):=\frac{1}{n}\sum_{i=1}^{n}f_i(\bx)\) and \(F(\bx,\bB):=f(\bx)+P(\bx,\bB)\), and noting that \(h(\bB)=\sum_{i=1}^{n}h(\bb_i)\), we obtain the two-block finite-sum optimization problem:
 \begin{align}
     \label{Prop: block-wise regularized problem}
     \min_{\bx \in \RR^{q},\,\bB \in \RR^{n\times d}}\ J(\bx,\bB):=F(\bx,\bB)+h(\bB). \tag{P}
-\end{align} This reformulation decomposes the original problem \eqref{Eq: the primal deep hashing problem} into simpler structural blocks, enabling us to exploit the problem structure better. Building upon Problem~\eqref{Prop: block-wise regularized problem}, we develop a stochastic primal-dual algorithm that addresses the lack of tractable proximal mappings in the nonsmooth composite form and the absence of convergence guarantees in existing deep hashing methods.
+\end{align}
+Here \(F\) admits the finite-sum form
+\begin{align}
+    F(\bx,\bB)= \frac{1}{n}\sum_{i=1}^{n}F_i(\bx,\bb_i),\qquad F_i(\bx,\bb_i):= f_i(\bx)+\frac{\gamma}{2}\|\calD_i(\bx)-\bb_i\|^2. \notag
+\end{align}
+This reformulation decomposes the original problem \eqref{Eq: the primal deep hashing problem} into simpler structural blocks. Building upon Problem~\eqref{Prop: block-wise regularized problem}, we develop a stochastic primal-dual algorithm that addresses the lack of tractable proximal mappings in the nonsmooth composite form and the absence of convergence guarantees in existing deep hashing methods.
 \subsection{Basic Assumptions}
 We impose the following basic assumptions on Problem \eqref{Eq: the primal deep hashing problem}.
 \begin{assumption}
 \label{Ass: basic regularity}
 \leavevmode
 \begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
-    \item The average loss is \blue{bounded below: $\underline{\ell}:=\inf_{\bx}\bar{\ell}_{s}\!\left(\mathcal{D}(\bx)\right)>-\infty$} where \(\bar{\ell}_s:=n^{-1}\sum_{i=1}^{n}\ell_{s,i}\).
+    \item The average loss is \blue{bounded below: $\underline{\ell}:=\inf_{\bx}\bar{\ell}_{s}(\mathcal{D}(\bx))>-\infty$} where \(\bar{\ell}_s:=n^{-1}\sum_{i=1}^{n}\ell_{s,i}\).
     \item \blue{The function $f$ is $L_f$-smooth on $\RR^q$}, and $\nabla\mathcal{D}$ is $L_{\nabla\mathcal{D}}$-Lipschitz on $\RR^q$, with $L_f,L_{\nabla\mathcal{D}}>0$. There exist constants \blue{$C_{\mathcal{D}},G_{\mathcal{D}}>0$ such that}
     \[
        \blue{ \|\mathcal{D}(\bx)\|\le C_{\mathcal{D}},\qquad
@@ -208,44 +235,11 @@ We impose the following basic assumptions on Problem \eqref{Eq: the primal deep 
     \]
 \end{enumerate}
 \end{assumption}
-
-\begin{table}[!t]
-\centering
-\color{blue}
-\captionsetup{labelfont={bf,color=blue},labelsep=period,textfont={color=blue}}
-\caption{Representative W-type regularizers.}
-\label{tab:wtype}
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.4}
-\resizebox{\columnwidth}{!}{
-\begin{tabular}{@{}c>{\centering\arraybackslash}m{1.9cm}cccc>{\centering\arraybackslash}m{2.2cm}@{}}
-\toprule
-\shortstack[c]{Regularizer\\\(\phi(t)\)} & Algorithm & \(\partial\phi(0)\) & \(\phi^*(y)\) & \(\operatorname{dom}\phi^*\) & \(\operatorname{prox}_{\tau^{-1}\phi^*}(v)\) & Relation to \(Q_1\)\\
-\midrule
-\shortstack[c]{\(\ell_1\)\\\(\lambda\bigl||t|-1\bigr|\)} & \cite{liuDeepSupervisedHashing,wang2023deep,bai2019proxquant}
- & \(\{\pm\lambda\}\) & \(|y|\) & \([-\lambda,\lambda]\)
- & \(\operatorname{clip}\bigl(\operatorname{sgn}(v)(|v|-\tau^{-1})_+\bigr)\) & $h(\mathcal{D}(\bx))=\lambda Q_1(\bx)$\\
-\addlinespace[3pt]
-\shortstack[c]{\(\ell_2^2\)\\\(\lambda\bigl||t|-1\bigr|^2\)} & \cite{wang2016DTSH,he2025mambahash,semanticHashCenters2025,yin2026crh,bai2019proxquant} 
- & \(\{\pm2\lambda\}\) & \(|y|+\frac{y^2}{4\lambda}\) & \(\mathbb{R}\)
- & \(\operatorname{sgn}(v)\frac{(|v|-\tau^{-1})_+}{1+\tau^{-1}/(2\lambda)}\)
- & {\scriptsize $h(\mathcal{D}(\bx))\le\lambda\max\{1,C_{\mathcal{D}}-1\}Q_1(\bx)$}\\
-\midrule
-\shortstack[c]{log-cosh\\\(\lambda\log\cosh(|t|-1)\)} & \cite{zhuDeepHashingNetwork2016,yuanCentralSimilarityQuantization2020}
- & \(\{\pm\lambda\tanh1\}\)
- & \(|y|+\lambda\psi(|y|/\lambda)\)
- & \([-\lambda,\lambda]\) & \textemdash & $h(\mathcal{D}(\bx))\le\lambda Q_1(\bx)$\\
-\bottomrule
-\end{tabular}}
-\parbox{\linewidth}{\scriptsize
-\textbf{Notes}: \(\lambda>0\) and \(\psi(u):=\frac12[(1+u)\log(1+u)+(1-u)\log(1-u)]\). Outside \(\operatorname{dom}\phi^*\), \(\phi^*=+\infty\). \blue{$\operatorname{clip}$ denotes projection onto $[-\lambda,\lambda]$.} In the proximal-mapping column, `\textemdash' indicates that no closed-form expression is available.}
-\end{table}
+\blue{For example, for the pairwise cross-entropy loss, $\ell_{s,i}\ge0$ for all $i$, so Assumption~\ref{Ass: basic regularity}(i) holds with $\underline{\ell}\ge0$.}
 \begin{remark}\label{rem:coercivity}
-\begingroup\color{blue}
+\color{blue}
 Assumption~\ref{Ass: basic regularity} and $\mu>0$ make $J$ coercive, and thus Problem~\eqref{Prop: block-wise regularized problem} has an optimal solution. Specifically, since $h\ge0$ and $\|\mathcal{D}(\bx)\|\le C_{\mathcal{D}}$, we have
 \[
-J(\bx,\bB)\ge\underline{\ell}-\frac{\gamma}{2n}C_{\mathcal{D}}^2+\frac{\mu}{2}\|\bx\|^2+\frac{\gamma}{4n}\|\bB\|^2.
+J(\bx,\bB)\ge\underline{\ell}-\frac{m}{2}C_{\mathcal{D}}^2+\frac{\mu}{2}\|\bx\|^2+\frac{m}{4}\|\bB\|^2.
 \]
-\endgroup
 \end{remark}
-

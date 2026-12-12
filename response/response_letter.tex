@@ -17,7 +17,7 @@
 % the committed snapshot manuscript_labels.aux. Refresh it after compiling the paper:
 %   cp paper/main.aux revision/manuscript_labels.aux
 \IfFileExists{../paper/main.aux}{\externaldocument[ms-]{../paper/main}}{%
-  \IfFileExists{manuscript_labels.aux}{\externaldocument[ms-]{manuscript_labels}}{\externaldocument[ms-]{revision/manuscript_labels}}}
+  \IfFileExists{manuscript_labels.aux}{\externaldocument[ms-]{manuscript_labels}}{\externaldocument[ms-]{response/manuscript_labels}}}
 \newcommand{\mref}[1]{\ref*{ms-#1}}
 \newcommand{\mpage}[1]{\pageref*{ms-#1}}
 \newcommand{\meq}[1]{(\mref{#1})}
@@ -94,7 +94,7 @@
 
 \newcommand{\blue}[1]{{\ifmmode\color{blue}#1\else\normalfont\upshape\color{blue}#1\fi}}
 \newenvironment{bluequote}{\begin{quote}\normalfont\upshape\color{blue}}{\end{quote}}
-\newcommand{\newred}[1]{{\color{red}#1}}
+\newcommand{\newred}[1]{#1}
 \newcommand{\mk}[1]{\ifmmode\underline{#1}\else\uline{#1}\fi}
 \newcommand{\responseLabel}{\normalfont\upshape\textbf{Response:}\ }
 
@@ -131,7 +131,7 @@ To address the comments in the decision letter and the referees' reports, we hav
 \end{enumerate}
 
 Following these revisions, we have updated the title from ``DualHash: A Stochastic Primal-Dual Algorithm with Theoretical Guarantee for Deep Hashing'' to ``DualHash: Stochastic Primal-Dual \blue{Algorithms} for \blue{W-Type Regularized} Deep Hashing'' to better reflect the content of the paper. 
-% \newred{Specifically, in the revised version, we study W-type regularized deep hashing as a class of nonconvex nonsmooth problems; we hope that relating its min--max reformulation to the original problem through the quantization error helps explain why reducing the quantization error leads to near-stationary points of the original objective.} 
+% Specifically, in the revised version, we study W-type regularized deep hashing as a class of nonconvex nonsmooth problems; we hope that relating its min--max reformulation to the original problem through the quantization error helps explain why reducing the quantization error leads to near-stationary points of the original objective. 
 % Each change is detailed in the attached response letter, and all modifications are marked in blue in the revised manuscript.
 
 % \medskip
@@ -185,7 +185,7 @@ In both the revised manuscript and this letter, all modifications are marked in 
 \begin{qalist}
 \item[{Q1.}] {\itshape However, the convexity of the dual/conjugate side is standard. The key question is whether this transformed problem provides meaningful guarantees for the original nonconvex W-regularized hashing objective. I do not find this connection convincingly established. In particular, the paper should clarify whether there is strong duality, zero duality gap, or at least a rigorous stationarity relationship between the transformed primal-dual problem and the original objective.}
 \item[Response:]
-We sincerely appreciate this thoughtful comment, which helped us improve our optimality analysis. In the submitted manuscript (Lemma~5.2, now Proposition~\mref{prop:zerogap}), we showed that, under zero duality gap, the optimal primal--dual pair is a KKT point of the Lagrangian $\calL$. Following your comment, we show that strong duality and zero duality gap can fail for W-type regularizers, but a stationarity relationship with the original W-regularized hashing objective still holds. We make this precise in three results below.
+We sincerely appreciate this thoughtful comment, which helped us improve our optimality analysis. In the submitted manuscript, we examined the case of zero duality gap (Lemma~5.2, now Proposition~\mref{prop:zerogap}), showing that the optimal primal--dual pair is a KKT point of the Lagrangian $\calL$. Following your comment, we further show that strong duality and zero duality gap can fail for W-type regularizers, but a stationarity relationship with the original W-regularized hashing objective still holds. We make this precise in three results below.
 
 For your convenience, we restate the problems under consideration and the Lagrangian:
 \begin{align*}
@@ -193,7 +193,7 @@ For your convenience, we restate the problems under consideration and the Lagran
 &\min_{\bx,\bB}\ J(\bx,\bB):=F(\bx,\bB)+h(\bB),\tag{P}\\
 &\max_{\bLmbd}\min_{\bx,\bB}\ \calL(\bx,\bB,\bLmbd):=F(\bx,\bB)+\langle\bB,\bLmbd\rangle-h^*(\bLmbd),\tag{D}
 \end{align*}
-where (P0) is the original W-regularized hashing problem in the submitted manuscript, and $\bB=(b_{ij})\in\RR^{n\times d}$. Here, our algorithms target an $\varepsilon$-KKT point of $\calL$, satisfying $\EE\big[\dist^2(\zero,\calK(\bx,\bB,\bLmbd))\big]\le\varepsilon^2$ for the KKT mapping
+where (P0) is the original W-regularized hashing problem in the submitted manuscript, and $\bB=(b_{ij})\in\RR^{n\times d}$. Here, our algorithms target an $\varepsilon$-KKT point of $\calL$, satisfying $\EE[\dist^2(\zero,\calK(\bx,\bB,\bLmbd))]\le\varepsilon^2$ for the KKT mapping
 \[
 \calK(\bx,\bB,\bLmbd):=\big(\nabla_{\bx}F(\bx,\bB),\ \nabla_{\bB}F(\bx,\bB)+\bLmbd,\ \bB-\partial h^*(\bLmbd)\big).
 \]
@@ -246,13 +246,13 @@ For the $\ell_1$ W-regularizer $h(\bB)=\lambda\lVert|\bB|-\mathbf{1}\rVert_1$, w
 \qquad
 \dist\bigl(\zero,\partial J_0(\widehat{\bx})\bigr)\le\varepsilon,
 \]
-where $\partial$ denotes the limiting subdifferential.
+where $\partial$ denotes the limiting subdifferential defined in~\meq{Eq: limiting subdifferential}.
 \end{bluequote}
 We have also formally defined the quantization error in deep hashing as \meq{eq:quantization-error} \blue{(\mpl{eq:quantization-error})}:
 \[
 Q_1(\bx):=\|\calD(\bx)-\operatorname{sgn}(\calD(\bx))\|_1.
 \]
-We establish that under our existing assumptions, for any $(\bx,\bB,\bLmbd)$ with KKT residual $r_{\calK}:=\dist(\zero,\calK(\bx,\bB,\bLmbd))$, there exists $\widehat{\bx}$ with $\|\widehat{\bx}-\bx\|=\calO\bigl(r_{\calK}+\sqrt{h(\calD(\bx))}\bigr)$ and
+We establish that under our existing assumptions, for any $(\bx,\bB,\bLmbd)$ with KKT residual $r_{\calK}:=\dist(\zero,\calK(\bx,\bB,\bLmbd))$, there exists $\widehat{\bx}$ with $\|\widehat{\bx}-\bx\|=\calO(r_{\calK}+\sqrt{h(\calD(\bx))})$ and
 \begin{equation}
 \dist\bigl(\zero,\partial J_0(\widehat{\bx})\bigr)
 =\calO\Bigl(r_{\calK}+\sqrt{h(\calD(\bx))}\Bigr).
@@ -273,19 +273,19 @@ If $\operatorname{dom}\phi^*\subseteq[-\lambda,\lambda]$, then $\|\bLmbd\|\le\la
 \begin{bluequote}
 \textbf{Corollary~\mref{cor:original-stationarity}.} Under the assumptions of Theorem~\mref{Theorem: the oracle complexity in SGDM} (resp.\ Theorem~\mref{Theorem: the oracle complexity in STORM}), let $(\bx^R,\bB^R,\bLmbd^R)$ be the output of Algorithm~\mref{alg:our_algorithm_sgdm} (resp.\ Algorithm~\mref{alg:our_algorithm_storm}), obtained with $\calO(\varepsilon^{-4})$ (resp.\ $\calO(\varepsilon^{-3})$) SFO calls. Then $\bx^R$ is $(\delta_R,\varepsilon_R)$-near-stationary for Problem~(P0), where $\delta_R$ and $\varepsilon_R$ are the bounds of Theorem~\mref{prop:original-certificate} at $(\bx^R,\bB^R,\bLmbd^R)$ with $L=L_0$, and satisfy
 \begin{align*}
-\EE\,\delta_R &\le\sqrt{\frac{2}{L_0}}\Bigl(\sqrt{\kappa}\,\varepsilon+\sqrt{\EE\,h\bigl(\calD(\bx^R)\bigr)}\Bigr),\\
-\EE\,\varepsilon_R &\le\Bigl(\sqrt{1+G_{\calD}^2}+2\sqrt{2\kappa L_0}\Bigr)\varepsilon+2\sqrt{2L_0\,\EE\,h\bigl(\calD(\bx^R)\bigr)},
+\EE[\delta_R] &\le\sqrt{\frac{2}{L_0}}\Bigl(\sqrt{\kappa}\,\varepsilon+\sqrt{\EE[h(\calD(\bx^R))]}\Bigr),\\
+\EE[\varepsilon_R] &\le\Bigl(\sqrt{1+G_{\calD}^2}+2\sqrt{2\kappa L_0}\Bigr)\varepsilon+2\sqrt{2L_0\,\EE[h(\calD(\bx^R))]},
 \end{align*}
 with $\kappa$ and $L_0$ given in Theorem~\mref{prop:original-certificate}.
 \end{bluequote}
-Consequently, by Corollary~\mref{cor:original-stationarity}, for the $\ell_1$ W-regularizer, DualHash-StoM and DualHash-StoRM find an output $\bx^R$ that is $\calO(\varepsilon)$-near-stationary for Problem~(P0) in expectation with $\calO(\varepsilon^{-4})$ and $\calO(\varepsilon^{-3})$ SFO calls, respectively, provided that its quantization error satisfies $\lambda\EE\,Q_1(\bx^R)=\calO(\varepsilon^2)$. 
+Consequently, by Corollary~\mref{cor:original-stationarity}, for the $\ell_1$ W-regularizer, DualHash-StoM and DualHash-StoRM find an output $\bx^R$ that is $\calO(\varepsilon)$-near-stationary for Problem~(P0) in expectation with $\calO(\varepsilon^{-4})$ and $\calO(\varepsilon^{-3})$ SFO calls, respectively, provided that its quantization error satisfies $\lambda\EE[Q_1(\bx^R)]=\calO(\varepsilon^2)$. 
 
 \item[{Q2.}] {\itshape I also found the setting and writing unclear. The term ``W-type regularizer'' is used repeatedly but never properly defined; only one example is given. Even by the start of Section 3, the precise problem being studied is still not fully clear. If ``W-type'' denotes a class of regularizers, that class should be formally specified. If it refers only to the particular regularizer $h(z) = \lambda \lVert |z| - 1 \rVert_1$, the paper should state this much earlier and avoid presenting the results as applying to a broader family.}
 \item[Response:]
 Thank you for this important comment, which helped us state the scope of our results precisely. The W-type regularizers form a class, as the abstract and introduction of the submitted manuscript indicate, but we agree that the class was not formally defined. 
 In the revision, Definition~\mref{def:wtype} specifies the class by conditions (W1)--(W3), and Table~\mref{tab:wtype} lists representative examples \blue{(\mpl{tab:wtype})}. We reproduce the definition \blue{(\mpl{def:wtype})}:
-\begin{bluequote}
-\textbf{Definition~\mref{def:wtype} (W-type regularizer).} Let $\phi:\RR\to[0,+\infty)$. For $\bz\in\RR^{d}$ and $\bZ\in\RR^{n\times d}$, define $h(\bz):=\sum_{j=1}^{d}\phi(z_j)$ and $h(\bZ):=\sum_{i=1}^{n}\sum_{j=1}^{d}\phi(z_{ij})$; with a slight abuse of notation, $h$, $h^*$, and $h^{**}$ refer to both the vector and the matrix cases. We call $h$ a \emph{W-type regularizer} if $\phi$ satisfies:
+\begin{bluequote} 
+\textbf{Definition~\mref{def:wtype} (W-type regularizer).} Let $\phi:\RR\to[0,+\infty)$. For $\bz\in\RR^{d}$ and $\bZ\in\RR^{n\times d}$, define $h(\bz):=\sum_{j=1}^{d}\phi(z_j)$ and $h(\bZ):=\sum_{i=1}^{n}\sum_{j=1}^{d}\phi(z_{ij})$. We call $h$ a \emph{W-type regularizer} if $\phi$ satisfies:
 \begin{enumerate}[label=(W\arabic*),leftmargin=3em,before=\let\item\reviewitem]
 \item $\phi$ is even and continuous, and $\phi(t)=0$ if and only if $t\in\{-1,1\}$;
 \item $\phi$ is convex on $[1,+\infty)$;
@@ -293,31 +293,31 @@ In the revision, Definition~\mref{def:wtype} specifies the class by conditions (
 \end{enumerate}
 \end{bluequote}
 \begin{center}\normalfont\upshape\color{blue}
-Table~\mref{tab:wtype}: Representative W-type regularizers.\par\smallskip
+Table~\mref{tab:wtype}: Representative W-type regularizers $h(\bz)=\sum_{j=1}^{d}\phi(z_j)$.\par\nopagebreak\smallskip
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.4}
 \resizebox{\linewidth}{!}{
-\begin{tabular}{@{}c>{\centering\arraybackslash}m{1.9cm}cccc>{\centering\arraybackslash}m{2.2cm}@{}}
+\begin{tabular}{@{}ccccc>{\centering\arraybackslash}m{2.2cm}@{}}
 \toprule
-\shortstack[c]{Regularizer\\\(\phi(t)\)} & Algorithm & \(\partial\phi(0)\) & \(\phi^*(y)\) & \(\operatorname{dom}\phi^*\) & \(\operatorname{prox}_{\tau^{-1}\phi^*}(v)\) & Relation to \(Q_1\)\\
+\(\phi(t)\) & \(\partial\phi(0)\) & \(\phi^*(y)\) & \(\operatorname{dom}\phi^*\) & \(\operatorname{prox}_{\tau^{-1}\phi^*}(v)\) & Relation to \(Q_1\)\\
 \midrule
-\shortstack[c]{\(\ell_1\)\\\(\lambda\bigl||t|-1\bigr|\)} & \cite{liuDeepSupervisedHashing,wang2023deep,bai2019proxquant}
+{\renewcommand{\arraystretch}{1}\begin{tabular}[c]{@{}c@{}}\(\lambda\bigl||t|-1\bigr|\)\\\cite{liuDeepSupervisedHashing,wang2023deep,bai2019proxquant}\end{tabular}}
  & \(\{\pm\lambda\}\) & \(|y|\) & \([-\lambda,\lambda]\)
  & \(\operatorname{clip}\bigl(\operatorname{sgn}(v)(|v|-\tau^{-1})_+\bigr)\) & $h(\mathcal{D}(\bx))=\lambda Q_1(\bx)$\\
 \addlinespace[3pt]
-\shortstack[c]{\(\ell_2^2\)\\\(\lambda\bigl||t|-1\bigr|^2\)} & \cite{wang2016DTSH,he2025mambahash,semanticHashCenters2025,yin2026crh,bai2019proxquant} 
+{\renewcommand{\arraystretch}{1}\begin{tabular}[c]{@{}c@{}}\(\lambda\bigl||t|-1\bigr|^2\)\\\cite{wang2016DTSH,he2025mambahash,semanticHashCenters2025,yin2026crh,bai2019proxquant}\end{tabular}}
  & \(\{\pm2\lambda\}\) & \(|y|+\frac{y^2}{4\lambda}\) & \(\mathbb{R}\)
  & \(\operatorname{sgn}(v)\frac{(|v|-\tau^{-1})_+}{1+\tau^{-1}/(2\lambda)}\)
  & {\scriptsize $h(\mathcal{D}(\bx))\le\lambda\max\{1,C_{\mathcal{D}}-1\}Q_1(\bx)$}\\
 \midrule
-\shortstack[c]{log-cosh\\\(\lambda\log\cosh(|t|-1)\)} & \cite{zhuDeepHashingNetwork2016,yuanCentralSimilarityQuantization2020}
+{\renewcommand{\arraystretch}{1}\begin{tabular}[c]{@{}c@{}}\(\lambda\log\cosh(|t|-1)\)\\\cite{zhuDeepHashingNetwork2016,yuanCentralSimilarityQuantization2020}\end{tabular}}
  & \(\{\pm\lambda\tanh1\}\)
  & \(|y|+\lambda\psi(|y|/\lambda)\)
  & \([-\lambda,\lambda]\) & \textemdash & $h(\mathcal{D}(\bx))\le\lambda Q_1(\bx)$\\
 \bottomrule
 \end{tabular}}
 \parbox{\linewidth}{\scriptsize
-\textbf{Notes}: \(\lambda>0\) and \(\psi(u):=\frac12[(1+u)\log(1+u)+(1-u)\log(1-u)]\). Outside \(\operatorname{dom}\phi^*\), \(\phi^*=+\infty\). In the proximal-mapping column, `\textemdash' indicates that no closed-form expression is available.}
+\textbf{Notes}: \(\lambda>0\) and \(\psi(u):=\frac12[(1+u)\log(1+u)+(1-u)\log(1-u)]\). $\operatorname{clip}$ denotes projection onto $[-\lambda,\lambda]$. In the proximal-mapping column, `\textemdash' indicates that no closed-form expression is available.}
 \end{center}
 The precise problem we study, Problem~(P0), is stated in Section~\mref{Sec:W-type Regularized Deep Hashing Model} directly after this definition \blue{(\mpl{Eq: the primal deep hashing problem})}. We then reformulate (P0) as Problem~(P), and Section~\mref{Section: Methodology} relates the KKT points of the resulting min--max problem to both (P) and (P0) for general W-type regularizers (see our response to Q1). To distinguish $h(\bz)=\lambda\lVert|\bz|-\mathbf{1}\rVert_1$ from the general class, we now refer to it as the $\ell_1$ W-regularizer throughout the paper{; it} remains the instance used in our numerical experiments.
 
@@ -343,8 +343,8 @@ The precise problem we study, Problem~(P0), is stated in Section~\mref{Sec:W-typ
 
 \item[{Q2.}] {\itshape Some important equations/formulations need to be referenced (see the detailed remarks).} \item[Response:] As suggested, we have numbered the formulations pointed out in your detailed remarks: the lifted reformulation~\meq{Eq: the constrained reformulation}, the generic $\bx$-update~\meq{Eq: the generic update of x}, the StoRM estimator~\meq{Eq: the stochastic approximate in STORM}, and the blocks of the KKT residual~\meq{Eq: the components of the subgradient}.
 
-\item[{Q3.}] {\itshape $h$ and $h^*$ functions are used for vectors and matrix objects. This is an acceptable abuse of notation in the context of your work provided that this is clearly stated, for example in your notation subsection.}
-\item[Response:] As you suggested, the scalar, vector, and matrix convention is now stated in Definition~\mref{def:wtype}, where $h(\bz)=\sum_j\phi(z_j)$ and $h(\bZ)=\sum_{i,j}\phi(z_{ij})$ are both defined. The same convention applies to $h^*$ and $h^{**}$ \blue{(\mpl{def:wtype})}.
+\item[{Q3.}]\qanchor{3} {\itshape $h$ and $h^*$ functions are used for vectors and matrix objects. This is an acceptable abuse of notation in the context of your work provided that this is clearly stated, for example in your notation subsection.}
+\item[Response:] As you suggested, the Notations paragraph of Section~\mref{Section: Introduction} now states \blue{(\mpl{loc:hnotation})}: \blue{``With a slight abuse of notation, the functions $h$, $h^*$, and $h^{**}$ are used for both vectors and matrices.''} The two cases, $h(\bz)=\sum_j\phi(z_j)$ and $h(\bZ)=\sum_{i,j}\phi(z_{ij})$, are defined in Definition~\mref{def:wtype} \blue{(\mpl{def:wtype})}.
 
 \item[{Q4.}] {\itshape Equalities or inequalities involving random variables (typically those containing conditional expectations) are `only' verified almost surely; this is why it is important to specify this whenever necessary.}
 \item[Response:] As suggested, the framework at the beginning of Section~\mref{Section: Convergence analysis} now states: \blue{``All equalities and inequalities involving $\EE_k[\cdot]$ are understood to hold almost surely.''} Since the proofs for DualHash-StoM in Appendix~\mref{app:stom-complexity} are now stated in total expectation, conditional expectations are used only for DualHash-StoRM; in particular, these relations are concentrated in the proof of Lemma~\mref{Lemma: Recursive bound on gradient error}, where they are marked ``a.s.'' \blue{(\mpl{Lemma: Recursive bound on gradient error})}:
@@ -409,7 +409,7 @@ The regularizer is often nonsmooth\blue{; for such objectives, classical subgrad
 \item[{Q13.}] {\itshape (page 2) ``its composition with neural network outputs $h(\bD{}i(x))$'' sounds a bit unclear to me.}
 \item[Response:] We apologize for this unclear phrase. It refers to the composite map $\bx\mapsto h(\calD_i(\bx))$, i.e., the W-type regularizer applied to the network output $\calD_i(\bx)$ for sample $i$. We have rephrased the sentence accordingly \blue{(\mpl{loc:q13c})}:
 \begin{quote}
-Although the W-type regularizer {$h$ can admit closed-form proximal operators}~\cite{bai2019proxquant} (Figure~\mref{Fig: the W and V regularizations}), \blue{its composition $h\circ\calD_i$ with the network output $\calD_i$} renders the proximal subproblem intractable, making SPGD inapplicable to Problem~(P0).
+Although the W-type regularizer {$h$ can admit closed-form proximal operators}~\cite{bai2019proxquant} (Figure~\mref{Fig: the W and V regularizations}), \blue{its composition with the network output $\calD_i$, i.e., $h\circ\calD_i$,} renders the proximal subproblem intractable, making SPGD inapplicable to Problem~(P0).
 \end{quote}
 
 \item[{Q14.}] {\itshape (page 2) ``when $h$ is component-wise nondecreasing'', to verify but after quickly checked [29], I think $h$ also need to be convex. This would corroborate your next sentence ``when $h$ itself is nonconvex...''.}
@@ -484,7 +484,7 @@ the components of \meq{Eq: the constrained reformulation} are $\bw=(\bx,\bB)$, $
 \item[{Q22.}] {\itshape (page 5) Your definition of closeness for $f$ is equivalent to those of the lower semicontinuity (see for example chapter 1 of [1]. In the appendix, you mention the two terms (closeness in Def A.1, lower semicontinuity Prop A.2) . Because the second one, appears more popular to me, I would suggest to work with lower semicontinuity everywhere.}
 \item[Response:] As you suggested, we now use \blue{``lower semicontinuous''} throughout the manuscript \blue{(\mpl{prop:rockafellar})}.
 
-\item[{Q23.}] {\itshape (page 6) Wouldn't it be ``$f(\bx)=\EE_{\epsilon}[F(\bx,\epsilon)]$'' instead ? Moreover, what function $F:(\bx,\epsilon)\mapsto F(\bx,\epsilon)$ is supposed to represent, is this a generic one ?}
+\item[{Q23.}] {\itshape (page 6) Wouldn't it be ``$f(\bx)=\EE_{\epsilon}[F(\bx,\epsilon)]$'' instead ? Moreover, what function $F:(x,\epsilon)\mapsto F(x,\epsilon)$ is supposed to represent, is this a generic one ?}
 \item[Response:] Yes, it should be $f(\bx)=\EE_{\epsilon}[F(\bx,\epsilon)]$, where $F(\bx,\epsilon)$ is a generic stochastic function. Following your comments, we have removed this paragraph, since Problem~(P) with $F(\bx,\bB)=\frac{1}{n}\sum_{i=1}^{n}F_i(\bx,\bb_i)$ is a finite-sum special case of this expectation \blue{(\mpl{Eq: minibatch oracle})}.
 
 \item[{Q24.}] {\itshape (page 6) Remind the reader that $\bd^k$ correspond to the current direction at iteration $k$ (you might even recall the generic scheme $\bx^{k+1}=\bx^k-\eta_k\bd^k$). Moreover, give a number to the equation relative to $\bd^k$ update's rule for StoRM algorithm.}
@@ -495,7 +495,7 @@ the components of \meq{Eq: the constrained reformulation} are $\bw=(\bx,\bB)$, $
 \item[Response:] We have revised the definition as \blue{``A differentiable function $g:\RR^q\to\RR$ is said to be $L_g$-smooth''} and added this reference for the descent lemma \blue{(\mplr{loc:q25}{loc:q26})}:
 
 {\setlength{\parindent}{0pt}
-\hangindent=2.5em\hangafter=1 \cite{Bertsekas1997}~{\sc D.~P. Bertsekas}, {\em Nonlinear Programming}, Athena Scientific, Belmont, MA, 2nd~ed., 1999.\par}
+\hangindent=2.5em\hangafter=1 \cite{Bertsekas1997}~{\sc D.~P. Bertsekas}, {\em Nonlinear Programming}, Athena Scientific, 2nd~ed., 1999.\par}
 
 \end{qalist}
 
@@ -524,7 +524,23 @@ It served only to motivate Problem~(P0). To avoid redundancy, we have removed it
 
 \item[{Q28--29.}] {\upshape\bfseries Q28.}~{\itshape (page 7) Variable $\bb_i$ denotes first $sgn(\bD_i(\bx))$ and then, in subsection 3.2, corresponds to $\bD_i(\bx)$, please clarify with two separated notations.}
 \par {\upshape\bfseries Q29.}~{\itshape (page 7) If I have clearly understood, problem (P) is a regularized version of (3.1) which is supposed to better leverage the structure of the initial problem. However, there seems to be a confusion relative to some variables definitions otherwise I don't really understand the point of introducing $P(\bx,\bB)$, (since $\bb_i=\bD_i(\bx)$, we have $\|\bb_i-\bD_i(\bx)\|^2=0$ and therefore $P(\bx,\bB)=0$). Finally, could you provide further details which would explain the interest of term $P(\bx,\bB)$ (it looks like a coupling one at first glance), don't hesitate to use references if necessary.}
-\item[Response:] We apologize for the confusion in the submitted manuscript. First, we now reserve $\bb_i\in\RR^d$ for the continuous auxiliary variable and write the binary code directly as $\operatorname{sgn}(\calD_i(\bx))\in\{-1,1\}^d$. Second, we state the constrained lifting $\bb_i=\calD_i(\bx)$ explicitly before relaxing it into Problem~(P); in Problem~(P), $\bB$ is a free variable, so $\bb_i=\calD_i(\bx)$ and $P(\bx,\bB)=0$ do not hold in general. Finally, following the variable-splitting and quadratic-penalty approach~\cite[Sec.~17.1]{nocedalWright2006}, introducing $\bB$ and $P(\bx,\bB)$ separates the nonsmooth regularizer $h(\bb_i)$ from the nonlinear network $\calD_i(\bx)$, while $P(\bx,\bB)$, as you observed, couples them smoothly by penalizing the mismatch $\|\calD_i(\bx)-\bb_i\|^2$. As a result, $h$ acts only on $\bB$ and is handled through the proximal mapping of $h^*$, while $\bx$ is updated by stochastic gradients of the smooth term \blue{(\mplr{Eq: the primal deep hashing problem}{Prop: block-wise regularized problem})}.
+\item[Response:] The two objects now have separate notations \blue{(\mplr{Eq: the primal deep hashing problem}{Prop: block-wise regularized problem})}:
+\[
+\bb_i\in\RR^d\ \ \text{(continuous auxiliary variable)},\qquad \operatorname{sgn}(\calD_i(\bx))\in\{-1,1\}^d\ \ \text{(binary code)}.
+\]
+Section~\mref{Sec:W-type Regularized Deep Hashing Model} now states the intermediate constrained problem before relaxing it into Problem~(P):
+\[
+\min_{\bx\in\RR^{q},\ \bB\in\RR^{n\times d}}\quad \frac{1}{n}\sum_{i=1}^{n} f_i(\bx)+\sum_{i=1}^{n}h(\bb_i)\quad \text{s.t.}\quad \bb_i=\calD_i(\bx),\ \forall i=1,\dots,n.
+\]
+Here $\bb_i=\calD_i(\bx)$ is the splitting constraint, and $P(\bx,\bB)=0$ on its feasible set, as you noted. Relaxing this constraint by the quadratic penalty~\cite[Sec.~17.1]{nocedalWright2006}
+\[
+P(\bx,\bB)=\frac{\gamma}{2n}\sum_{i=1}^{n}\|\calD_i(\bx)-\bb_i\|^2{}=\frac{m}{2}\|\calD(\bx)-\bB\|^2,\qquad m:=\frac{\gamma}{n},
+\]
+yields Problem~(P):
+\[
+\min_{\bx\in\RR^{q},\ \bB\in\RR^{n\times d}}\quad J(\bx,\bB)=f(\bx)+P(\bx,\bB)+h(\bB).
+\]
+In Problem~(P), $\bB$ varies freely and $P$ couples $\bx$ and $\bB$. Thus the nonsmooth regularizer $h$ acts only on $\bB$ and is handled through the proximal mapping of $h^*$, while $\bx$ is updated by stochastic gradients of the smooth term $f+P$.
 
 \end{qalist}
 
@@ -534,17 +550,14 @@ It served only to motivate Problem~(P0). To avoid redundancy, we have removed it
 
 \begin{qalist}
 \item[{Q30.}] {\itshape (page 7) I would place definition in (4.1) in the subsection notations. Do not forget to mention the fact you use the same notations for both vectors and matrices (see 4th remark of ``General comments'' section)}
-\item[Response:] We have made both changes. First, the definition of the conjugate function, (4.1) in the submission, is now given in the preliminaries of Section~2 \blue{(\mpl{loc:conj})}:
+\item[Response:] We have made both changes. The definition of the conjugate function, (4.1) in the submission, is now given in the preliminaries of Section~2 \blue{(\mpl{loc:conj})}:
 \begin{quote}
 For a proper function $r:\RR^{l}\to(-\infty,+\infty]$, its conjugate is $r^*(\by):=\sup_{\bx}\{\langle\by,\bx\rangle-r(\bx)\}$ [\ldots]
 \end{quote}
-Second, the definition of the W-type regularizer now states that the same notation is used for vectors and matrices \blue{(\mpl{def:wtype})}:
-\begin{quote}
-\blue{For $\bz\in\RR^{d}$ and $\bZ\in\RR^{n\times d}$, define $h(\bz):=\sum_{j=1}^{d}\phi(z_j)$ and $h(\bZ):=\sum_{i=1}^{n}\sum_{j=1}^{d}\phi(z_{ij})$; with a slight abuse of notation, $h$, $h^*$, and $h^{**}$ refer to both the vector and the matrix cases.}
-\end{quote}
+For the shared notation for vectors and matrices, see our response to \qref{3}.
 
 \item[{Q31.}] {\itshape (page 8) What do you mean by ``inexpensive gradient'' ?}
-\item[Response:] We meant that $\nabla_{\bB}F(\bx,\bB)=\frac{\gamma}{n}(\bB-\calD(\bx))$ is available in closed form. The sentence now reads \blue{(\mpl{Eq: the update of B})}{:} \blue{``Second, $\bB$ is updated by a gradient descent step on $\calL$, using the closed-form expression of $\nabla_{\bB}F$.''}
+\item[Response:] We meant that $\nabla_{\bB}F(\bx,\bB)=m(\bB-\calD(\bx))$ is available in closed form. The sentence now reads \blue{(\mpl{Eq: the update of B})}{:} \blue{``Second, $\bB$ is updated by a gradient descent step on $\calL$, using the closed-form expression of $\nabla_{\bB}F$, i.e., $\nabla_{\bB}F(\bx,\bB)=m(\bB-\calD(\bx))$.''}
 
 \item[{Q32.}] {\itshape (page 9) In (4.5) first line, to avoid any confusion I would write ``$(\tau^{-1}h^*)$'' instead of ``$(1/\tau h^*)$''. Moreover, I think a $1/\tau$ factor is missing before $(2\bB^{k+1}-\bB^k)$.}
 \item[Response:] Following your suggestion, we now write $\tau^{-1}h^*$ and have added the missing factor $\tau^{-1}$; the second line of the submitted (4.5), on which the analysis is based, was correct, so no estimate is affected \blue{(\mpl{Eq: the update of lambda})}:
@@ -570,15 +583,15 @@ Second, the definition of the W-type regularizer now states that the same notati
 \begin{qalist}
 \item[Response:] Thank you for your careful reading of this section, and we apologize for the inconvenience of referring back and forth to the appendices. In response to your comment, we have made the following two changes.
 
-First, to bring out the main results, Section~\mref{Section: Convergence analysis} now presents three results for each algorithm: the approximate sufficient descent property \blue{(Lemmas~\mref{Lemma: approximate sufficient descent property in SGDM} and~\mref{Lemma: approximate sufficient descent property storm})}, the bound on the KKT residual \blue{(Lemmas~\mref{lemma: convergence rate sgdm} and~\mref{Lemma: convergence rate of storm})}, and the oracle complexity \blue{(Theorems~\mref{Theorem: the oracle complexity in SGDM} and~\mref{Theorem: the oracle complexity in STORM})}. The intermediate lemmas and all proofs are now in the appendices. For readability, we summarize the proof sketch of the complexity analysis in the new Figure~\mref{fig:complexity-roadmap} \blue{(\mpl{fig:complexity-roadmap})}, reproduced below.
+First, to bring out the main results, Section~\mref{Section: Convergence analysis} now presents three results for each algorithm: the approximate sufficient descent property \blue{(Lemmas~\mref{Lemma: approximate sufficient descent property in SGDM} and~\mref{Lemma: approximate sufficient descent property storm})}, the bound on the KKT residual \blue{(Lemmas~\mref{lemma: convergence rate sgdm} and~\mref{Lemma: convergence rate of storm})}, and the oracle complexity \blue{(Theorems~\mref{Theorem: the oracle complexity in SGDM} and~\mref{Theorem: the oracle complexity in STORM})}. The intermediate lemmas and all proofs are now in the appendices. For readability, we summarize the proof sketch of the complexity analysis in the new Figure~\mref{fig:complexity-roadmap} \blue{(\mpl{loc:roadmap-ref}; \mpl{fig:complexity-roadmap})}, reproduced below.
 \begin{center}
-\includegraphics[width=\linewidth]{fig_roadmap.pdf}
+\includegraphics[width=\linewidth]{../paper/papers_img/fig_roadmap.pdf}
 \end{center}
 \begin{bluequote}
 Figure~\mref{fig:complexity-roadmap}: This figure shows the proof roadmap of the complexity analysis, where $\dist(\zero,\calK(\bx^k,\bB^k,\bLmbd^k))$ is the KKT residual~\meq{Eq: kkt residual} at the $k$-th iterate $(k\ge1)$ with $\calK$ defined in~\meq{Eq: KKT mapping}, and $\be^k$ denotes the gradient error of each variant.
 \end{bluequote}
 
-Second, Section~\mref{Section: Convergence analysis} now fixes the parameters once at the start of each subsection while preserving the $\calO(\varepsilon^{-4})$ and $\calO(\varepsilon^{-3})$ complexities: for DualHash-StoM, \meq{Eq: the parameters conditions of dualhash-sgdm in suppl} and \meq{Eq: the parameters conditions of dualhash-sgdm} give \blue{(\mplr{loc:stom-param-a}{loc:stom-param-b}; \mplr{loc:stom-batch-a}{loc:stom-batch-b})}:
+Second, Section~\mref{Section: Convergence analysis} now fixes the parameters once at the start of each subsection: for DualHash-StoM, \meq{Eq: the parameters conditions of dualhash-sgdm in suppl} and \meq{Eq: the parameters conditions of dualhash-sgdm} give \blue{(\mplr{loc:stom-param-a}{loc:stom-param-b}; \mplr{loc:stom-batch-a}{loc:stom-batch-b})}:
 \begin{quote}
 \[
 \eta_k=\frac{\eta}{L_F},\quad\alpha_k=\alpha,\quad\beta_k=\beta,\quad0<\tau<\frac{\sqrt{30}-2}{13L_F},\quad b_k=b=\lceil c_bT\rceil,
@@ -609,7 +622,7 @@ We respond to the remaining comments point by point below.
 \par {\upshape\bfseries Q37.}~{\itshape (Remark 5.1) ``The smoothness constant $L_F$ remains $\calO(1)$'', useless comment, a non-zero constant being always a $\calO(1)$.}
 \item[Response:] Thank you for these careful comments. Problem~(P) reads \blue{(\mpl{Prop: block-wise regularized problem})}:
 \[
-\min_{\bx,\bB}\ J(\bx,\bB):=\underbrace{f(\bx)+\frac{\gamma}{2n}\|\calD(\bx)-\bB\|^2}_{F(\bx,\bB)}+h(\bB),\qquad f(\bx)=\bar{\ell}_s(\calD(\bx))+\frac{\mu}{2}\|\bx\|^2,
+\min_{\bx,\bB}\ J(\bx,\bB):=\underbrace{f(\bx)+\frac{m}{2}\|\calD(\bx)-\bB\|^2}_{F(\bx,\bB)}+h(\bB),\qquad f(\bx)=\bar{\ell}_s(\calD(\bx))+\frac{\mu}{2}\|\bx\|^2,
 \]
 where $\bar{\ell}_s:=n^{-1}\sum_{i=1}^{n}\ell_{s,i}$ is the average loss. Following your suggestions, we have reorganized the assumptions of the submitted manuscript into \blue{Assumption~\mref{Ass: basic regularity} (\mpl{Ass: basic regularity})}, so that the properties used in the analysis now follow from {it}. Specifically, the submitted Assumption~5.1(i) ($J\ge J^*$) and 5.1(ii) ($F$ is $L_F$-smooth) are replaced by Assumption~\mref{Ass: basic regularity}(i) and (ii), which now read:
 \begin{quote}
@@ -623,10 +636,10 @@ where the conditions on $\calD$ are those of Appendix~B in the submitted manuscr
 \begin{enumerate}[label=(Q\arabic*),start=34,leftmargin=3.4em,before=\let\item\reviewitem]
 \item Under the revised assumptions, $\operatorname{crit}\calL\neq\emptyset$ holds automatically because $J$ is coercive, and coercivity guarantees a KKT point \blue{(\mpl{rem:crit-nonempty})}. Specifically, $h\ge0$ and $\|\calD(\bx)\|\le C_{\calD}$ yield
 \[
-J(\bx,\bB)\ge\underline{\ell}-\frac{\gamma}{2n}C_{\calD}^2+\frac{\mu}{2}\|\bx\|^2+\frac{\gamma}{4n}\|\bB\|^2.
+J(\bx,\bB)\ge\underline{\ell}-\frac{m}{2}C_{\calD}^2+\frac{\mu}{2}\|\bx\|^2+\frac{m}{4}\|\bB\|^2.
 \]
 Since $h^{**}\ge0$, the same bound holds for $F+h^{**}$, whose minimizer $(\bar\bx,\bar\bB)$ gives the KKT point $(\bar\bx,\bar\bB,-\nabla_{\bB}F(\bar\bx,\bar\bB))$.
-\item Under the revised assumptions, $F$ is $L_F$-smooth on \blue{$\RR^q\times\{\bB:\|\bB\|\le R_B\}$, where $R_B:=C_{\calD}+n\lambda\sqrt{nd}/\gamma$} \blue{(\mpl{Section: Convergence analysis}; \mpl{app:smoothness-discussion})}.
+\item Under the revised assumptions, $F$ is $L_F$-smooth on \blue{$\RR^q\times\{\bB:\|\bB\|\le R_B\}$, where $R_B:=C_{\calD}+\lambda\sqrt{nd}/m$} \blue{(\mpl{Section: Convergence analysis}; \mpl{app:smoothness-discussion})}.
 \item As suggested, we have moved the paragraph from Appendix~C to the beginning of Section~\mref{Section: Convergence analysis}; it defines the probability space, the filtration generated by the mini-batches, and the conditional expectation $\EE_k$ \blue{(\mpl{Section: Convergence analysis})}:
 \begin{bluequote}
 Under the mini-batch sampling scheme introduced in Section~\mref{Sec: DualHash framework}, let $(\Omega,\calF,\PP)$ be the underlying probability space. For $k\geq1$, define $\calF_k:=\sigma(\calJ_1,\ldots,\calJ_{k-1})$ with $\calF_1$ trivial, as the filtration generated by the past mini-batches. We write $\EE_k[\cdot]:=\EE[\cdot\mid\calF_k]$
@@ -650,23 +663,23 @@ In the submitted (iii), $\EE_i$ denoted the average over a uniformly drawn index
 \item[{Q38.}] {\itshape (Lemma 5.1/proof) Having $J$ coercive and lower-bounded is generally not enough to directly obtain the boundedness of $(\bx^k,\bB^k)$. You classically also need to prove that sequence $\{J(\bx^k,\bB^k)\}$ converges (or at least its boundedness). Note also that having boundedness of all level-sets is equivalent to coercivity. Finally, the coercivity of $J$ is not assumed in your assumption 5.1.}
 \item[Response:] Thank you for this important comment. Lemma~5.1 in the {submitted manuscript} concerned the boundedness of the iterates $\{(\bx^k,\bB^k,\bLmbd^k)\}_{k\in\NN}$, which indeed does not follow from the coercivity and the lower bound of $J$. Our analysis, however, needs only $\|\bLmbd^k\|\le\lambda\sqrt{nd}$ and $\|\bB^k\|\le R_B$, which hold automatically under Assumption~\mref{Ass: basic regularity} and the updates. We have therefore made the following two changes.
 
-First, we have replaced Lemma~5.1 by the two bounds $\|\bLmbd^k\|\le\lambda\sqrt{nd}$ and $\|\bB^k\|\le R_B$, proved directly from the updates \blue{(\mpl{app:smoothness-discussion})}. The first holds because the proximal step of $h^*$ keeps $\bLmbd^k\in\operatorname{dom}h^*\subseteq[-\lambda,\lambda]^{n\times d}$. For the second, the $\bB$-update reads $\bB^{k+1}=(1-\frac{\tau\gamma}{n})\bB^k+\frac{\tau\gamma}{n}\calD(\bx^{k+1})-\tau\bLmbd^k$ with $\frac{\tau\gamma}{n}<1$ by the step-size condition, so
+First, we have replaced Lemma~5.1 by the two bounds $\|\bLmbd^k\|\le\lambda\sqrt{nd}$ and $\|\bB^k\|\le R_B$, proved directly from the updates \blue{(\mpl{app:smoothness-discussion})}. The first holds because the proximal step of $h^*$ keeps $\bLmbd^k\in\operatorname{dom}h^*\subseteq[-\lambda,\lambda]^{n\times d}$. For the second, the $\bB$-update reads $\bB^{k+1}=(1-\tau m)\bB^k+\tau m\calD(\bx^{k+1})-\tau\bLmbd^k$ with $\tau m<1$ by the step-size condition, so
 \[
-\|\bB^{k+1}\|\le\Bigl(1-\frac{\tau\gamma}{n}\Bigr)\|\bB^k\|+\frac{\tau\gamma}{n}C_{\calD}+\tau\lambda\sqrt{nd},
+\|\bB^{k+1}\|\le\Bigl(1-\tau m\Bigr)\|\bB^k\|+\tau mC_{\calD}+\tau\lambda\sqrt{nd},
 \]
 and induction from $\|\bB^1\|\le C_{\calD}$ gives $\|\bB^k\|\le R_B$ for all $k\ge1$, which is the set on which $F$ is $L_F$-smooth.
 
 {Second, the coercivity of $J$ now follows from Assumption~\mref{Ass: basic regularity} and $\mu>0$, as shown in Remark~\mref{rem:coercivity}} \blue{(\mpl{rem:coercivity})}{.}
 
 \item[{Q39.}] {\itshape (Lemma 5.2/proof) Some objects as $G$ function is not explicitly defined, making your proof a bit hard to follow. Moreover, which subdifferential property do you use to conclude ? To rework.}
-\item[Response:] Thank you for these questions. Regarding this optimality result, Lemma~5.2 itself holds, and we have revised it into Proposition~\mref{prop:zerogap} with a clearer proof \blue{(\mpl{prop:zerogap}; \mpl{app:zero-gap-proof})}. First, $G$ was a typo for the penalty term $P(\bx,\bB)=\frac{\gamma}{2n}\|\calD(\bx)-\bB\|^2$. Second, what we should have stated as the conclusion is the KKT system {with the KKT mapping $\calK$ \meq{Eq: KKT mapping}:}
+\item[Response:] Thank you for these questions. Regarding this optimality result, Lemma~5.2 itself holds, and we have revised it into Proposition~\mref{prop:zerogap} with a clearer proof \blue{(\mpl{prop:zerogap}; \mpl{app:zero-gap-proof})}. First, $G$ was a typo for the penalty term $P(\bx,\bB)=\frac{m}{2}\|\calD(\bx)-\bB\|^2$. Second, what we should have stated as the conclusion is the KKT system {with the KKT mapping $\calK$ \meq{Eq: KKT mapping}:}
 \[
 \blue{\zero\in\calK(\bx^*,\bB^*,\bLmbd^*),\qquad
 \calK(\bx,\bB,\bLmbd):=\big(\nabla_{\bx}F(\bx,\bB),\ \nabla_{\bB}F(\bx,\bB)+\bLmbd,\ \bB-\partial h^*(\bLmbd)\big).}
 \]
 Its first two blocks say that $(\bx^*,\bB^*)$ is a stationary point of $\calL(\cdot,\cdot,\bLmbd^*)$, which is smooth in $(\bx,\bB)$. Its third block says that $\bLmbd^*$ maximizes the concave function $\bLmbd\mapsto\langle\bB^*,\bLmbd\rangle-h^*(\bLmbd)$; since $h^*$ is convex, this is the subdifferential property we use, namely $\bB^*\in\partial h^*(\bLmbd^*)$~\cite[Theorem~23.5]{rockafellar1970convex}. Proposition~\mref{prop:zerogap} now {states this KKT system as its conclusion}, which is the stationarity measure used throughout the paper.
 
-\item[{Q40.}] {\itshape (page 11) ``The presence [...] renders the Lagrangian (4.2) non-descent'', I understand what you're saying, but the wording is still a bit vague. I would reformulate as ``The presence of dual variables $\Lambda$ makes it difficult to establish a descent property for the Lagrangian''.}
+\item[{Q40.}]\qanchor{40} {\itshape (page 11) ``The presence [...] renders the Lagrangian (4.2) non-descent'', I understand what you're saying, but the wording is still a bit vague. I would reformulate as ``The presence of dual variables $\Lambda$ makes it difficult to establish a descent property for the Lagrangian''.}
 \item[Response:] We have adopted your clearer formulation in the manuscript \blue{(\mpl{loc:q40})}.
 
 \item[{Q41.}] {\itshape (page 12) In the definition of $\Delta_B^k$, there is no need to specify the `$F$' for the norm as there is no ambiguity here.}
@@ -726,7 +739,7 @@ $\EE[\|\be^k\|^2]\le\sigma^2/b_k$.}}
 \]
 by the definition of $F$ and by Assumption~\mref{Ass: main assumptions}, which applies since $\|\bB^k\|\le R_B$ (Appendix~\mref{app:smoothness-discussion}). For $n\ge2$, the variance formula for sampling without replacement~\cite{cochran1977sampling} gives $\EE_k[\be^k]=\zero$ and
 \[
-\EE_k\bigl[\|\be^k\|^2\bigr]=\frac{n-b_k}{n-1}\cdot\frac{1}{b_k}\cdot\frac{1}{n}\sum_{i=1}^n\|\bv_i^k\|^2\le\frac{\sigma^2}{b_k}\quad\text{a.s.};
+\EE_k[\|\be^k\|^2]=\frac{n-b_k}{n-1}\cdot\frac{1}{b_k}\cdot\frac{1}{n}\sum_{i=1}^n\|\bv_i^k\|^2\le\frac{\sigma^2}{b_k}\quad\text{a.s.};
 \]
 for $n=1$, $\be^k=\zero$. Taking total expectations gives the bound.
 
@@ -742,14 +755,14 @@ for $n=1$, $\be^k=\zero$. Taking total expectations gives the bound.
 \begin{quote}
 [\ldots] \blue{For $k\geq1$, define $\mathcal{F}_k:=\sigma(\mathcal{J}_1,\ldots,\mathcal{J}_{k-1})$ with $\mathcal{F}_1$ trivial, as the filtration generated by the past mini-batches. We write $\EE_k[\cdot]:=\EE[\cdot\mid\mathcal{F}_k]$ for the conditional expectation given the past and $\EE[\cdot]$ for the total expectation.} [\ldots]
 \end{quote}
-\item We have slightly adjusted the notation of Lemma~C.1: the gradient $\nabla f(\bz)$ is replaced by a generic direction $\bg$ for notational consistency \blue{(\mpl{Lemma: auxiliary lemma for f})}:
+\item We have slightly adjusted the notation of Lemma~\mref{Lemma: auxiliary lemma for f}: the gradient $\nabla f(\bz)$ is replaced by a generic direction $\bg$ for notational consistency \blue{(\mpl{Lemma: auxiliary lemma for f})}:
 \begin{quote}
 \textbf{Lemma~\mref{Lemma: auxiliary lemma for f}.} Let $f:\RR^{q}\to\RR$ be a continuously differentiable function with an $L$-Lipschitz continuous gradient. Then, \blue{for all $\bx,\by,\bg\in\RR^{q}$ and any $\bx^{+}\in\RR^{q}$ defined by} $\bx^{+}=\by-\eta\blue{\bg}$, $\eta>0$,
 \[
 f(\bx^{+})\le f(\bx)+\langle\nabla f(\bx)-\blue{\bg},\bx^{+}-\bx\rangle+\frac{L}{2}\|\bx^{+}-\bx\|^{2}+\frac{1}{2\eta}\|\bx-\by\|^{2}-\frac{1}{2\eta}\|\bx^{+}-\by\|^{2}.
 \]
 \end{quote}
-\item We have slightly revised the proof of Lemma~\mref{Lemma: One-iteration progress of x in SGDM} to specify the parameters substituted into Lemma~C.1 \blue{(\mpl{loc:q75})}:
+\item We have slightly revised the proof of Lemma~\mref{Lemma: One-iteration progress of x in SGDM} to specify the parameters substituted into Lemma~\mref{Lemma: auxiliary lemma for f} \blue{(\mpl{loc:q75})}:
 \begin{quote}
 Then, applying \meq{Eq: auxiliary lemma for f} \blue{to $F(\cdot,\bB^{k})$, which is $L_F$-smooth, with $\bx=\bx^{k}$, $\by=\by^{k}$, $\eta=\eta_{k}$, and $\bg=\bg_m^{k}$ (so that $\bx^{+}=\bx^{k+1}$ by \meq{Eq: the update of x in SGDM}),} yields
 \[
@@ -762,12 +775,12 @@ F(\bx^{k+1},\bB^{k})\le{}&F(\bx^{k},\bB^{k})+\langle\nabla_{\bx}F(\bx^{k},\bB^{k
 \end{enumerate}
 
 \item[{Q45.}] {\itshape (page 13) ``To handle the oscillation of (4.2). I would reformulate as ``To handle the oscillations of the Lagrangian function $\calL$''.}
-\item[Response:] We have revised this sentence as you suggested \blue{(\mpl{Section: complexity of StoM})}.
+\item[Response:] We have removed this phrase \blue{(\mpl{loc:stom-param-a})}. The reason for introducing the Lyapunov functions is already given at the beginning of Section~\mref{Section: Convergence analysis}, in the sentence reformulated as you suggested in \qref{40} \blue{(\mpl{loc:q40})}.
 
 \item[{Q46.}] {\itshape (page 13) For better consistency and since you state that $C_1,C_2,C_3,C_4$ are independent of $k$, you should introduce (5.14) setup before (5.12) and (5.13).}
 \item[Response:] As suggested, we now introduce the parameter setup, formerly (5.14), before the Lyapunov function and its coefficients, formerly (5.12) and (5.13), in both algorithms. Specifically, for DualHash-StoM \blue{(\mplr{loc:stom-param-a}{loc:psim})}:
 \begin{quote}
-To handle the \blue{oscillations of the Lagrangian function $\calL$}, we \blue{first set the parameters of Algorithm~\mref{alg:our_algorithm_sgdm} as} \meq{Eq: the parameters conditions of dualhash-sgdm in suppl} [\ldots] We \blue{then} introduce the following Lyapunov function and sequence [\ldots] \meq{Eq: the Lyapunov function in SGDM}, where the positive coefficients $C_1,C_2,C_3,C_4$ (independent of $k$) are chosen as \meq{Eq: the coefficients of the Lyapunov function in SGDM}.
+\blue{We first set the parameters of Algorithm~\mref{alg:our_algorithm_sgdm} as} \meq{Eq: the parameters conditions of dualhash-sgdm in suppl} [\ldots] We \blue{then} introduce the following Lyapunov function and sequence [\ldots] \meq{Eq: the Lyapunov function in SGDM}, where the positive coefficients $C_1,C_2,C_3,C_4$ (independent of $k$) are chosen as \meq{Eq: the coefficients of the Lyapunov function in SGDM}.
 \end{quote}
 {For} DualHash-StoRM \blue{(\mplr{loc:storm-param-a}{loc:storm-param-b})}:
 \begin{quote}
@@ -800,7 +813,7 @@ To handle the \blue{oscillations of the Lagrangian function $\calL$}, we \blue{f
 \par I would first introduce $L_\Delta$ before mentioning $S_1,S_2,S_3,S_4$ (these constant actually don't appear in (5.17) as such).}
 \item[Response:] Thank you for these suggestions. {Lemma~5.7, the convergence rate of DualHash-StoM, is now Lemma~\mref{lemma: convergence rate sgdm};} we respond to them point by point.
 
-First, $R$ was drawn from $\{2,\ldots,T+1\}$ because the submitted manuscript used an arbitrary $\bLmbd^1$, so $\partial h^*(\bLmbd^k)\neq\emptyset$ was guaranteed only for $k\ge2$.
+First, $R$ was drawn from $\{2,\ldots,T+1\}$ because the submitted manuscript used an arbitrary $\bLmbd^1$, which may lie outside $\operatorname{dom}h^*$, a bounded set for the $\ell_1$ W-regularizer, so $\partial h^*(\bLmbd^k)\neq\emptyset$, and hence a finite KKT residual~\meq{Eq: kkt residual}, was guaranteed only for $k\ge2$.
 As suggested, we have slightly adjusted the outputs of Algorithms~\mref{alg:our_algorithm_sgdm} and~\mref{alg:our_algorithm_storm} \blue{(\mpl{alg:our_algorithm_sgdm}; \mpl{alg:our_algorithm_storm})}:
 \begin{quote}
 \textbf{\blue{Output:}} \blue{$(\bx^R,\bB^R,\bLmbd^R)$}, where $R$ is \blue{drawn uniformly from $\{1,\ldots,T\}$}.
@@ -809,7 +822,7 @@ This is achieved by adding the inexpensive initialization in both algorithms \bl
 \begin{quote}
 \textbf{Initialize:} \blue{$\bx^0=\bx^1\in\RR^q$, $\bB^1=\prox_{m^{-1}h^{**}}(\calD(\bx^1))$, $\bLmbd^1=m(\calD(\bx^1)-\bB^1)$, $\bB^0=\bB^1$, and $\bLmbd^0=\bLmbd^1$}; [\ldots]
 \end{quote}
-which gives $\bB^1\in\partial h^*(\bLmbd^1)$.
+which gives $\bLmbd^1\in\partial h^{**}(\bB^1)$ by proximal optimality, and hence $\bB^1\in\partial h^*(\bLmbd^1)$ for any $\bx^1$.
 
 Second, as suggested, the rate bounds of both algorithms now use the quadratic metric, and $L_\Delta$ is introduced before $S_1,\ldots,S_4$. For DualHash-StoM \blue{(\mpl{lemma: convergence rate sgdm})}:
 \begin{quote}
@@ -833,7 +846,7 @@ where $\calL(\bx,\bB,\bLmbd)=F(\bx,\bB)+\langle\bB,\bLmbd\rangle-h^*(\bLmbd)$, $
 \calL(\bx^k,\bB^k,\bLmbd^k)-C_1\Delta_{\bB}^{k+1}\ge F(\bx^k,\bB^k)-c_1,\qquad c_1:=\lambda\sqrt{nd}\,R_B+nd\sup_{y\in\operatorname{dom}\phi^*}\phi^*(y)+\frac{R_B^2}{\tau},\tag{\mref{eq:lb-common}}
 \]
 where $c_1$ is independent of $T$; the supremum is finite because $\operatorname{dom}\phi^*\subseteq[-\lambda,\lambda]$ is compact.
-Moreover, since $F$ is $L_F$-smooth and $F\ge\underline{\ell}$, we have $\|\nabla F\|^2\le2L_F(F-\underline{\ell})$; substituting this into the $\bx$-update and using $\EE\|\be^k\|^2\le\sigma^2$ gives
+Moreover, since $F$ is $L_F$-smooth and $F\ge\underline{\ell}$, we have $\|\nabla F\|^2\le2L_F(F-\underline{\ell})$; substituting this into the $\bx$-update and using $\EE[\|\be^k\|^2]\le\sigma^2$ gives
 \[
 C_3\EE[\Delta_{\bx}^{k+1}]\le3\tau L_F\eta^2\,\EE[F(\bx^k,\bB^k)-\underline{\ell}]+C_4\EE[\Delta_{\bx}^{k}]+\frac34\tau\eta^2\sigma^2,
 \]
@@ -853,7 +866,7 @@ where $\underline{\ell}$ is given in Assumption~\mref{Ass: basic regularity}(i),
 
 % \textbf{Lemma~\mref{Lemma: lower bound of W}} (Lower bound of the StoRM potential). Under Assumptions~\mref{Ass: basic regularity} and~\mref{Ass: main assumptions} and the parameter conditions \meq{Eq: the parameters conditions in dualhash-storm}, for every $k\ge1$,
 % \[
-% W_k:=\EE[\Psi_r(\calQ^k)]+\frac{\eta_T}{\rho_T}\EE\|\be^k\|^2\ge\Psi_r^*:=\underline{\ell}-c_1,
+% W_k:=\EE[\Psi_r(\calQ^k)]+\frac{\eta_T}{\rho_T}\EE[\|\be^k\|^2]\ge\Psi_r^*:=\underline{\ell}-c_1,
 % \]
 % where $\underline{\ell}$ is given in Assumption~\mref{Ass: basic regularity}(i), and $c_1$ is defined in \meq{eq:lb-common} and is independent of $T$.
 \end{bluequote}
@@ -900,10 +913,10 @@ S_{4}^{k}=6(L^2_{F}\beta_{k}^{2}+\blue{2}\eta_{k}^{-2}\alpha_{k}^{2}).
 \]
 where \blue{$L_{\Delta}:=\frac{\max\{S_1,S_2,S_3,S_4\}}{\min\{C_{\bB},C_{\bx}\}}$ and $C_{\sigma}:=\frac{L_{\Delta}}{L_F}+3$} are constants independent of $T$.
 \end{quote}
-\end{enumerate}
+\end{enumerate} 
 
 \item[{Q52.}] {\itshape Regarding your Theorem 5.2, having a good $\epsilon$-precision thus requires to have a number of samples $b$ large enough (as $b=c_bT$) under the constraint to be smaller than $n$. Is it really achievable and not too restrictive in practice ?}
-\item[Response:] Thank you for this practical question. {Theorem~5.2, the oracle complexity of DualHash-StoM, is now Theorem~\mref{Theorem: the oracle complexity in SGDM}.} We believe this is achievable for every $\varepsilon>0$. The submitted analysis considered $\lceil c_bT\rceil\le n$, where {Theorem~\mref{Theorem: the oracle complexity in SGDM}} applies directly. When $\lceil c_bT\rceil>n$, we take $b=n$, so each mini-batch is the full data set and the gradients are exact; the guarantee therefore still holds. Accordingly, the total number of SFO calls becomes $\calO(\min\{\varepsilon^{-4},n\varepsilon^{-2}\})$. This does not affect our conclusion, since $\min\{\varepsilon^{-4},n\varepsilon^{-2}\}\le\varepsilon^{-4}$, with a strict improvement only when $n<\varepsilon^{-2}$.
+\item[Response:] {Theorem~5.2, the oracle complexity of DualHash-StoM, is now Theorem~\mref{Theorem: the oracle complexity in SGDM}.} The submitted analysis considered $\lceil c_bT\rceil\le n$, where {Theorem~\mref{Theorem: the oracle complexity in SGDM}} applies directly. When $\lceil c_bT\rceil>n$, we take $b=n$, so each mini-batch is the full data set and the gradients are exact; the guarantee therefore still holds. Accordingly, the total number of SFO calls becomes $\calO(\min\{\varepsilon^{-4},n\varepsilon^{-2}\})$. This does not affect our conclusion, since $\min\{\varepsilon^{-4},n\varepsilon^{-2}\}\le\varepsilon^{-4}$, with a strict improvement only when $n<\varepsilon^{-2}$.
 
 \item[{Q53.}]\qanchor{53} {\itshape (Theorem 5.2/proof) See my comments relative to Appendix C.}
 \item[Response:] Following your comment on Appendix~C (\qref{82}), we have corrected the noise term in the proof of {Theorem~5.2 (now Theorem~\mref{Theorem: the oracle complexity in SGDM})}, which now reads \blue{(\mpl{app:stom-oracle-proof})}:
@@ -941,7 +954,7 @@ follows from it through $-\|\bg^k\|^2\le-\frac12\|\bar{\bg}^k\|^2+\|\be^k\|^2$. 
 
 First, the output index $R$ and the quadratic metric are revised for both algorithms, as described in our response to \qref{50}.
 
-Second, because the gradient error $\be^k$ in DualHash-StoRM is updated recursively, the analysis pairs $\EE[\Psi_r(\calQ^k)]$ with the error term in the augmented potential $\EE[\Psi_r(\calQ^k)]+\frac{\eta_T}{\rho_T}\EE\|\be^k\|^2$ \blue{(\mpl{Section: complexity of StoRM})}. As in DualHash-StoM, \meq{eq:lb-common} bounds $\calL(\bx^k,\bB^k,\bLmbd^k)-C_1\Delta_{\bB}^{k+1}\ge F(\bx^k,\bB^k)-c_1$, while for the $\bx$-step term,
+Second, because the gradient error $\be^k$ in DualHash-StoRM is updated recursively, the analysis pairs $\EE[\Psi_r(\calQ^k)]$ with the error term in the augmented potential $\EE[\Psi_r(\calQ^k)]+\frac{\eta_T}{\rho_T}\EE[\|\be^k\|^2]$ \blue{(\mpl{Section: complexity of StoRM})}. As in DualHash-StoM, \meq{eq:lb-common} bounds $\calL(\bx^k,\bB^k,\bLmbd^k)-C_1\Delta_{\bB}^{k+1}\ge F(\bx^k,\bB^k)-c_1$, while for the $\bx$-step term,
 \[
 C_3\Delta_{\bx}^{k+1}=\frac{\tau L_F^2\eta_T^2}{4}\|\nabla_{\bx}F(\bx^k,\bB^k)+\be^k\|^2\le\tau L_F^3\eta_T^2\bigl(F(\bx^k,\bB^k)-\underline{\ell}\bigr)+\frac{\tau L_F^2\eta_T^2}{2}\|\be^k\|^2.
 \]
@@ -949,7 +962,7 @@ Under the step-size conditions \meq{Eq: the parameters conditions in dualhash-st
 \begin{bluequote}
 \textbf{Lemma~\mref{Lemma: lower bound of W}} (Lower bound of the augmented $\Psi_r$). Under Assumptions~\mref{Ass: basic regularity} and~\mref{Ass: main assumptions} and the parameter conditions \meq{Eq: the parameters conditions in dualhash-storm}, for every $k\ge1$,
 \[
-\EE[\Psi_r(\calQ^k)]+\frac{\eta_T}{\rho_T}\EE\|\be^k\|^2\ge\Psi_r^*:=\underline{\ell}-c_1,
+\EE[\Psi_r(\calQ^k)]+\frac{\eta_T}{\rho_T}\EE[\|\be^k\|^2]\ge\Psi_r^*:=\underline{\ell}-c_1,
 \]
 where $\underline{\ell}$ is given in Assumption~\mref{Ass: basic regularity}(i), and $c_1$ is defined in \meq{eq:lb-common} and is independent of $T$.
 \end{bluequote}
@@ -1076,18 +1089,18 @@ Gain of StoM & $+2.2\%$ & $+5.3\%$ & $+4.5\%$ & $+2.3\%$ & $-2.3\%$ & $+2.9\%$ &
 
 First, under Assumption~\mref{Ass: basic regularity}(ii) and the updates of $\bLmbd$ and $\bB$, we have $\|\bLmbd^k\|\le\lambda\sqrt{nd}$ and $\|\bB^k\|\le R_B$ for all $k\ge1$. Hence $\|\calD(\bx)-\bB\|\le C_{\calD B}:=C_{\calD}+R_B$ for all $\bx\in\RR^q$ and $\|\bB\|\le R_B$.
 
-Second, by Assumption~\mref{Ass: basic regularity}(ii), for any $(\bx,\bB)$ and $(\bx',\bB')$ in $\RR^q\times\{\bB:\|\bB\|\le R_B\}$, the gradient of $P(\bx,\bB)=\frac{\gamma}{2n}\|\calD(\bx)-\bB\|^2$ satisfies
+Second, by Assumption~\mref{Ass: basic regularity}(ii), for any $(\bx,\bB)$ and $(\bx',\bB')$ in $\RR^q\times\{\bB:\|\bB\|\le R_B\}$, the gradient of $P(\bx,\bB)=\frac{m}{2}\|\calD(\bx)-\bB\|^2$ satisfies
 \[
 \begin{aligned}
-\|\nabla_{\bx}P(\bx,\bB)-\nabla_{\bx}P(\bx',\bB')\|&\le\frac{\gamma}{n}\left[\left(L_{\nabla\calD}C_{\calD B}+G_{\calD}^2\right)\|\bx-\bx'\|+G_{\calD}\|\bB-\bB'\|\right],\\
-\|\nabla_{\bB}P(\bx,\bB)-\nabla_{\bB}P(\bx',\bB')\|&\le\frac{\gamma}{n}\left[G_{\calD}\|\bx-\bx'\|+\|\bB-\bB'\|\right],
+\|\nabla_{\bx}P(\bx,\bB)-\nabla_{\bx}P(\bx',\bB')\|&\le m\left[\left(L_{\nabla\calD}C_{\calD B}+G_{\calD}^2\right)\|\bx-\bx'\|+G_{\calD}\|\bB-\bB'\|\right],\\
+\|\nabla_{\bB}P(\bx,\bB)-\nabla_{\bB}P(\bx',\bB')\|&\le m\left[G_{\calD}\|\bx-\bx'\|+\|\bB-\bB'\|\right],
 \end{aligned}
 \]
-so $\nabla P$ is Lipschitz continuous with constant $\frac{\gamma}{n}(L_{\nabla\calD}C_{\calD B}+G_{\calD}^2+1)$.
+so $\nabla P$ is Lipschitz continuous with constant $m(L_{\nabla\calD}C_{\calD B}+G_{\calD}^2+1)$.
 
 Third, since $f$ is $L_f$-smooth, $F=f+P$ is $L_F$-smooth on $\RR^q\times\{\bB:\|\bB\|\le R_B\}$ with
 \[
-L_F:=L_f+\frac{\gamma}{n}\left(L_{\nabla\calD}C_{\calD B}+G_{\calD}^2+1\right).\tag{\mref{eq:derived-smoothness-constant}}
+L_F:=L_f+m\left(L_{\nabla\calD}C_{\calD B}+G_{\calD}^2+1\right).\tag{\mref{eq:derived-smoothness-constant}}
 \]
 Following your comment, we have removed the ``$n$-independent'' phrasing and the $\calO(1)$ notation, and now state the explicit constant $L_F$ in \meq{eq:derived-smoothness-constant} directly, which is independent of the iteration budget $T$.
 
@@ -1128,7 +1141,7 @@ Since Lemma~\mref{lem:lyapunov-coef-positivity} is introduced to verify the posi
 \item[Response:] As suggested, {the proof of Lemma~C.2 (now Lemma~\mref{lem:lyapunov-coef-positivity})} now recalls $K_5$, $C_3=K_4$, and $\bar{L}_F$, fixes $\beta_k=\beta$, writes the third line of $C_4-K_6$ as an equality, and removes the two premature ``$\ge0$'' \blue{(\mpl{lem:lyapunov-coef-positivity})}. For the range of $\tau$ and the positivity of $C_2$, please see our response to \qrefat{49-77}{49}.
 
 \item[{Q78.}] {\itshape (Relation (C.8)) Remind the reader the expression of $\bd^k$ (this can be throughout a reference to an equation). Regarding your definitions relative to StoM, do we have $\bG^k=-\bd^k$ ? If not, how do you define $\bd^k$ otherwise (in section 2, you only remind the update's rule relative to StoRM) ? Furthermore, it is not clear how you define $\bd_{\bx}^k,\bd_{\bB}^k,\bd_{\bLmbd}^k$.}
-\item[Response:] $\bG^k$ and $-\bd^k$ are different objects in our analysis; please see our response to \qrefat{51-78}{51} for both definitions.
+\item[Response:] $\bG^k$, now $\bg_m^k$, and $-\bd^k$ are different objects in our analysis; please see our response to \qrefat{51-78}{51} for both definitions.
 
 \item[{Q79--80.}] {\upshape\bfseries Q79.}~{\itshape (Lemma C.3) In (C.10), I think the correct expression is $S_4^k=6(L_F^2\beta_k^2+\underline{2}\eta_k^{-1}\alpha_k^2)$. To maintain consistency in the structure of your terms, I would rewrite $S_1=4(\tau^{-2}+3)$.}
 \par {\upshape\bfseries Q80.}~{\itshape (Lemma C.3/proof) ``is deduced from the $\underline{L_F}$-smoothness of $\underline{F(.,\bB^k)}$''.
@@ -1268,7 +1281,7 @@ By the definition of $\tilde{L}_{\Delta}$, we have $S_1,S_2\leq\tilde{L}_{\Delta
 % \EE[\Psi_m(\calQ^k)]\ \ge\ \underline{\ell}+\tfrac{\mu}{8}\EE\|\bx^k\|^2+\tfrac{m}{8}\EE\|\br_k\|_F^2-c_1\ \ge\ \Psi_m^*:=\underline{\ell}-c_1,
 % \]
 % where $c_1:=c_0+\tfrac{3}{2}C_1\tau^2M^2+3H_m\eta^2\sigma^2/L_F^2$ does not depend on $T$.
-% \item \textup{(DualHash-StoRM)} Let $\eta_k\equiv\eta_T$, let $\be^k:=\bg_s^k-\nabla_{\bx}F(\bx^k,\bB^k)$, and put $\Gamma:=2H_m\eta_T^2$ and $\EE[\Psi_r(\calQ^k)]+\frac{\eta_T}{\rho_T}\EE\|\be^k\|^2$. If
+% \item \textup{(DualHash-StoRM)} Let $\eta_k\equiv\eta_T$, let $\be^k:=\bg_s^k-\nabla_{\bx}F(\bx^k,\bB^k)$, and put $\Gamma:=2H_m\eta_T^2$ and $\EE[\Psi_r(\calQ^k)]+\frac{\eta_T}{\rho_T}\EE[\|\be^k\|^2]$. If
 % \begin{align}
 % \Gamma&\ \le\ \tfrac{\eta_T}{\rho_T},\tag{P1$'$}\label{eq:P1s}\\
 % \tfrac{m}{2}(1-2L_F\Gamma)-\tfrac{m}{16}-A_B&\ \ge\ \tfrac{m}{8},\tag{P2$'$}\label{eq:P2s}
@@ -1311,7 +1324,7 @@ By the definition of $\tilde{L}_{\Delta}$, we have $S_1,S_2\leq\tilde{L}_{\Delta
 % -C_1\Delta_B^{k+1}-C_3\Delta_x^{k+1}\ \ge\ -A_B\|\br_k\|_F^2-H_m\|\bu_k\|^2-\tfrac32C_1\tau^2M^2 .
 % \end{equation}
 
-% \emph{Proof of \textup{(i)}.} Let $\bz^k=\bx^k+\beta\bp_k$ and $\be^k:=\bg_m^k-\nabla_{\bx}F(\bz^k,\bB^k)$, so that $\EE\|\be^k\|^2\le\sigma^2/b_k\le\sigma^2$. The $\bx$-update gives $\bu_k=\alpha\bp_k-\eta_k\bigl(\nabla_{\bx}F(\bz^k,\bB^k)+\be^k\bigr)$. Using $\|\nabla_{\bx}F(\bz^k,\bB^k)\|^2\le2\|\nabla_{\bx}F(\bx^k,\bB^k)\|^2+2L_F^2\beta^2\|\bp_k\|^2$ and the gradient bound above,
+% \emph{Proof of \textup{(i)}.} Let $\bz^k=\bx^k+\beta\bp_k$ and $\be^k:=\bg_m^k-\nabla_{\bx}F(\bz^k,\bB^k)$, so that $\EE[\|\be^k\|^2]\le\sigma^2/b_k\le\sigma^2$. The $\bx$-update gives $\bu_k=\alpha\bp_k-\eta_k\bigl(\nabla_{\bx}F(\bz^k,\bB^k)+\be^k\bigr)$. Using $\|\nabla_{\bx}F(\bz^k,\bB^k)\|^2\le2\|\nabla_{\bx}F(\bx^k,\bB^k)\|^2+2L_F^2\beta^2\|\bp_k\|^2$ and the gradient bound above,
 % \[
 % \EE\|\bu_k\|^2\ \le\ 12\eta_k^2L_F\,\EE\bigl[F(\bx^k,\bB^k)-\underline{\ell}\bigr]+Q\,\EE\|\bp_k\|^2+3\eta_k^2\sigma^2 .
 % \]
@@ -1324,11 +1337,11 @@ By the definition of $\tilde{L}_{\Delta}$, we have $S_1,S_2\leq\tilde{L}_{\Delta
 % \]
 % By \eqref{eq:P1}, $\Theta\le\frac58$, so \eqref{eq:F-lower} gives $(1-\Theta)(F-\underline{\ell})\ge\frac{3\mu}{16}\|\bx^k\|^2+(1-\Theta)\frac m2\|\br_k\|_F^2$, and \eqref{eq:P1} turns the coefficient of $\EE\|\br_k\|_F^2$ into at least $\frac{m}{8}$ (and $\frac{3\mu}{16}\ge\frac{\mu}{8}$). The terms $C_2\EE\Delta_B^k$ and $(C_4-2H_mQ)\EE\Delta_x^k$ are nonnegative by \eqref{eq:P2}. Finally $3H_m\eta_k^2\sigma^2=3H_m\eta^2\sigma^2/L_F^2$ is independent of $T$.
 
-% \emph{Proof of \textup{(ii)}.} Here $\bu_k=-\eta_T\bg_s^k=-\eta_T\bigl(\nabla_{\bx}F(\bx^k,\bB^k)+\be^k\bigr)$, so $\EE\|\bu_k\|^2\le2\eta_T^2\bigl(\EE\|\nabla_{\bx}F(\bx^k,\bB^k)\|^2+\EE\|\be^k\|^2\bigr)$. With \eqref{eq:L-lower}--\eqref{eq:B-inc}, $\Gamma=2H_m\eta_T^2$, and $\Psi_r(\calQ^k)=\calL-C_1\Delta_B^{k+1}+C_2\Delta_B^k-C_3\Delta_x^{k+1}$,
+% \emph{Proof of \textup{(ii)}.} Here $\bu_k=-\eta_T\bg_s^k=-\eta_T\bigl(\nabla_{\bx}F(\bx^k,\bB^k)+\be^k\bigr)$, so $\EE\|\bu_k\|^2\le2\eta_T^2\bigl(\EE\|\nabla_{\bx}F(\bx^k,\bB^k)\|^2+\EE[\|\be^k\|^2]\bigr)$. With \eqref{eq:L-lower}--\eqref{eq:B-inc}, $\Gamma=2H_m\eta_T^2$, and $\Psi_r(\calQ^k)=\calL-C_1\Delta_B^{k+1}+C_2\Delta_B^k-C_3\Delta_x^{k+1}$,
 % \[
 % \begin{aligned}
 % W_k\ \ge\ &\EE{}F(\bx^k,\bB^k)-\bigl(\tfrac m{16}+A_B\bigr)\EE\|\br_k\|_F^2-\Gamma\,\EE\|\nabla_{\bx}F(\bx^k,\bB^k)\|^2\\
-% &+\bigl(\tfrac{\eta_T}{\rho_T}-\Gamma\bigr)\EE\|\be^k\|^2+C_2\EE\Delta_B^k-c_1 .
+% &+\bigl(\tfrac{\eta_T}{\rho_T}-\Gamma\bigr)\EE[\|\be^k\|^2]+C_2\EE\Delta_B^k-c_1 .
 % \end{aligned}
 % \]
 % The gradient bound gives $\Gamma\|\nabla_{\bx}F\|^2\le2L_F\Gamma(F-\underline{\ell})$, and \eqref{eq:P2s} implies $2L_F\Gamma\le\frac58$. Hence, as in (i), $F-2L_F\Gamma(F-\underline{\ell})-(\frac m{16}+A_B)\|\br_k\|_F^2\ge\underline{\ell}+\frac{3\mu}{16}\|\bx^k\|^2+\frac{m}{8}\|\br_k\|_F^2$. The error term has coefficient $\frac{\eta_T}{\rho_T}-\Gamma\ge0$ by \eqref{eq:P1s}, and $C_2\EE\Delta_B^k\ge0$.
@@ -1346,8 +1359,7 @@ By the definition of $\tilde{L}_{\Delta}$, we have $S_1,S_2\leq\tilde{L}_{\Delta
   Representations (ICLR), 2019.
 
 \bibitem{Bertsekas1997}
-{\sc D.~P. Bertsekas}, {\em Nonlinear Programming}, Athena Scientific, Belmont,
-  MA, 2nd~ed., 1999.
+{\sc D.~P. Bertsekas}, {\em Nonlinear Programming}, Athena Scientific, 2nd~ed., 1999.
 
 \bibitem{bolte2024longterm}
 {\sc J.~Bolte, E.~Pauwels, and R.~R{\'\i}os-Zertuche}, {\em Long term dynamics
@@ -1370,8 +1382,7 @@ By the definition of $\tilde{L}_{\Delta}$, we have $S_1,S_2\leq\tilde{L}_{\Delta
   Information Systems, 43 (2025), pp.~160:1--160:38.
 
 \bibitem{cochran1977sampling}
-{\sc W.~G. Cochran}, {\em Sampling Techniques}, John Wiley \& Sons, New York,
-  3rd~ed., 1977.
+{\sc W.~G. Cochran}, {\em Sampling Techniques}, John Wiley \& Sons, 3rd~ed., 1977.
 
 \bibitem{davis2019}
 {\sc D.~Davis and D.~Drusvyatskiy}, {\em Stochastic model-based minimization of
@@ -1393,8 +1404,7 @@ By the definition of $\tilde{L}_{\Delta}$, we have $S_1,S_2\leq\tilde{L}_{\Delta
   Mathematical Programming, 103 (2005), pp.~127--152.
 
 \bibitem{nocedalWright2006}
-{\sc J.~Nocedal and S.~J. Wright}, {\em Numerical Optimization}, Springer, New
-  York, 2nd~ed., 2006.
+{\sc J.~Nocedal and S.~J. Wright}, {\em Numerical Optimization}, Springer, 2nd~ed., 2006.
 
 \bibitem{InertialProximalAlternating}
 {\sc T.~Pock and S.~Sabach}, {\em Inertial proximal alternating linearized
@@ -1423,8 +1433,7 @@ By the definition of $\tilde{L}_{\Delta}$, we have $S_1,S_2\leq\tilde{L}_{\Delta
 \bibitem{tian2022stationarity}
 {\sc L.~Tian, K.~Zhou, and A.~M.-C. So}, {\em On the finite-time complexity and
   practical computation of approximate stationarity concepts of {Lipschitz}
-  functions}, in Proceedings of the 39th International Conference on Machine
-  Learning, vol.~162 of Proceedings of Machine Learning Research, PMLR, 2022,
+  functions}, in International Conference on Machine Learning (ICML), 2022,
   pp.~21360--21379.
 
 \bibitem{wang2023deep}
@@ -1446,15 +1455,14 @@ By the definition of $\tilde{L}_{\Delta}$, we have $S_1,S_2\leq\tilde{L}_{\Delta
 \bibitem{yin2026crh}
 {\sc S.~Yin, Z.~Yin, Y.~Hou, R.~Liu, Y.~Chen, and D.~Zhang}, {\em
   Codebook-centric deep hashing: End-to-end joint learning of semantic hash
-  centers and neural hash function}, in Proceedings of the AAAI Conference on
-  Artificial Intelligence, vol.~40, 2026, pp.~12018--12026.
+  centers and neural hash function}, in AAAI Conference on Artificial Intelligence (AAAI),
+  2026, pp.~12018--12026.
 
 \bibitem{yuanCentralSimilarityQuantization2020}
 {\sc L.~Yuan, T.~Wang, X.~Zhang, F.~E. Tay, Z.~Jie, W.~Liu, and J.~Feng}, {\em
   Central {{Similarity Quantization}} for {{Efficient Image}} and {{Video
-  Retrieval}}}, in 2020 {{IEEE}}/{{CVF Conference}} on {{Computer Vision}} and
-  {{Pattern Recognition}} ({{CVPR}}), Seattle, WA, USA, jun 2020, IEEE,
-  pp.~3080--3089.
+  Retrieval}}}, in Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR), 2020, pp.~3080--3089.
 
 \bibitem{zhuDeepHashingNetwork2016}
 {\sc H.~Zhu, M.~Long, J.~Wang, and Y.~Cao}, {\em Deep hashing network for

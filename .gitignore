@@ -21,20 +21,24 @@
 /output/
 
 # Generated revision artifacts
-/revision/*.pdf
-/revision/*.zip
-/revision/*.aux
-/revision/*.bbl
-/revision/*.blg
-/revision/*.fdb_latexmk
-/revision/*.fls
-/revision/*.log
-/revision/*.out
-/revision/*.ptc
-/revision/*.synctex.gz
-/revision/*.toc
+/response/*.pdf
+/response/*.zip
+/response/*.aux
+/response/*.bbl
+/response/*.blg
+/response/*.fdb_latexmk
+/response/*.fls
+/response/*.log
+/response/*.out
+/response/*.ptc
+/response/*.synctex.gz
+/response/*.toc
 
 # Separate local checkouts
 /paper-overleaf/
 /.claude/worktrees/
-!/revision/manuscript_labels.aux
+!/response/manuscript_labels.aux
+
+# arXiv build outputs
+/arxiv/*.pdf
+/arxiv/*.zip

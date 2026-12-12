@@ -88,18 +88,19 @@ Under Assumption~\ref{Ass: basic regularity}(ii), let $h$ be a W-type regularize
 \item $\|\nabla s_{\bLmbd}(\bx)\|\le\sqrt{1+G_{\mathcal{D}}^2}\;r_{\mathcal{K}}$;
 \item the gap at $\bx$ satisfies
 \begin{equation}\label{eq:lower-bound-gap}
-\begin{split}
-J_0(\bx)-s_{\bLmbd}(\bx) \in\bigl[\,h(\mathcal{D}(\bx))-h^{**}(\mathcal{D}(\bx)), h(\mathcal{D}(\bx))+\kappa\,r_{\mathcal{K}}^2\,\bigr].
-\end{split}
+h(\mathcal{D}(\bx))-h^{**}(\mathcal{D}(\bx))
+\le J_0(\bx)-s_{\bLmbd}(\bx)
+\le h(\mathcal{D}(\bx))+\kappa\,r_{\mathcal{K}}^2.
 \end{equation}
 For the $\ell_1$ W-regularizer, if $\mathcal{D}(\bx)\in[-1,1]^{n\times d}$, then
 \[
-J_0(\bx)-s_{\bLmbd}(\bx)\in
-\bigl[\,\lambda Q_1(\bx),\ \lambda Q_1(\bx)+\kappa\,r_{\mathcal{K}}^2\,\bigr].
+\lambda Q_1(\bx)
+\le J_0(\bx)-s_{\bLmbd}(\bx)
+\le \lambda Q_1(\bx)+\kappa\,r_{\mathcal{K}}^2.
 \]
 \end{enumerate}
 \end{lemma}
-\paragraph{\blue{Smooth Lower Bound}}
+\begin{proof}[Proof of \Cref{lem:smooth-lower-bound}]
 Write $D=\mathcal{D}(\bx)$ and choose $V\in\partial h^*(\bLmbd)$ closest to $\bB$. Such a point exists because this set is nonempty and closed when $r_{\mathcal K}<\infty$. Set
 \[
 a=\nabla_{\bx}F(\bx,\bB),\qquad b=m(\bB-D)+\bLmbd,\qquad c=\bB-V.
@@ -115,9 +116,10 @@ Since $\bLmbd\in\partial h^{**}(V)$, Fenchel equality and $h^{**}\ge0$ yield
 \ge-\frac{\|mc-b\|^2}{4m}
 \ge-\kappa r_{\mathcal K}^2.
 \]
-This proves \blue{the first case of}~\eqref{eq:lower-bound-gap}. \blue{For the $\ell_1$ W-regularizer and $D\in[-1,1]^{n\times d}$, \Cref{lem:wtype-conj}(a) gives $h^{**}(D)=0$, and $h(D)=\lambda Q_1(\bx)$ by \Cref{tab:wtype}, which yields the second case.}
+This proves \blue{the general bound}~\eqref{eq:lower-bound-gap}. \blue{For the $\ell_1$ W-regularizer and $D\in[-1,1]^{n\times d}$, \Cref{lem:wtype-conj}(a) gives $h^{**}(D)=0$, and $h(D)=\lambda Q_1(\bx)$ by \Cref{tab:wtype}, which yields the $\ell_1$ bound.}
+\end{proof}
 
-\paragraph{Near-Stationarity Certificate}
+\begin{proof}[Proof of \Cref{prop:original-certificate}]
 Let $s\le J_0$ have an $L$-Lipschitz gradient, where $L>0$, and suppose $J_0(\bx)-s(\bx)\le E$. Choose a global minimizer $\widehat{\bx}$ of
 \[
 H(\by):=J_0(\by)-\langle\nabla s(\bx),\by-\bx\rangle+L\|\by-\bx\|^2.
@@ -138,7 +140,8 @@ Applying this argument with $s=s_{\bLmbd}$ and $E=h(\mathcal{D}(\bx))+\kappa r_{
 \qquad
 2\sqrt{2LE}\le 2\sqrt{2\kappa L}\,r_{\mathcal{K}}+2\sqrt{2L\,h(\mathcal{D}(\bx))},
 \]
-by $\sqrt{a+b}\le\sqrt{a}+\sqrt{b}$. Since the near-stationarity definition is monotone in $(\delta,\varepsilon)$, \blue{these bounds prove the theorem.}
+by $\sqrt{a+b}\le\sqrt{a}+\sqrt{b}$, which completes the proof.
+\end{proof}
 
 \endgroup
 
@@ -147,7 +150,7 @@ by $\sqrt{a+b}\le\sqrt{a}+\sqrt{b}$. Since the near-stationarity definition is m
 This appendix collects the results shared by DualHash-StoM and DualHash-StoRM and used in \Cref{app:stom-complexity,app:storm-complexity}. \blue{For readability, we summarize the proof sketch of the complexity analysis in \Cref{fig:complexity-roadmap}.}
 \begin{figure}[t]
 \centering
-\resizebox{\linewidth}{!}{\input{sections/fig_roadmap}}
+\resizebox{\linewidth}{!}{\input{\paperroot/sections/fig_roadmap}}
 \caption{\blue{This figure shows the proof roadmap of the complexity analysis, where $\operatorname{dist}(\bm{0},\mathcal{K}(\bx^k,\bB^k,\bLmbd^k))$ is the KKT residual~\eqref{Eq: kkt residual} at the $k$-th iterate $(k\ge1)$ with $\mathcal{K}$ defined in~\eqref{Eq: KKT mapping}, and $\be^k$ denotes the gradient error of each variant.}}
 \label{fig:complexity-roadmap}
 \end{figure}
@@ -157,35 +160,35 @@ This appendix collects the results shared by DualHash-StoM and DualHash-StoRM an
 Under Assumption~\ref{Ass: basic regularity}(ii), $F$ is $L_F$-smooth on $\RR^q\times\{\bB:\|\bB\|\le R_B\}$, where
 \begin{equation}
 \label{eq:derived-smoothness-constant}
-L_F:=L_f+\frac{\gamma}{n}\left(L_{\nabla\mathcal{D}}C_{\mathcal{D}B}+G_{\mathcal{D}}^2+1\right).
+L_F:=L_f+m\left(L_{\nabla\mathcal{D}}C_{\mathcal{D}B}+G_{\mathcal{D}}^2+1\right).
 \end{equation}
 Here $C_{\mathcal{D}B}:=C_{\mathcal{D}}+R_B$ and
 \[
-R_B:=C_{\mathcal{D}}+\frac{n\lambda\sqrt{nd}}{\gamma}.
+R_B:=C_{\mathcal{D}}+\frac{\lambda\sqrt{nd}}{m}.
 \]
 This region contains all primal iterates under the prescribed initializations and step sizes, and $L_F$ is independent of $T$.
 
 \begin{proof}
 For a W-type regularizer with $\operatorname{dom}\phi^*\subseteq[-\lambda,\lambda]$, $\bB^1\in\partial h^*(\bLmbd^1)$ and \eqref{Eq: the update of lambda} give $\|\bLmbd^k\|\le\lambda\sqrt{nd}$ for all $k\ge1$.
-Since $L_F\ge\gamma/n$, the prescribed step sizes satisfy $0<\tau\gamma/n<1$.
+Since $L_F\ge m$, the prescribed step sizes satisfy $0<\tau m<1$.
 Since $\phi^{**}$ is even and convex, its proximal mapping preserves sign and does not increase magnitude. Thus the algorithm initialization and Assumption~\ref{Ass: basic regularity}(ii) give $\|\bB^1\|\le\|\mathcal{D}(\bx^1)\|\le C_{\mathcal{D}}\le R_B$. If $\|\bB^k\|\le R_B$, then \eqref{Eq: the update of B} gives
 \[
-\|\bB^{k+1}\|\le\left(1-\frac{\tau\gamma}{n}\right)R_B
-+\frac{\tau\gamma}{n}C_{\mathcal{D}}+\tau\lambda\sqrt{nd}=R_B,
+\|\bB^{k+1}\|\le\left(1-\tau m\right)R_B
++\tau mC_{\mathcal{D}}+\tau\lambda\sqrt{nd}=R_B,
 \]
 where the equality follows from the definition of $R_B$. By induction, $\|\bB^k\|\le R_B$ for all $k\ge1$.
 Thus $\|\mathcal{D}(\bx)-\bB\|\le C_{\mathcal{D}B}$ throughout the stated region.
 
-For two points $(\bx,\bB)$ and $(\bx',\bB')$ in this region, the gradient of $P(\bx,\bB)=\frac{\gamma}{2n}\|\mathcal{D}(\bx)-\bB\|^2$ satisfies
+For two points $(\bx,\bB)$ and $(\bx',\bB')$ in this region, the gradient of $P(\bx,\bB)=\frac{m}{2}\|\mathcal{D}(\bx)-\bB\|^2$ satisfies
 \begin{align*}
 \|\nabla_{\bx}P(\bx,\bB)-\nabla_{\bx}P(\bx',\bB')\|
-&\le\frac{\gamma}{n}\left[\left(L_{\nabla\mathcal{D}}C_{\mathcal{D}B}+G_{\mathcal{D}}^2\right)\|\bx-\bx'\|+G_{\mathcal{D}}\|\bB-\bB'\|\right],\\
+&\le m\left[\left(L_{\nabla\mathcal{D}}C_{\mathcal{D}B}+G_{\mathcal{D}}^2\right)\|\bx-\bx'\|+G_{\mathcal{D}}\|\bB-\bB'\|\right],\\
 \|\nabla_{\bB}P(\bx,\bB)-\nabla_{\bB}P(\bx',\bB')\|
-&\le\frac{\gamma}{n}\left[G_{\mathcal{D}}\|\bx-\bx'\|+\|\bB-\bB'\|\right],
+&\le m\left[G_{\mathcal{D}}\|\bx-\bx'\|+\|\bB-\bB'\|\right],
 \end{align*}
 by Assumption~\ref{Ass: basic regularity}(ii).
 The coefficient matrix of these two bounds is positive semidefinite, so its spectral norm is at most its trace.
-Hence $P$ is jointly smooth with constant $\frac{\gamma}{n}(L_{\nabla\mathcal{D}}C_{\mathcal{D}B}+G_{\mathcal{D}}^2+1)$. Since $f$ is $L_f$-smooth, $F=f+P$ is $L_F$-smooth.
+Hence $P$ is jointly smooth with constant $m(L_{\nabla\mathcal{D}}C_{\mathcal{D}B}+G_{\mathcal{D}}^2+1)$. Since $f$ is $L_f$-smooth, $F=f+P$ is $L_F$-smooth.
 \end{proof}
 
 \endgroup
@@ -305,7 +308,7 @@ Before proceeding, throughout Appendices~\ref{app:stom-complexity} and~\ref{app:
 \subsection{Estimates for the Lower Bounds of the Potentials}
 \label{app:lower-bound-estimates}
 \begingroup\color{blue}
-We record two estimates used in the lower bounds of the potentials of both variants (\Cref{Lemma: lower bound of Psi_m,Lemma: lower bound of W}).
+We record two estimates used in \Cref{Lemma: lower bound of Psi_m,Lemma: lower bound of W} to bound the potentials of both variants from below.
 Let $t:=\tau L_F$. Both parameter settings \eqref{Eq: the parameters conditions of dualhash-sgdm in suppl} and \eqref{Eq: the parameters conditions in dualhash-storm} give $t<\frac{\sqrt{30}-2}{13}<0.27$. Hence, by \eqref{Eq: the coefficients of the Lyapunov function in SGDM},
 \[
 C_1=K_1=\frac{1}{2\tau},\qquad C_3=K_4=\frac{\tau L_F^2}{2}.
@@ -323,7 +326,7 @@ by \Cref{lem:wtype-conj} and the condition on $\phi^*$ in \Cref{Section: W-regul
 \qquad
 c_1:=\lambda\sqrt{nd}\,R_B+nd\sup_{y\in\operatorname{dom}\phi^*}\phi^*(y)+\frac{R_B^2}{\tau}.
 \end{equation}
-It remains to control $C_3\Delta_{\bx}^{k+1}=\frac{\tau L_F^2}{4}\|\bx^{k+1}-\bx^k\|^2$ by $F-\underline{\ell}$. Since $f\ge\underline{\ell}$ by \Cref{Ass: basic regularity}(i) and $P\ge0$, we have $F\ge\underline{\ell}$. For $\bx\in\RR^q$ and $\|\bB\|\le R_B$, the point $(\bx,\bB)-L_F^{-1}\nabla F(\bx,\bB)$ has $\bB$-component $(1-\frac{\gamma}{nL_F})\bB+\frac{\gamma}{nL_F}\mathcal{D}(\bx)$, a convex combination of $\bB$ and $\mathcal{D}(\bx)$ since $L_F\ge\gamma/n$; it therefore remains in the convex set $\RR^q\times\{\bB:\|\bB\|\le R_B\}$ because $R_B\ge C_{\mathcal{D}}$. The descent lemma on this set and $F\ge\underline{\ell}$ give
+It remains to control $C_3\Delta_{\bx}^{k+1}=\frac{\tau L_F^2}{4}\|\bx^{k+1}-\bx^k\|^2$ by $F-\underline{\ell}$. Since $f\ge\underline{\ell}$ by \Cref{Ass: basic regularity}(i) and $P\ge0$, we have $F\ge\underline{\ell}$. For $\bx\in\RR^q$ and $\|\bB\|\le R_B$, the point $(\bx,\bB)-L_F^{-1}\nabla F(\bx,\bB)$ has $\bB$-component $(1-\frac{m}{L_F})\bB+\frac{m}{L_F}\mathcal{D}(\bx)$, a convex combination of $\bB$ and $\mathcal{D}(\bx)$ since $L_F\ge m$; it therefore remains in the convex set $\RR^q\times\{\bB:\|\bB\|\le R_B\}$ because $R_B\ge C_{\mathcal{D}}$. The descent lemma on this set and $F\ge\underline{\ell}$ give
 \begin{equation}
 \label{eq:lb-gradient}
 \|\nabla F(\bx,\bB)\|^2\le2L_F\bigl(F(\bx,\bB)-\underline{\ell}\bigr),\qquad \bx\in\RR^q,\ \|\bB\|\le R_B.
@@ -452,8 +455,8 @@ Let us denote the gradient error in the $k$-th iteration as
     and parameter conditions \eqref{Eq: the parameters conditions of dualhash-sgdm in suppl}
     into \eqref{the descent property of Lyapunov func in SGDM first}, we derive
     \begin{align*}
-             & \EE\left[\Psi_m(\mathcal{Q}^{k+1})\right] - \EE\left[\Psi_m(\mathcal{Q}^{k})\right] \nonumber                                                                                                                                                        \\
-        \leq & \, -C_{\bB}\left( \EE\left[\Delta_{\bB}^{k+1}\right] + \EE\left[\Delta_{\bB}^{k}\right] \right) -C_{\bx}\left( \EE\left[\Delta_{\bm{x}}^{k+1}\right]+ \EE\left[\Delta_{\bm{x}}^{k}\right] \right) + \frac{\sigma^{2}}{b_{k}L_{F}},
+             & \EE[\Psi_m(\mathcal{Q}^{k+1})] - \EE[\Psi_m(\mathcal{Q}^{k})] \nonumber                                                                                                                                                        \\
+        \leq & \, -C_{\bB}\left( \EE[\Delta_{\bB}^{k+1}] + \EE[\Delta_{\bB}^{k}] \right) -C_{\bx}\left( \EE[\Delta_{\bm{x}}^{k+1}]+ \EE[\Delta_{\bm{x}}^{k}] \right) + \frac{\sigma^{2}}{b_{k}L_{F}},
     \end{align*}which is exactly \eqref{Eq: the descent coefficients of potential function in SGDM},
     thereby completing the proof. 
 \end{proof}
@@ -496,7 +499,7 @@ The technical proof that the coefficients of $\Psi_m$ in \eqref{Eq: the coeffici
         \blue{C_{\bB}=\frac{K_2-K_3-K_1}{2}=\frac{L_F}{2t}\left(1-2t-\frac{13}{2}t^2\right).}
     \]
     \blue{The quadratic $1 - 2t - \frac{13}{2}t^{2}$ is positive if and only if $0 < t < \frac{\sqrt{30}-2}{13}$. Hence selecting
-    $\tau \in \left(0, \frac{\sqrt{30}-2}{13L_{F}}\right)$ ensures $C_{\bB}> 0$. Consequently, $C_1=K_1=\frac{1}{2\tau}>0$ and $C_2=\frac{1}{2}(K_2-K_1+K_3)=C_{\bB}+K_3>0$, since $K_3=6\tau L_F^2>0$.}
+    $\tau \in (0, \frac{\sqrt{30}-2}{13L_{F}})$ ensures $C_{\bB}> 0$. Consequently, $C_1=K_1=\frac{1}{2\tau}>0$ and $C_2=\frac{1}{2}(K_2-K_1+K_3)=C_{\bB}+K_3>0$, since $K_3=6\tau L_F^2>0$.}
     \blue{Finally, $C_3=K_4>0$ and $C_{\bx}=\nu C_4>0$. Thus all the stated coefficients are positive under \eqref{Eq: the parameters conditions of dualhash-sgdm in suppl}.}
 \end{proof}
 
@@ -525,10 +528,10 @@ Since $\|\bB^k\|\le R_B$, the $L_F$-smoothness of $F$ and \eqref{eq:lb-gradient}
 \|\nabla_{\bx}F(\bz^k,\bB^k)\|^2\le2\|\nabla_{\bx}F(\bx^k,\bB^k)\|^2+4L_F^2\beta^2\Delta_{\bx}^k
 \le4L_F\bigl(F(\bx^k,\bB^k)-\underline{\ell}\bigr)+4L_F^2\beta^2\Delta_{\bx}^k .
 \]
-Combining these two displays with $\EE\|\be^k\|^2\le\sigma^2$ from \eqref{eq: the gradient error in SGDM} yields
+Combining these two displays with $\EE[\|\be^k\|^2]\le\sigma^2$ from \eqref{eq: the gradient error in SGDM} yields
 \[
 C_3\EE[\Delta_{\bx}^{k+1}]
-\le3t\eta^2\,\EE\bigl[F(\bx^k,\bB^k)-\underline{\ell}\bigr]
+\le3t\eta^2\,\EE[F(\bx^k,\bB^k)-\underline{\ell}]
 +\frac{tL_F}{2}\left(3\alpha^2+6\eta^2\beta^2\right)\EE[\Delta_{\bx}^k]
 +\frac34\tau\eta^2\sigma^2 .
 \]
@@ -541,8 +544,8 @@ Under \eqref{Eq: the parameters conditions of dualhash-sgdm in suppl}, $\bar L_F
 Hence the term $C_4\Delta_{\bx}^k$ dominates the $\Delta_{\bx}^k$-term. Using \eqref{eq:lb-common} and $C_2\Delta_{\bB}^k\ge0$,
 \[
 \EE[\Psi_m(\calQ^k)]
-\ge\underline{\ell}+\left(1-3t\eta^2\right)\EE\bigl[F(\bx^k,\bB^k)-\underline{\ell}\bigr]-c_1-\frac34\tau\eta^2\sigma^2
-=\Psi_m^* .
+\ge\underline{\ell}+\left(1-3t\eta^2\right)\EE[F(\bx^k,\bB^k)-\underline{\ell}]-c_1-\frac34\tau\eta^2\sigma^2
+\ge\Psi_m^* .
 \]
 \end{proof}
 \endgroup
@@ -775,7 +778,7 @@ We then bound the three terms on the right-hand side of \eqref{Eq: the stationar
 \blue{Under \Cref{Ass: basic regularity}(ii), for the iterates generated by
 \Cref{alg:our_algorithm_storm} with parameters satisfying
 \eqref{Eq: the parameters conditions in dualhash-storm},
-let $\tilde\tau:=\tau\gamma/n$ and}
+let $\tilde\tau:=\tau m$ and}
 \blue{\begin{align*}
 H_k:={}&(1-\tilde\tau)\bigl\|\tau(\bLmbd^{k}-\bLmbd^{k-1})-(\bB^{k}-\bB^{k-1})\bigr\|^{2}\\
 &\quad+\tilde\tau\tau^{2}\bigl\|\bLmbd^{k}-\bLmbd^{k-1}\bigr\|^{2},
@@ -797,7 +800,7 @@ H_{k+1}-H_k
 \begin{proof}
     The parameter condition gives $0<\tilde\tau=\tau m<2/7$. Set $\bm{V}^k:=\tau(\bLmbd^k-\bLmbd^{k-1})-(\bB^k-\bB^{k-1})$. The initialization gives $\bB^1-\bB^0=\bm{V}^1=\bm{0}$, hence $H_1=0$, and $H_k=\sum_{i,j}(\bm{y}_{ij}^k)^\top\bm{\Pi}\bm{y}_{ij}^k\ge0$ with $\bm{y}_{ij}^k:=(b_{ij}^k-b_{ij}^{k-1},V_{ij}^k)^\top$ and $\bm{\Pi}:=\bigl(\begin{smallmatrix}\tilde\tau&\tilde\tau\\ \tilde\tau&1\end{smallmatrix}\bigr)\succ0$.
 
-    By \eqref{Eq: the update of B}, we have $\bB^{k+1}=(1-\tilde\tau)\bB^k-\tau\bLmbd^k+\tilde\tau\mathcal{D}(\bx^{k+1})$, so $\bB^{k+1}-\bB^k=-\tilde\tau(\bB^k-\bB^{k-1})-\bm{V}^k+\tilde\tau(\mathcal{D}(\bx^{k+1})-\mathcal{D}(\bx^k))$. Since $h^*$ is separable and convex, $\operatorname{prox}_{\tau^{-1}h^*}$ acts componentwise as a nondecreasing $1$-Lipschitz map; by \eqref{Eq: the update of lambda}, for each $(i,j)$ there is $\omega=\omega_{ij}^k\in[0,1]$ with $\tau(\Lambda_{ij}^{k+1}-\Lambda_{ij}^k)=\omega\bigl(V_{ij}^k+2(b_{ij}^{k+1}-b_{ij}^k)\bigr)$. Combining the two relations yields
+    By \eqref{Eq: the update of B}, we have $\bB^{k+1}=(1-\tilde\tau)\bB^k-\tau\bLmbd^k+\tilde\tau\mathcal{D}(\bx^{k+1})$, so $\bB^{k+1}-\bB^k=-\tilde\tau(\bB^k-\bB^{k-1})-\bm{V}^k+\tilde\tau(\mathcal{D}(\bx^{k+1})-\mathcal{D}(\bx^k))$. Since $h^*$ is separable and convex, $\operatorname{prox}_{\tau^{-1}h^*}$ acts componentwise as a nondecreasing $1$-Lipschitz map; by \eqref{Eq: the update of lambda}, for each $(i,j)$ there is $\omega=\omega_{ij}^k\in[0,1]$ with $\tau(\Lambda_{ij}^{k+1}-\Lambda_{ij}^k)=\omega(V_{ij}^k+2(b_{ij}^{k+1}-b_{ij}^k))$. Combining the two relations yields
     \begin{equation}
         \label{Eq: increment dynamics}
         \bm{y}_{ij}^{k+1}=\bm{M}_\omega\bm{y}_{ij}^k+\tilde\tau\begin{pmatrix}1\\2\omega-1\end{pmatrix}[\mathcal{D}(\bx^{k+1})-\mathcal{D}(\bx^k)]_{ij},\qquad
@@ -814,9 +817,9 @@ H_{k+1}-H_k
         \label{Eq: tracking descent in increments}
         H_{k+1}-H_k\le-\frac{\tilde\tau}{8}\bigl(\|\bB^k-\bB^{k-1}\|^2+\|\bm{V}^k\|^2\bigr)+73\tilde\tau\|\mathcal{D}(\bx^{k+1})-\mathcal{D}(\bx^k)\|^2.
     \end{equation}
-    With $\|\mathcal{D}(\bx^{k+1})-\mathcal{D}(\bx^k)\|^2\le2G_{\mathcal{D}}^2\Delta_{\bx}^{k+1}$ by \Cref{Ass: basic regularity}(ii), the first estimate \eqref{Eq: auxiliary tracking descent} holds with coefficient $146$.
+    With $\|\mathcal{D}(\bx^{k+1})-\mathcal{D}(\bx^k)\|^2\le2G_{\mathcal{D}}^2\Delta_{\bx}^{k+1}$ by \Cref{Ass: basic regularity}(ii), the first estimate \eqref{Eq: auxiliary tracking descent} holds.
 
-    Finally, from the relation for $\bB^{k+1}-\bB^k$ and $\tilde\tau<1$, we have $\|\bB^{k+1}-\bB^k\|^2\le3(\|\bB^k-\bB^{k-1}\|^2+\|\bm{V}^k\|^2)+3\tilde\tau^2\|\mathcal{D}(\bx^{k+1})-\mathcal{D}(\bx^k)\|^2$. Bounding the first term by \eqref{Eq: tracking descent in increments} and using $3\tilde\tau^2<1$ gives $\|\bB^{k+1}-\bB^k\|^2\le\frac{24}{\tilde\tau}(H_k-H_{k+1})+1753\|\mathcal{D}(\bx^{k+1})-\mathcal{D}(\bx^k)\|^2$. Since $\Delta_{\bB}^{k+1}=\frac12\|\bB^{k+1}-\bB^k\|^2$, this proves the second estimate \eqref{Eq: tracking of B increments} with coefficients $12$ and $1753$.
+    Finally, from the relation for $\bB^{k+1}-\bB^k$ and $\tilde\tau<1$, we have $\|\bB^{k+1}-\bB^k\|^2\le3(\|\bB^k-\bB^{k-1}\|^2+\|\bm{V}^k\|^2)+3\tilde\tau^2\|\mathcal{D}(\bx^{k+1})-\mathcal{D}(\bx^k)\|^2$. Bounding the first term by \eqref{Eq: tracking descent in increments} and using $3\tilde\tau^2<1$ gives $\|\bB^{k+1}-\bB^k\|^2\le\frac{24}{\tilde\tau}(H_k-H_{k+1})+1753\|\mathcal{D}(\bx^{k+1})-\mathcal{D}(\bx^k)\|^2$. Since $\Delta_{\bB}^{k+1}=\frac12\|\bB^{k+1}-\bB^k\|^2$, this proves the second estimate \eqref{Eq: tracking of B increments}.
 \end{proof}
 \endgroup
 
@@ -826,7 +829,7 @@ We next show that the augmented potential of DualHash-StoRM is bounded below.
 \label{Lemma: lower bound of W}
 Under Assumptions~\ref{Ass: basic regularity} and~\ref{Ass: main assumptions} and the parameter conditions \eqref{Eq: the parameters conditions in dualhash-storm}, for every $k\ge1$,
 \[
-\EE[\Psi_r(\calQ^k)]+\frac{\eta_T}{\rho_T}\EE\|\be^k\|^2\ge\Psi_r^*:=\underline{\ell}-c_1,
+\EE[\Psi_r(\calQ^k)]+\frac{\eta_T}{\rho_T}\EE[\|\be^k\|^2]\ge\Psi_r^*:=\underline{\ell}-c_1,
 \]
 where \blue{$\underline{\ell}$ is given in Assumption~\ref{Ass: basic regularity}(i), and} $c_1$ is defined in \eqref{eq:lb-common} and is independent of $T$.
 \end{lemma}
@@ -846,8 +849,8 @@ Since $\tilde L_F\ge L_F$, $\eta_T\tilde L_F\le\frac12$ and $\rho_T\le\frac12$ g
 \]
 Using \eqref{eq:lb-common} and $C_2\Delta_{\bB}^k\ge0$, we obtain
 \begin{align*}
-\EE[\Psi_r(\calQ^k)]+\frac{\eta_T}{\rho_T}\EE\|\be^k\|^2
-&\ge\underline{\ell}+\left(1-\frac t4\right)\EE\bigl[F(\bx^k,\bB^k)-\underline{\ell}\bigr]+\left(1-\frac t8\right)\frac{\eta_T}{\rho_T}\EE\|\be^k\|^2-c_1\\
+\EE[\Psi_r(\calQ^k)]+\frac{\eta_T}{\rho_T}\EE[\|\be^k\|^2]
+&\ge\underline{\ell}+\left(1-\frac t4\right)\EE[F(\bx^k,\bB^k)-\underline{\ell}]+\left(1-\frac t8\right)\frac{\eta_T}{\rho_T}\EE[\|\be^k\|^2]-c_1\\
 &\ge\underline{\ell}-c_1 .
 \end{align*}
 \end{proof}
@@ -903,7 +906,7 @@ We now establish a weighted error accumulation bound for the variance-reduced gr
     Finally, summing up \eqref{Eq: expected descent of Psi_r with error} from $k=1$ to $T$ and dividing by $T$, \blue{together with $H_1=\Delta_{\bB}^{1}=0$, $\EE[\|\be^{1}\|^{2}]\leq\sigma^{2}/b_1$, $H_{T+1}\geq0$, and \Cref{Lemma: lower bound of W},} yields \eqref{Eq: weighted error accumulation bound} and completes the proof.
 \end{proof}
 
-We derive an upper stationarity error bound for the iterates generated by \Cref{alg:our_algorithm_storm}.
+We derive a pathwise upper stationarity error bound for the iterates generated by \Cref{alg:our_algorithm_storm}.
 \begin{lemma}[Stationarity error bound]
     \label{Lemma: Stationarity error bound} Under \Cref{Ass: basic regularity}(ii),
     \blue{for all $k \geq 1$},
@@ -911,14 +914,6 @@ We derive an upper stationarity error bound for the iterates generated by \Cref{
         \mathrm{dist}^{2}(\bm{0}, \mathcal K(\bx^{k}, \bB^{k}, \bm{\Lambda}^{k})) \leq S_{1}\Delta_{\bB}^{k+1}+ S_{2}\Delta_{\bB}^{k}+ S_{3}^{k}\Delta_{\bm{x}}^{k+1}+ 2 \| \be^{k}\|^{2}, \label{Eq: the stationarity error bound in Lemma in storm}
     \end{align}
     where the coefficients are defined as \eqref{Eq: the coefficients of stationarity error bound in SGDM}.
-    % \begin{align}
-    % \label{Eq: the  coefficients of stationarity error bound in storm}
-    % \begin{cases}
-    %     S_1 &= 4\tau^{-2} + 12,\\
-    %     S_2 &=  4(1 + 3 (1 + \tau L_F )^2),\\
-    %     S_3^k &= 4(\eta_k^{-2} + L_F^2+ 3 (\tau L_F)^2).
-    % \end{cases}
-    % \end{align}
 \end{lemma}
 \begin{proof}
     This proof follows a similar approach to that of \Cref{Lemma: Stationarity error bound in SGDM} 
@@ -935,46 +930,20 @@ the optimality condition of $\bx^{k+1}$ from \eqref{Eq: the update of x in STORM
     into \eqref{Eq: the stationarity error bound in proof} yields \eqref{Eq: the stationarity error bound in Lemma in storm}
     and completes the proof. 
 \end{proof}
-% \begin{align}
-%     \begin{cases}
-%         &\bd_{\bx}^k =  \nabla_{\bx} F(\bx^k, \bB^k),\\
-%         &\bd_{\bB}^k = \nabla_{\bB} F(\bx^k, \bB^k) + \bm{\Lambda}^k, \\
-%         &\bd_{\bm{\Lambda}}^k = \bB^k - \calG_{\bm{\Lambda}}^k.
-%     \end{cases}
-% \end{align} where \(\calG_{\bm{\Lambda}}^k \in \partial h^*(\bm{\Lambda}^k)\).
-% Therefore,
-% \begin{align}
-% \label{Eq: the stationarity error bound in proof}
-% \text{dist}^2(\bm{0}, \partial \calL(\bx^k, \bB^k, \bm{\Lambda}^k)) \leq \|\bd_{\bx}^k \|^2 + \| \bd_{\bB}^k\|^2 + \| \bd_{\bm{\Lambda}}^k\|^2.
-% \end{align}
-%     For estimating  \(\bd^k_{\bB}\), using the optimality condition of \(\bB^k\) and the smoothness of \(F\), we obtain
-% \begin{align}
-%     \|\bd_{\bB}^k\|^2&= \| \nabla_{\bB} F(\bx^{k+1}, \bB^k)+  \bm{\Lambda}^k + \nabla_{\bB} F(\bx^k, \bB^k) - \nabla_{\bB} F(\bx^{k+1}, \bB^k) \|^2 \notag \\
-%                     &= 4 \tau^{-2} \Delta^{k+1}_{\bB}  + 4L_F^2\Delta_{\bx}^{k+1},
-% \end{align} where the last inequality follows from the fact \((a + b)^2 \leq 2(a^2 + b^2)\).
-
-% For estimating \( \|\bd^k_{\bm{\Lambda}}\|^2\),  using the optimality condition of \( \bm{\Lambda}^k \) in \eqref{Eq: the optimality condition of lbda},  we obtain
-% \begin{align*}
-%         \|\bd^k_{\bm{\Lambda}}\|^2 &\leq 2\tau^{2} \|\bm{\Lambda}^k - \bm{\Lambda}^{k-1} \|^2+ 2\|\bB^{k} - \bB^{k-1}\|^2.
-%     \end{align*} Then, substituting \eqref{Eq: dual boundedness} in \cref{Lemma: dual boundedness} into the above inequality yield that
-% \begin{align}
-% \|\bd^k_{\bm{\Lambda}} \|^2 \leq 12 \Delta_{\bB}^{k+1} + 4(1 + 3 (1 + \tau L_F )^2)\Delta_{\bB}^k + 12(\tau L_F)^2\Delta_{\bx}^{k+1} .
-% \end{align}
-
 \subsection{Proof of \Cref{Lemma: convergence rate of storm}}
 \label{app:storm-rate-proof}
 \begin{proof}
     By taking the full expectation on both sides of \blue{\eqref{Eq: the stationarity error bound in Lemma in storm} in \Cref{Lemma: Stationarity error bound}} and averaging over $T$, we obtain
     \[
         \blue{\frac1T\sumT\EE[\mathrm{dist}^{2}(\bm{0},\mathcal K(\bx^k,\bB^k,\bLmbd^k))]
-        \leq\frac1T\sumT\EE\bigl[S_1\Delta_{\bB}^{k+1}+S_2\Delta_{\bB}^{k}+S_3^k\Delta_{\bx}^{k+1}+2\|\be^{k}\|^{2}\bigr].}
+        \leq\frac1T\sumT\EE[S_1\Delta_{\bB}^{k+1}+S_2\Delta_{\bB}^{k}+S_3^k\Delta_{\bx}^{k+1}+2\|\be^{k}\|^{2}].}
     \]
     \blue{By the definition of $\tilde{L}_{\Delta}$, we have $S_1,S_2\leq\tilde{L}_{\Delta}T^{1/3}C_{\bB}$, $4\eta_TS_3^k\leq\tilde{L}_{\Delta}T^{1/3}$, and $\frac{4}{\eta_T}\leq\tilde{L}_{\Delta}T^{1/3}$.} Then, substituting \blue{\eqref{Eq: weighted error accumulation bound} from \Cref{Lemma: Weighted error accumulation}} into the above inequality yields
     \[
         \blue{\frac1T\sumT\EE[\mathrm{dist}^{2}(\bm{0},\mathcal K(\bx^k,\bB^k,\bLmbd^k))]
         \leq\frac{\tilde{L}_{\Delta}}{T^{2/3}}\Bigl(\tilde\Delta_1+\frac{\eta_T\sigma^2}{\rho_Tb_1}+\frac{2T\eta_T\rho_T\sigma^2}{b}\Bigr).}
     \]
-    \blue{Substituting $\frac{\eta_T}{\rho_T}=\frac{T^{1/3}}{8\rho\eta\tilde L_F}$, $2T\eta_T\rho_T=\frac{16\rho\eta^3}{\tilde L_F}$, and $\tilde{C}_{\sigma}=\frac{\eta\tilde{L}_{\Delta}}{2\tilde L_F}$,} we obtain \eqref{Eq: the convergence rate of storm} by selecting $R$ uniformly from \blue{$\{1,\ldots,T\}$}\blue{, independently of the mini-batches}.
+    \blue{Substituting $\frac{\eta_T}{\rho_T}=\frac{T^{1/3}}{8\rho\eta\tilde L_F}$, $2T\eta_T\rho_T=\frac{16\rho\eta^3}{\tilde L_F}$, and $\tilde{C}_{\sigma}=\frac{\eta\tilde{L}_{\Delta}}{2\tilde L_F}$,} we obtain \eqref{Eq: the convergence rate of storm}.
 \end{proof}
 With this parameter choice, we proceed to analyze the oracle complexity of \Cref{alg:our_algorithm_storm}.
 \subsection{Proof of \Cref{Theorem: the oracle complexity in STORM}}
@@ -990,31 +959,13 @@ With this parameter choice, we proceed to analyze the oracle complexity of \Cref
     \]
     which completes the proof.
 \end{proof}
-% \[
-% \eta_k = \frac{\eta}{L_F} \frac{1}{T^l}, \quad (L_F + K_3) \eta_k \leq \frac{1}{2}
-% \] where \(\rho\) and \(\eta\) are independent of \(T\).
-% Let us \(l = \frac{1}{3}\) and \(q = \frac{2}{3}\),
-% we want \(\frac{1}{T}\sum_{k=1}^T\text{dist}^2(\bm{0}, \partial \calL^k) = \mathcal{O}(T^{-\frac{2}{3}})\)
-% We denoteare constant independent of \(T\) and \(\Delta_1 = \Psi_r(\calQ^1) - \Psi_r^* \) and the definitions of the \(\Psi_r\) and \(\calQ\) are \blue{given in \eqref{Eq: the Lyapunov function in STORM}}.
-
-% Let us discuss how to select appropriate parameters.  To ensure the parameter setting \eqref{Eq: the parameters conditions in dualhash-storm}, we set the parameters as follows
-% \[
-% \eta_k = \frac{\eta}{T^l\tilde{L}_{F}},\quad \rho_k = \frac{8\rho\eta^2}{T^q}
-% \] where \(q \leq 2l\), \(0< \eta \leq \frac{1}{2}\) and \(1 \leq \rho \leq \frac{1}{8\eta^2}\) are given constants that are independent of \(T\).
-% Then, the upper bound of \eqref{Eq: the convergence rate of algorithm VR} is
-% \[
-% \text{Rate} = \calO (\max \{ T^{l-1}, T^{q-p-1}, T^{-2q}\})
-% \]
-% We can choose \(q = 2l = \frac{2}{3}\) and \(p=\frac{1}{3}\), then the upper bound is of the order \(\calO(T^{-\frac{2}{3})}\)
-
 \subsection{\blue{Proof of \Cref{cor:original-stationarity}}}
 \label{app:original-objective}
 \begin{proof}[Proof of \Cref{cor:original-stationarity}]
-\blue{Apply \Cref{prop:original-certificate} \blue{with $L=L_0$} at $(\bx^R,\bB^R,\bLmbd^R)$ and take expectations, using $\EE\, r_{\mathcal{K}}\le(\EE\, r_{\mathcal{K}}^2)^{1/2}$ and $\EE\sqrt{h}\le(\EE\, h)^{1/2}$ by Jensen's inequality.} \blue{This gives
+\blue{Apply \Cref{prop:original-certificate} \blue{with $L=L_0$} at $(\bx^R,\bB^R,\bLmbd^R)$ and take expectations, using $\EE[r_{\mathcal{K}}]\le(\EE[r_{\mathcal{K}}^2])^{1/2}$ and $\EE[\sqrt{h}]\le(\EE[h])^{1/2}$ by Jensen's inequality.} \blue{This gives
 \begin{align*}
-\EE\,\varepsilon_R &\le\Bigl(\sqrt{1+G_{\mathcal{D}}^2}+2\sqrt{2\kappa L_0}\Bigr)\varepsilon+2\sqrt{2L_0\,\EE\,h\bigl(\mathcal{D}(\bx^R)\bigr)},\\
-\EE\,\delta_R &\le\sqrt{\frac{2}{L_0}}\Bigl(\sqrt{\kappa}\,\varepsilon+\sqrt{\EE\,h\bigl(\mathcal{D}(\bx^R)\bigr)}\Bigr).
-\end{align*}}
+\EE[\varepsilon_R] &\le\Bigl(\sqrt{1+G_{\mathcal{D}}^2}+2\sqrt{2\kappa L_0}\Bigr)\varepsilon+2\sqrt{2L_0\,\EE[h(\mathcal{D}(\bx^R))]},\\
+\EE[\delta_R] &\le\sqrt{\frac{2}{L_0}}\Bigl(\sqrt{\kappa}\,\varepsilon+\sqrt{\EE[h(\mathcal{D}(\bx^R))]}\Bigr),
+\end{align*}} completing the proof.
 \end{proof}
 
-% \subsection{Discussion}

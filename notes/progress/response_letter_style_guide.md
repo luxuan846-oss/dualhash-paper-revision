@@ -1,6 +1,6 @@
 # 回稿信写作规范（SIIMS 强修订）
 
-更新日期：2026-10-25（同日补充 R2 §2.3–2.4 的回答原则）；2026-10-27 补充按意见类型定回法与篇幅；2026-10-31 加总纲。本规范由 Reviewer 1 的逐条修订讨论整理而成，适用于 `revision/response_letter.tex` 的全部回复，后续 Reviewer 2 与首页、目录、总述按此执行。参照材料：MoSSP rebuttal（`2_MoSSP/review/rebuttal_prograss.md`，被接收）与 DualHash NeurIPS 2025 rebuttal（`revision/materal/DualHash_ ... _ OpenReview.pdf`，被拒）。
+更新日期：2026-10-25（同日补充 R2 §2.3–2.4 的回答原则）；2026-10-27 补充按意见类型定回法与篇幅；2026-10-31 加总纲。本规范由 Reviewer 1 的逐条修订讨论整理而成，适用于 `response/response_letter.tex` 的全部回复，后续 Reviewer 2 与首页、目录、总述按此执行。参照材料：MoSSP rebuttal（`2_MoSSP/review/rebuttal_prograss.md`，被接收）与 DualHash NeurIPS 2025 rebuttal（`response/materal/DualHash_ ... _ OpenReview.pdf`，被拒）。
 
 ## 总纲：写给冷读者（2026-10-31，由导师 10-30 的 65 条批注提炼）
 
@@ -83,7 +83,7 @@
 
 ### 补充：按意见类型定回法与篇幅（2026-10-27）
 
-目标是便利审稿人、不啰嗦：审稿人用不上的内容不写；需要他核对的内容（改后的式子、位置）直接摆出来。按类型分配篇幅的做法参照高莹 SIIMS 回信（`revision/materal/revision_temp/Response_to_referees_siims.pdf`）；她在不同审稿人处整段复制同一回复、每条都写 insightful，这两点不学。
+目标是便利审稿人、不啰嗦：审稿人用不上的内容不写；需要他核对的内容（改后的式子、位置）直接摆出来。按类型分配篇幅的做法参照高莹 SIIMS 回信（`response/materal/revision_temp/Response_to_referees_siims.pdf`）；她在不同审稿人处整段复制同一回复、每条都写 insightful，这两点不学。
 
 | 类型 | 审稿人要核对的 | 回法 |
 |---|---|---|

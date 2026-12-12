@@ -1,6 +1,58 @@
 # DualHash 当前项目状态
 
-更新日期：2026-11-09。本文档是当前进度入口；数学内容以 `paper/` 最新源码为准。
+更新日期：2026-11-16。本文档是当前进度入口；数学内容以 `paper/` 最新源码为准。
+
+## 2026-11-16 arXiv 上传包重建
+
+- `arxiv/arxiv_upload.zip` 已按当前 `paper/sections/*.tex`、`paper/tool/ex_shared.tex`、`arxiv/main_arxiv.tex` 与 `main_arxiv.bbl` 重新生成；仅包含源文件、`.bbl` 和实际使用的 `results_images/`，不含编译日志与 PDF。
+- 验证：从新 zip 独立解压后运行 `latexmk -cd -pdf -interaction=nonstopmode -halt-on-error main_arxiv.tex` 成功，生成 44 页 PDF，无未定义引用或 fatal error；仍有约 `0.23pt` 的既有 overfull vbox 提示。
+
+## 2026-11-15 目录调整与正文修改
+
+- 目录：`revision/` 改名为 `response/`；`ex_shared.tex`、`refers.bib`、`siamonline220329.cls`、`siamplain.bst` 移入 `paper/tool/`，`main.tex` 相应改用 `tool/` 路径；arXiv 版移入 `arxiv/`（`.latexmkrc` 指向 `../paper`）；`paper/clean.bat` 与 `paper/` 下的提交版 PDF 已删除，提交版以 `response/materal/2609_comments/0_DualHash.pdf` 为准。下文历史条目中的 `revision/`、`paper/main_arxiv.tex` 等为旧路径。
+- 正文：§3.2 弱对偶链前移并补 Example 3.1 到 Proposition 3.2 的过渡；引言 Contributions 由四条列表改为 RQ1、RQ2 叙述（内容与原列表一致，另加一句指向 `cor:original-stationarity`）；`zhou2021quadratic` 由引言第 1 段移至确定性文献段，`zhou2025sharp` 引于 Definition 2.1 之后。
+- 验证：稿件 45 页、arXiv 版 44 页、回稿信 31 页，均无报错、无未定义引用。当时的 `arxiv_upload.zip` 为 11-14 旧包，已由 11-16 条目重建；`response/manuscript_labels.aux` 未刷新，Overleaf 端仍为旧目录结构。
+- 未决：引言复杂度句是否加 "For the $\ell_1$ W-regularizer" 限定及理由；Related Work 第二段末句与引言过渡句重复。
+
+## 2026-11-15 幻灯片 Overleaf 同步
+
+- Overleaf 端 `5440dcb`（Chunfeng Cui，仅改动 `slides/dualhash_slides.tex` 3 处：离散目标下括号标注 `f_i(\bx)`、Near-Stationarity 页注释首条 bullet 并去掉公式末逗号、Theorem 1 下注释 Optimization/Structural error 说明列表）已并入本地 `slides/dualhash_slides.tex`，经比对与 `overleaf/master` 一致。
+- 验证：`slides/dualhash_slides.tex` 经 `pdflatex` 编译两遍通过（30 页），无报错、无未定义引用、无 overfull；主仓库尚未 commit。
+- 待留意：`slides/dualhash_slides.tex` 第 344–345 行将离散目标中的 $\ell_{s,i}(\operatorname{sgn}(\mathcal{D}(\mathbf{x})))+\frac{\mu}{2}\|\mathbf{x}\|^2$ 记为 $f_i(\mathbf{x})$（与第 261 行一致），但同页 `(P0)` 及第 368 行假设 $f$ 光滑时对应的 $f_i$ 不含 `\operatorname{sgn}`，后续讲解或修订可统一记号。
+
+## 2026-11-14 颜色泄漏修复、稿件去红、提交前同步
+
+- 颜色泄漏：`ex_shared.tex` 中算法框黑色补丁（`\@fs@pre` 内的 `\color{black}`）未配对，Algorithm 4.2 浮动到 Section 5 页顶后，蓝色从 Section 5 第一段漏到实验与附录。改为在 `\@fs@pre`/`\@fs@post` 间用 `\begingroup`/`\endgroup` 配对。
+- 稿件去红：`paper/` 全部 `\red` 已清除。改蓝的仅 4 处新增/改写文字（Assumption 2.1 后的 cross-entropy 例句；4.1 的 "established in Lemma"；4.2 的初始化说明句；Section 5 的 "Lemma B.1 bounds … which enables"），其余去色。
+- 措辞：引言贡献标题删 Novel / important / Superior / Extensive；Section 2 删 "enabling us to exploit the problem structure better"；Section 6 删 ImageNet-100 的 "superior performance" 句与段末 "strong generalization" 句（16、32 bits 低于 OrthoHash 与 MDSHC），实验设置改称 "the $\ell_1$ W-regularizer" 并去掉公式；StoRM 参数说明删 "is the constant from Lemma"。Section 6 的这些改动不标蓝。
+- 版面：47 页的原因是 `numerical_experiments.tex` 开头的浮动体间距设置块（`\begingroup … \endgroup`）在工作区被删；已恢复，稿件回到 46 页，Declarations 不再跨页，`main.tex` 的 `\newpage` 保持原样；标题与摘要的 `\blue` 已按上次提交恢复。
+- 回稿信：`\newred` 全部去色；Definition（near-stationarity）摘录补上 "defined in (2.1)"，与稿件一致。15 处 `bluequote` 摘录已逐块对照稿件，其余一致（Lemma B.2 证明摘录末句 "and hence (B.x) follows" 为带省略号的缩写）。
+- 验证：稿件 46 页、arXiv 版 45 页（`arxiv_upload.zip` 已重建）、回稿信 31 页；均无报错、无未定义引用、无 overfull。`manuscript_labels.aux` 已刷新。
+- 同步：Overleaf 已推送 `c126b85`（含 `main_arxiv.tex`；Overleaf 端 11-12 的幻灯片修改已并入本地）。主仓库未 commit、未推 GitHub。
+- 同步（11-14 晚）：Overleaf 推送 `df422ec`（基于 `c126b85`，仅更新 12 个双方都有的文件：正文各节、`main.tex`、回稿信与 `manuscript_labels.aux`）。按用户确认，`main.tex` 参考文献前与附录前的 `\newpage` 保持注释，正文 45 页。本地独有的审稿材料与研究笔记未推；Overleaf 独有的 4 个旧文件（`preliminary.tex` 等）未动。cover letter 未改。
+- 参考文献：会议统一为「全称 (缩写), 年份, 页码」，去掉届数、卷号、PMLR、出版社、编者、地点（9 条）；3 本书去掉地点；回稿信内联文献表同步，24 条与稿件逐条一致。
+- 未决：`paper/DualHash_submission.pdf` 在工作区被删除（未提交）。
+
+## 2026-11-13 分析部分 $\gamma/n$ 统一为 $m$（红色待审）
+
+- 稿件：$m:=\gamma/n$ 的定义句不变（Section 3，Problem (P) 前）；其后的 $\gamma/n$、$\tau\gamma/n$、$\gamma/(2n)$ 全部写成 $m$、$\tau m$、$m/2$（`convergence.tex` 第 23 行，`problem_reformulation.tex` 强制性下界，`appendix_proofs.tex` 的 $L_F$、$R_B=C_{\mathcal{D}}+\lambda\sqrt{nd}/m$、$\bB$ 有界性、$P$ 光滑性、$\tilde\tau$）；4.1 节 $\bB$ 更新句补 "i.e., $\nabla_{\bB}F(\bx,\bB)=m(\bB-\mathcal{D}(\bx))$"（R2 Q31）。$\gamma$ 保留在 $F_i$、$P$ 的定义与实验超参数处。改动均用 `\red` 标记，审阅后转蓝。
+- 回稿信：Q28–29 重写为三步（约束问题、罚项、Problem (P)），并在该处一次性引入 $m$；Q31、Q34–37、Q38、Q39、Q72 的摘录与解释同步为 $m$（`\newred` 待审）；Q45 改为指向 Q40；Q30→Q3、Q45→Q40 加可点击跳转；此前的 `\newred` 已全部去色。
+- 验证：稿件与回稿信均编译通过，无未定义引用。`manuscript_labels.aux` 未刷新，Overleaf 未同步，未 commit。
+
+## 2026-11-13 向量/矩阵同记号约定移入 Notations 与 Table 2.1 精简（老师意见）
+
+- 正文：Notations 段新增 "With a slight abuse of notation, the functions $h$, $h^*$, and $h^{**}$ are used for both vectors and matrices."（`loc:hnotation`，标蓝）；Definition 2.1 删去原半句，两个求和式保留。
+- Table 2.1：去掉 $\ell_1$、$\ell_2^2$、log-cosh 三个行名，Algorithm 列并入第一列（$\phi(t)$ 与引用两行，垂直居中）；表头改为 $\phi(t)$；标题改为 "Representative W-type regularizers $h(\bz)=\sum_{j=1}^{d}\phi(z_j)$."；删去 Notes 中冗余的 "Outside $\operatorname{dom}\phi^*$, $\phi^*=+\infty$."。正文中 $\ell_1$ 命名句收紧为 "We call its first entry the $\ell_1$ W-regularizer:"。
+- Section 5 导引段末（5.1 前）补一句指向路线图："Figure B.1 in Appendix B summarizes the proof roadmap."（`loc:roadmap-ref`）。
+- 回稿信：R1 Q2 的 Definition 摘录与表格副本同步；R2 Q3、Q30 位置改指 Notations（`\mpl{loc:hnotation}`），Q30 第二点压为 "For the shared notation for vectors and matrices, see our response to Q3."；Section 5 总回复的 Figure B.1 位置括注补上正文指引位置（`\mpl{loc:roadmap-ref}; \mpl{fig:complexity-roadmap}`）；Q73–75 回复中两处硬编码的 `Lemma~C.1` 改为 `\mref{Lemma: auxiliary lemma for f}`。
+- 验证：稿件 46 页、回稿信 31 页，无未定义/重复 label、无 overfull；`manuscript_labels.aux` 已刷新。Overleaf 未同步，未 commit。
+
+## 2026-11-10 幻灯片背景建模结构恢复
+
+- `slides/dualhash_slides.tex`：将压缩的两页恢复为检索背景、Deep Learning to Hashing、离散模型、连续松弛与 W-type 图、连续模型五页；保留返修稿的 `\mathcal{D}`、`q`、`J_0`、`f_i` 与参数正则项。移除引入页的 `Q_1` 定义。
+- 保留图片 draft 设置；算法与复杂度页不动。
+- 后续按用户确认，将 Nonsmooth Composite Optimization 页面拆为方法局限与 PDHG 两页，放宽行距、保留引用；PDHG 补明凸情形及标准步长条件。未编译，排版待验证。
+- 验证：恢复片段的 frame 配对和旧符号检查通过；本次未编译，分页与溢出尚未验证。
 
 ## 2026-11-09 合入老师 Overleaf 修改与终稿核对
 
@@ -155,7 +207,7 @@ gs -q -dNOPAUSE -dBATCH -dSAFER -sDEVICE=pdfwrite -dCompatibilityLevel=1.6 -dEmb
 
 ## 下一步
 
-1. 独立评议当前论文，确定最有价值的贡献与一项核心深化任务。完整任务指令见 `notes/prompts/gptpro-review-prompt.md`，方法入口为 `notes/skills/booming/SKILL.md` 和 `notes/skills/sparkling/SKILL.md`。
+1. 独立评议当前论文，确定最有价值的贡献与一项核心深化任务。完整任务指令见 `notes/prompts/gptpro-review-prompt.md`，方法入口为全局 skill `booming` 与 `sparkling`（`~/.gemini/config/skills/`）。
 2. 对评议中发现的实质缺口，定位到具体命题、假设或证明步骤后处理；重点关联原问题、KKT 目标、有限精度保证与实验主张。
 3. 2026-10-16 Booming 研讨确定初步科学问题（出口 A0）：`DualHash_A0_科学问题.md`。主线为「对偶化换来光滑随机速率、付出量化误差」；「对偶相对拆分加 $\operatorname{prox}_h$ 多换来什么」待验证。
 4. 正文内容稳定后，更新对应审稿回复、主要变化摘要与修订摘录，编译并核对最终编号、页码和标色。
@@ -237,8 +289,8 @@ Vert_F$ 下标。
 
 ## 项目维护
 
-- `AGENTS.md` 维护共用项目指令；`.claude/CLAUDE.md` 导入共用指令，避免两套正文重复维护。
-- `notes/skills/` 来自用户指定的 `3_DDLALM/overleaf/notes/skills/`，保留参考材料、许可证和来源说明。
+- `AGENTS.md` 是唯一项目指令正文；项目不设 `CLAUDE.md`，Claude Code 2.1.323 在无 `CLAUDE.md` 时自动读取 `AGENTS.md`（2026-11-15 用 `claude -p` 实测：临时目录 canary 测试与本项目「老大」「先读 PROJECT_STATUS.md」均通过）。
+- 2026-11-15 删除 `notes/skills/` 副本，研究评议改用全局 skill `booming` 与 `sparkling`。
 - GitHub 主分支为 `origin/master`；保留 `paper-overleaf/` 用于 Overleaf 同步，主仓库忽略本地独立工作副本。
 - 2026-10-16 按用户指示删除重复图片、临时截图、编译辅助文件和无独有修改的 Claude 工作副本。
 
@@ -316,3 +368,6 @@ Vert_F$ 下标。
 - 2026-10-21 按用户最新批注完成局部恢复与去标色：摘要 competitive、数据集措辞、验证集说明、敏感性参数和实验附录修订保留为黑色；比较表撤下 DSARH、MambaHash、CRH 三行及其专属注释，相关文献讨论保留；恢复 §6.4 第（2）项原题和结论应用展望，展望中保留审稿人要求的拼写、标点修正。两张图撤销修订专用蓝色，DTSH 点恢复原曲线配色，数值仍为 0.6590；未核验原始实验记录。引言和结论实验总结以用户同期编辑为准，当前均未保留新增的数据集限定或 32-bit 例外。回稿信仅同步恢复展望对应的两条回复。正文及回稿信 latexmk 编译通过，无未定义引用或 LaTeX 错误；已有排版警告保留。
 
 - 2026-10-25 审稿意见逐字核对修正：`revision/response_letter.tex` 补入 Reviewer 2 General comments 第 2 条及对应回复，现有 Reviewer 2 的 88 条意见均有对应条目；恢复三条意见中 9 处条件下标及 3 处标点原貌，修正分类标题和文献编号来源说明。按用户要求仅新增或修正部分标红；删除位置标红邻接保留字符。编译成功，生成 30 页 PDF，无未定义引用或 LaTeX 错误；5 处行溢出警告仍在，最大 9.12pt。本次未修改论文正文。
+
+- 2026-11-14 终稿细节修正：`appendix_proofs.tex` 中 $\Psi_m$ 下界（Lemma C.4）最后一步由 `=` 改为 `\ge`；StoRM 收敛率引理证明末尾删去属于定理的 $R$ 抽样句；光滑下界证明的 "first/second case" 改为 "general bound / $\ell_1$ bound"。`related_work.tex` 第 15 行末句精简；`convergence.tex` 第 37 行括号并入句中（黑字）；`introduction.tex` 第 10 行 512 倍算例移至句末并标蓝。回稿信 R2 Q23 引文中 $F:(x,\epsilon)$ 恢复为原文非粗体。正文 47 页、回稿信 31 页均编译通过，无未定义引用、`??` 或 overfull；`manuscript_labels.aux` 已刷新。回稿信中后题回指前题的引用按约定保留；MSS 常数沿用 $L_F$ 已有 abuse-of-notation 说明，不改。
+- 2026-11-14 投稿前格式修正：`appendix_proofs.tex` 光滑下界小节两段 `\paragraph` 改为 Lemma 与 Theorem 的 `proof` 环境，删去失效的 monotone 句，Lemma (c) 区间写法改为连续不等式；修复 `\blue{...}` 在公式块后闭合造成的空行（`problem_reformulation.tex` Remark 2.2 改用 `\color{blue}`，`methodology.tex` (4.5) 改为公式内标蓝）。正文 45 页、回稿信 31 页，无未定义引用与 `??`；`manuscript_labels.aux` 已刷新（相对旧快照 92 处页码/行号变化，`\mpl` 自动跟随，无硬编码页码）。随后逐条核对回稿信全部 `\mpl`/`\mplr` 引用（125 个 label）：信中页行与 `main.aux` 一致，稿件对应行内容与回复所指相符；修正 `loc:q14a`（段首 `\label` 处于竖直模式，页码记为 p.2 而行 67 在 p.3，改为 `\leavevmode\label`）。`related_work.tex` Primal-Dual 段末两句精简为 convex/weakly convex 划界 + 指向第 3 节。
